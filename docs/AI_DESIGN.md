@@ -1,0 +1,93 @@
+# AI_DESIGN: nhật ký và thiết kế phần AI (Bro)
+
+Tài liệu của Bro. Mỗi mục ghi trạng thái hiện tại. Số liệu chỉ ghi khi đã chạy thật, kèm đường dẫn bằng chứng. Mục chưa chạy được ghi "chưa kiểm được" kèm ngày.
+
+Quy tắc gốc: `.kiro/steering/kiro.md`. Chi tiết task: `docs/tasks/BRO_TASKS.md`.
+
+## Mục lục
+
+1. Môi trường
+2. Provider
+3. Prompt
+4. Eval
+5. Dữ liệu
+6. Quyền riêng tư
+7. Giới hạn và sai số
+8. AWS
+9. Nhật ký task
+
+## 1. Môi trường
+
+- Hệ điều hành: Windows, PowerShell.
+- Python dùng để kiểm thử: 3.13.1. `backend/pyproject.toml` nhắm `py312`, nên có sai khác phiên bản. Máy chưa có Python 3.12.
+- Virtualenv: `backend/.venv` (không commit).
+- Phiên bản đã cài và chạy test (ngày 27/11/2026):
+
+| Gói | Phiên bản |
+|---|---|
+| boto3 | 1.44.12 |
+| botocore | 1.44.12 |
+| google-genai | 3.6.1 |
+| pydantic | 2.14.4 |
+| numpy | 2.5.5 |
+| pillow | 13.0.0 |
+| tenacity | 9.1.4 |
+| httpx | 0.29.0 |
+| pytest | 9.2.0 |
+| pytest-asyncio | 1.5.0 |
+| ruff | 0.17.6 |
+
+- Cảnh báo đã biết: pytest-asyncio báo `asyncio_default_fixture_loop_scope` chưa đặt trong `backend/pyproject.toml` (cấu hình của Teammate, chưa sửa).
+
+## 2. Provider
+
+Chưa chốt. Quyết định provider và số chiều embedding thuộc B-06 (28/11).
+
+- Chat và trích xuất: Amazon Bedrock qua Lambda Function URL `aegis-bedrock-proxy`, model Nova Lite (`apac.amazon.nova-lite-v1:0`). Render không gọi Bedrock trực tiếp.
+- Dự phòng: Gemini gói Free, chỉ dùng cho dữ liệu giả lập. `AI_FALLBACK_PROVIDER` để trống trên bản deploy cho đến khi có quyết định (`kiro.md` §12).
+- Embedding: Gemini `gemini-embedding-001`, gói Paid, khóa riêng `GEMINI_EMBED_API_KEY`, `output_dimensionality` dự kiến 1024 (D3). Chưa đo, số chiều chốt ở B-06.
+
+## 3. Prompt
+
+Chưa có. Prompt sẽ nằm ở `backend/app/ai/prompts/` theo phiên bản (`guard_v1.md`, `extract_v1.md`, B-07 và B-08).
+
+## 4. Eval
+
+Chưa có. Bộ eval dev/test sinh ở B-05. Benchmark ở B-06. Không chạy tuning bằng tập test (chỉ dùng ở B-13).
+
+## 5. Dữ liệu
+
+Chưa có. Dữ liệu giả lập (campaign, thực thể, ảnh, mẫu eval) thuộc B-05. Mọi bản ghi giả lập có `is_sample=true`. Domain dùng TLD `.example`. Số điện thoại và tài khoản là mẫu giả rõ ràng.
+
+## 6. Quyền riêng tư
+
+Quy tắc áp dụng (`kiro.md` §4, §12, §13):
+
+- Không gửi ảnh gốc hoặc text chưa che PII tới embedding.
+- Guardrails chỉ bật bộ lọc prompt-attack cho đầu vào. Không bật mask PII ở đầu vào model, vì pipeline cần giữ thực thể của kẻ lừa đảo.
+- Không bật model invocation logging với nội dung gốc.
+- Không log body request, OCR text chưa che. Log chỉ chứa `report_id`, mã trạng thái, thời lượng.
+- Nội dung upload được bọc thẻ phân tách, không được điều khiển system prompt hay tool.
+
+Hiện chưa có mã nguồn thực thi các quy tắc trên (B-07).
+
+## 7. Giới hạn và sai số
+
+- Chưa có số liệu đo. Mọi chỉ số (JSON hợp lệ, độ chính xác, P/R, độ trễ) sẽ ghi sau khi chạy eval thật.
+- Blocklist `no_report_found` không đồng nghĩa an toàn. UI phải nói rõ điều này.
+- `novel_candidate` chỉ là ứng viên cần người xem xét, không phải campaign đã xác nhận.
+- AI hỗ trợ ra quyết định, không thay thế xác minh của con người.
+
+## 8. AWS
+
+- Region: `ap-southeast-1`.
+- Sandbox: không cấp access key, không cho tạo IAM user, không có AWS Budgets. Lambda dùng role `hackathon-bedrock-lambda` do BTC cấp.
+- Kết quả `list-foundation-models` (region `ap-southeast-1`): chưa kiểm được tính đến 27/11/2026 21:13 (+07:00). Bro cần chạy và ghi danh sách model tại đây.
+- Model cần dùng: Nova Lite. Chưa xác nhận trên console của sandbox.
+- Lambda `aegis-bedrock-proxy`: chưa tạo (B-04).
+
+## 9. Nhật ký task
+
+| Task | Ngày | Nhánh | PR | Bằng chứng | Trạng thái | Ghi chú |
+|---|---|---|---|---|---|---|
+| B-01 | 27/11/2026 | `feature/ai-bootstrap` | chưa mở | `pytest -q -m "not bedrock and not integration"`: 11 passed, exit 0. `ruff check .`: All checks passed. `ruff format --check .`: 13 files already formatted. | Đang làm, chưa xong | Còn các bước [HUMAN] của Bro: ghi `list-foundation-models`, lấy `GEMINI_API_KEY`, tạo project Paid cho embedding, điền `backend/.env`. Nhánh tạo từ `origin/dev` (036180d). |
