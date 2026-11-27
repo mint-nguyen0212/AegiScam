@@ -17,7 +17,7 @@ File này do Teammate sở hữu. Chỉ sửa file này để tick tiến độ.
 
 | ✓ | ID | Tên | Ngày | Phụ thuộc chính |
 |---|---|---|---|---|
-| [ ] | T-01 | Repo, Git workflow, CI, khung thư mục | 26/11 | (không) |
+| [.] | T-01 | Repo, Git workflow, CI, khung thư mục | 26/11 | (không) |
 | [ ] | T-02 | Contract nền tảng: schema, OpenAPI, ví dụ JSON | 26–27/11 | T-01, B-02 |
 | [ ] | T-03 | Backend nền tảng FastAPI + DI | 27/11 | T-01, T-02 |
 | [ ] | T-04 | DB, migration, Storage, repository báo cáo | 27/11 | T-03 |
@@ -109,7 +109,7 @@ File này do Teammate sở hữu. Chỉ sửa file này để tick tiến độ.
 2. `core/errors.py`: exception `AppError(code, message, status, details)` và handler toàn cục trả `ErrorResponse` (D11) cho `AppError`, `RequestValidationError` (422 `validation_error`, thông điệp tiếng Việt), lỗi 404/405 và lỗi không lường trước (500 `internal_error`, không lộ stack trace).
 3. `core/logging.py` và middleware: gắn `request_id`, ghi `method`, `path`, `status`, thời lượng. **Không** ghi body, query chứa giá trị Blocklist, hay header nhạy cảm.
 4. `core/deps.py`: các getter `get_settings`, `get_pipeline`, `get_entity_lookup`, `get_campaign_repository`, `get_report_reader`, `get_chat_store`, `get_contribution_store`. Giai đoạn này `get_pipeline` dựng `build_pipeline(mode=settings.AI_MODE, ...)`; các getter chưa có bản cài thật trả `AppError("service_not_configured", status=503)` khi gọi.
-5. `main.py`: tạo app, CORS theo `CORS_ORIGINS`, đăng ký handler lỗi và middleware, `GET /health` (`{"status":"ok","ai_mode":...}`), include router `reports`, `blocklist`, `outbreaks`, `knowledge` (khung, các route trả `501` có mã `not_implemented` đến khi task tương ứng xong — không trả dữ liệu giả). Thêm hàm `_include_optional_routers(app)` thử import `app.api.assistant` và `app.api.contribution` của Bro: chỉ bỏ qua khi lỗi là `ModuleNotFoundError` đúng tên module đó; mọi lỗi khác phải ném ra. Router nào tồn tại thì được include (đây là cách để B-10/B-11 hoạt động không cần sửa `main.py`).
+5. `main.py`: tạo app, CORS theo `CORS_ORIGINS`, đăng ký handler lỗi và middleware, `GET /health` (`{"status":"ok","ai_mode":...,"db":"ok"}`). `/health` chạy `SELECT 1` tới Supabase. Nếu DB lỗi thì trả 503 với `"db":"down"`, để workflow `keepalive` báo đỏ khi có sự cố, include router `reports`, `blocklist`, `outbreaks`, `knowledge` (khung, các route trả `501` có mã `not_implemented` đến khi task tương ứng xong — không trả dữ liệu giả). Thêm hàm `_include_optional_routers(app)` thử import `app.api.assistant` và `app.api.contribution` của Bro: chỉ bỏ qua khi lỗi là `ModuleNotFoundError` đúng tên module đó; mọi lỗi khác phải ném ra. Router nào tồn tại thì được include (đây là cách để B-10/B-11 hoạt động không cần sửa `main.py`).
 6. Cập nhật `backend/scripts/export_openapi.py` dùng app thật.
 7. Hướng dẫn chạy tay trong `backend/README.md`: tạo venv, `pip install -r requirements.txt`, copy `.env.example` thành `.env`, `uvicorn app.main:app --reload --port 8000`. (Agent không chạy server dài hạn.)
 
@@ -428,15 +428,22 @@ File này do Teammate sở hữu. Chỉ sửa file này để tick tiến độ.
 - **File sở hữu:** `backend/scripts/smoke.py`, cấu hình deploy, `docs/DEPLOY.md`.
 
 **Việc cần làm**
-1. `[HUMAN]` Tạo tài khoản và dự án Vercel (frontend) và một host Python đơn giản cho backend (ví dụ Render/Railway/Fly); đặt biến môi trường production: `AI_MODE=real`, `AI_PROVIDER` theo quyết định B-06, khóa AWS/Gemini/Supabase (dạng secret của host, không commit), `CORS_ORIGINS` là domain Vercel, `VITE_API_BASE_URL`, `VITE_MAPTILER_KEY` (khóa public, giới hạn domain), `VITE_ENABLE_MSW=false`. Với AWS ngoài hạ tầng AWS: IAM user quyền tối thiểu cho `bedrock:InvokeModel`/`Converse*`; đặt Budgets.
+1. `[HUMAN]` Tạo tài khoản và deploy:
+   - (a) **Vercel Hobby** cho frontend. Đọc điều khoản trước khi deploy.
+   - (b) **Render Free** cho backend, chọn region gần nhất có sẵn. Kiểm RAM 512 MB khi chạy skeleton.
+   - (c) **Supabase Free** đã có từ T-04.
+   - Biến môi trường production trên Render: `AI_MODE=real`, `AI_PROVIDER=bedrock`, `AI_FALLBACK_PROVIDER=gemini`, `BEDROCK_PROXY_URL`, `BEDROCK_PROXY_SECRET`, `BEDROCK_DAILY_CALL_LIMIT`, `GEMINI_API_KEY`, `DATABASE_URL`, `SUPABASE_*`, `CORS_ORIGINS` là domain Vercel. Lưu dưới dạng secret của Render, không commit.
+   - Biến trên Vercel: `VITE_API_BASE_URL` là URL Render, `VITE_MAPTILER_KEY` (khóa public, giới hạn domain), `VITE_ENABLE_MSW=false`.
+   - Không tạo IAM user, không đặt Budgets. Backend không gọi Bedrock trực tiếp, mọi lời gọi qua Lambda (Bro cấu hình ở B-04).
 2. `docs/DEPLOY.md`: lệnh build, start (`uvicorn app.main:app --host 0.0.0.0 --port $PORT`), biến môi trường (chỉ tên, không giá trị), cách chạy migrate và seed (`migrate.py`, `seed_blocklist.py`, `seed_campaigns.py`), cách rollback.
 3. `backend/scripts/smoke.py --base-url <url>`: gọi `/health` (kiểm tra `ai_mode == "real"`), tra Blocklist với giá trị đã seed (`reported`), `GET /api/outbreaks` có ≥ 1 campaign, gửi một văn bản mẫu qua `/api/reports/analyze`, poll đến `completed` và khẳng định `model_info.is_stub == false`. Thoát mã khác 0 khi sai.
 4. Kiểm tra production build frontend: `scripts/check-no-msw-in-prod.mjs` (T-07) xanh; không có khóa bí mật trong bundle (tìm chuỗi khóa mẫu).
-5. Rà soát bảo mật (ghi kết quả vào `docs/DEPLOY.md`): `.env` không nằm trong git (`git ls-files | Select-String ".env"`), bucket private, signed URL TTL 300 s, không log body/PII, CORS không dùng `*`, rate limit hoạt động, `purge_expired.py` có thể chạy, không có endpoint liệt kê report, `report_id` là UUID4.
+5. Rà soát bảo mật (ghi kết quả vào `docs/DEPLOY.md`): `.env` không nằm trong git (`git ls-files | Select-String ".env"`), bucket private, signed URL TTL 300 s, không log body/PII, CORS không dùng `*`, rate limit hoạt động, `purge_expired.py` có thể chạy, không có endpoint liệt kê report, `report_id` là UUID4. Lambda (phối hợp với Bro): header sai trả 401, reserved concurrency = 2, Function URL không có CORS, không có quyền `lambda:InvokeFunction` cho principal `*`.
 6. Chạy thủ công ma trận handoff §9 (10 nhóm) trên bản deploy bằng một số mẫu `data/sample/eval/dev` và ghi bảng PASS/FAIL vào `docs/DEPLOY.md`. Sửa lỗi nghiêm trọng bằng PR `fix/*`.
 7. Kiểm tra giao diện ở 375/768/1280 px, điều hướng bàn phím, độ tương phản cơ bản.
 8. Từ 02/12 đóng băng tính năng: chỉ nhận `fix/*` có người kia duyệt.
 9. Smoke test trên `dev`, sau đó `[HUMAN]` merge PR `dev → main` và gắn tag `v0.9`.
+10. Thêm workflow `.github/workflows/keepalive.yml` (đã có trong PR tài liệu `docs/apply-decisions-1`, kiểm tra còn đúng). Đặt repo variable `BACKEND_URL` (URL Render). Chạy thử bằng `workflow_dispatch`. Lưu ý: GitHub chỉ chạy lịch cron và `workflow_dispatch` từ nhánh mặc định (`main`), nên workflow này chỉ hoạt động sau khi file đã lên `main`. Trước đó, kiểm tra bằng cách gọi `/health` thủ công.
 
 **Test**
 - `smoke.py` chạy cục bộ trên backend dev (stub) và trên URL deploy (real).
@@ -463,7 +470,7 @@ File này do Teammate sở hữu. Chỉ sửa file này để tick tiến độ.
 4. Chạy checklist handoff §10 (Sản phẩm, AI/Data, Bảo mật, Hồ sơ), ghi bằng chứng tick từng mục vào `docs/submission/CHECKLIST.md`.
 5. Kiểm tra repo: không còn dữ liệu nhạy cảm hoặc khóa, README chạy được theo hướng dẫn trên máy sạch (thử clone mới).
 6. `[HUMAN]` Merge PR cuối vào `main`, gắn tag **`v1.0-submission`**. Trưởng nhóm kiểm tra email (kể cả Spam) và website cuộc thi, rồi nộp bài **trước 18:00 ngày 03/12/2026** (hạn cứng 23:59:59). Sau khi nộp không được sửa đổi bài đã nộp; không thay đổi `main` sau tag trừ khi sửa lỗi nghiêm trọng đã thỏa thuận.
-7. Giữ demo hoạt động đến hết Techday (11/12): kiểm tra hạn mức AWS/Gemini, Budgets, và hạn sử dụng tài khoản Supabase, Vercel, host backend. Ghi lịch kiểm tra.
+7. Giữ demo hoạt động đến hết Techday (11/12): kiểm tra hạn mức Lambda và Gemini (số lượt gọi trong ngày, `BEDROCK_DAILY_CALL_LIMIT`), và hạn sử dụng tài khoản Supabase, Vercel, Render. Sandbox AWS hết hạn 15/12/2026. Ghi lịch kiểm tra.
 
 **Tiêu chí hoàn thành (cổng G4)**
 - [ ] README đủ mục theo yêu cầu thể lệ (nguồn dữ liệu, tài sản có sẵn, hướng dẫn chạy).

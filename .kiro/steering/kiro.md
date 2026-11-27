@@ -60,18 +60,20 @@ Agent xác định đang làm cho ai dựa vào file task mà người dùng ch�
 | Frontend | React 18 + TypeScript (strict) + Vite, Tailwind CSS, shadcn/ui, React Router, TanStack Query, Leaflet + React-Leaflet (MapTiler tiles), Recharts, Vitest + React Testing Library + MSW, `openapi-typescript` |
 | Backend | Python 3.12, FastAPI, Pydantic v2, pydantic-settings, psycopg 3 (async) + `pgvector`, `supabase` (chỉ cho Storage), pytest + pytest-asyncio + httpx, ruff |
 | Dữ liệu | Supabase PostgreSQL + pgvector, Supabase Storage (private bucket) |
-| AI | **Amazon Bedrock (chính)**: Converse API, Guardrails, embedding. **Gemini (dự phòng/dev)**. `boto3`, `google-genai`, Pillow, numpy |
-| Deploy | Vercel (frontend), host Python đơn giản (backend). Không dùng LangChain/LangGraph/Redis/Kafka/K8s. |
+| AI | **Amazon Bedrock (chính)**: model **Amazon Nova Lite** (inference profile `apac.amazon.nova-lite-v1:0`), gọi qua Lambda Function URL. Embedding: **chưa xác nhận** (xem B-06). **Gemini Free (dự phòng, dev, dữ liệu giả lập)**. `boto3` (trong Lambda), `httpx` (backend gọi Lambda), `google-genai`, Pillow, numpy |
+| Deploy | **Vercel Hobby** (frontend), **Render Free** (backend, chống ngủ bằng workflow `keepalive`), **Supabase Free** (DB, Storage), **AWS Lambda** `aegis-bedrock-proxy` (`ap-southeast-1`, role `hackathon-bedrock-lambda`, Function URL). Không dùng EC2, AgentCore, LangChain/LangGraph/Redis/Kafka/K8s. |
 
 Môi trường người dùng là **Windows + PowerShell**: nối lệnh bằng `;` (không dùng `&&`), dùng tham số `cwd` thay cho `cd`, venv: `.venv\Scripts\Activate.ps1`.
 
 ## 6. Kiến trúc và ranh giới AI/Backend
 
 ```text
-React (Vercel) --REST--> FastAPI (backend/app/api)
+React (Vercel) --REST--> FastAPI trên Render (backend/app/api)
                             |-- services/repositories (Teammate) --> Supabase PG + Storage
                             |-- ai/ (Bro): pipeline.run(report)
-                                    |-- providers: Bedrock | Gemini | Stub
+                                    |-- providers: Bedrock (qua Lambda proxy) | Gemini | Stub
+                                                    |-- HTTPS + header x-aegis-key
+                                                    Lambda aegis-bedrock-proxy --> Nova Lite / Titan
                                     |-- phụ thuộc vào Protocol do Teammate cài (EntityLookup, CampaignRepository, ...)
 ```
 
@@ -168,7 +170,7 @@ Workspace gốc là repo gốc. `.docs/` giữ handoff gốc (chỉ đọc). Tà
 
 ```text
 .kiro/steering/kiro.md            [CHUNG]  file này
-.github/                          [Teammate, vùng chung]  CODEOWNERS, PR template, workflows/ci.yml
+.github/                          [Teammate, vùng chung]  CODEOWNERS, PR template, workflows/{ci,secrets,keepalive}.yml
 frontend/                         [Teammate]
 backend/app/api/                  [Teammate]  (trừ assistant.py, contribution.py: Bro)
 backend/app/core/                 [Teammate]
@@ -183,6 +185,7 @@ backend/tests/api/                [Teammate]
 backend/tests/ai/                 [Bro]
 backend/requirements.txt          [Teammate]  (có dòng -r requirements-ai.txt)
 backend/requirements-ai.txt       [Bro]
+aws/lambda_proxy/                [Bro]  handler.py cho Lambda Function URL (kiểm x-aegis-key, reserved concurrency, gọi Bedrock)
 eval/                             [Bro]
 data/sample/campaigns/            [Bro]  taxonomy, campaign, entity giả lập
 data/sample/eval/{dev,test}/      [Bro]
@@ -228,8 +231,11 @@ Hướng dẫn thao tác chi tiết (lệnh, xử lý sự cố, quy trình revi
 
 ## 12. Quy tắc Bedrock, provider và AI
 
+- **Render không gọi Bedrock trực tiếp** (không có IAM key). Mọi lời gọi Bedrock đi qua Lambda Function URL `aegis-bedrock-proxy` (xem `BedrockProxyProvider` ở B-04). Lambda kiểm header `x-aegis-key` trước khi gọi, và trả 401 nếu sai.
+- Model dùng: **Nova Lite** (`apac.amazon.nova-lite-v1:0`, nhận TEXT và IMAGE). Nova 2 Lite chỉ có inference profile và BTC chưa chỉ định, không dùng. Nova Micro và Pro không cần. Claude không dùng được (cần Marketplace).
+- **Embedding chưa chốt:** `list-foundation-models --by-provider Amazon` ở `ap-southeast-1` không trả về Titan Embeddings. Xem B-06 cho các lựa chọn. Nếu chọn Gemini embedding để xử lý nội dung người dùng thật, phải tính đến việc gói Free dùng nội dung để cải thiện sản phẩm Google, xung đột với nguyên tắc chỉ dùng Free cho dữ liệu giả lập.
 - Bedrock gọi qua **Converse API**; ảnh là content block (resize/nén trước khi gửi); JSON đầu ra ép bằng `toolConfig` + `toolChoice`, sau đó **luôn validate lại bằng Pydantic**.
-- Model ID có thể là **inference profile ID** (lấy từ Bedrock console). Mọi ID nằm trong biến môi trường, không hard-code.
+- Model ID dùng **inference profile** (Nova 2 Lite và các model có `inferenceTypesSupported: INFERENCE_PROFILE`). Mọi ID nằm trong biến môi trường, không hard-code.
 - Xử lý throttling: backoff theo hàm mũ có jitter, giới hạn đồng thời (semaphore), timeout rõ ràng.
 - **Guardrails**: chỉ bật bộ lọc prompt-attack cho đầu vào. KHÔNG bật mask PII ở đầu vào model (pipeline cần giữ entity của kẻ lừa đảo để tra Blocklist). PII của nạn nhân che bằng regex tiếng Việt ở bước tiền xử lý và lưu trữ.
 - **Không bật model invocation logging** với nội dung gốc (log lưu request chưa che).
@@ -242,7 +248,9 @@ Hướng dẫn thao tác chi tiết (lệnh, xử lý sự cố, quy trình revi
 
 - Khóa API/AWS/Supabase chỉ ở backend (`.env` local, secret của host khi deploy). Frontend chỉ có khóa public (MapTiler key phải giới hạn domain).
 - `.env` nằm trong `.gitignore`. Chỉ commit `.env.example` (mỗi người chỉ thêm dòng trong section của mình).
-- IAM quyền tối thiểu (`bedrock:InvokeModel`, `bedrock:Converse*`, và Guardrails nếu dùng), đặt AWS Budgets.
+- Sandbox không cấp access key, không cho tạo IAM user, không có AWS Budgets (Billing bị chặn). Lambda dùng role `hackathon-bedrock-lambda` do BTC cấp.
+- Kiểm soát chi phí: reserved concurrency = 2 cho Lambda, `BEDROCK_DAILY_CALL_LIMIT` ở backend (lưu đếm trong Supabase), khóa `x-aegis-key`. Nếu lượt gọi bất thường thì đặt reserved concurrency về 0 hoặc xóa Function URL.
+- Lambda Function URL là endpoint công khai (AuthType `NONE`). Không để nó không có khóa, và không mở CORS cho nó (Render gọi server-to-server, frontend không gọi thẳng Lambda).
 - Ảnh gốc ở private bucket, truy cập bằng signed URL ngắn hạn, có chính sách xóa/retention.
 - Không log body request, không log OCR text chưa che. Log chỉ chứa `report_id`, mã trạng thái, thời lượng.
 - Validate input tại biên (kích thước, loại file bằng magic bytes, độ dài text). Truy vấn DB luôn tham số hóa.
@@ -261,7 +269,8 @@ Hướng dẫn thao tác chi tiết (lệnh, xử lý sự cố, quy trình revi
 
 ## 15. Biến môi trường (tên chuẩn)
 
-Backend: `APP_ENV`, `AI_MODE` (`stub`|`real`), `AI_PROVIDER` (`bedrock`|`gemini`), `AI_FALLBACK_PROVIDER`, `AWS_REGION`, `AWS_PROFILE` (hoặc `AWS_ACCESS_KEY_ID`/`AWS_SECRET_ACCESS_KEY`), `BEDROCK_VISION_MODEL_ID`, `BEDROCK_TEXT_MODEL_ID`, `BEDROCK_EMBED_MODEL_ID`, `BEDROCK_EMBED_DIM` (mặc định 1024), `BEDROCK_GUARDRAIL_ID`, `BEDROCK_GUARDRAIL_VERSION`, `GEMINI_API_KEY`, `GEMINI_MODEL_ID`, `DATABASE_URL`, `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, `SUPABASE_STORAGE_BUCKET` (mặc định `evidence`), `SIGNED_URL_TTL_SECONDS` (300), `CORS_ORIGINS`.
+Backend (Render): `APP_ENV`, `AI_MODE` (`stub`|`real`), `AI_PROVIDER` (`bedrock`|`gemini`), `AI_FALLBACK_PROVIDER`, `BEDROCK_PROXY_URL` (Function URL của Lambda), `BEDROCK_PROXY_SECRET` (trùng `AEGIS_KEY` của Lambda), `BEDROCK_DAILY_CALL_LIMIT` (mặc định 200), `GEMINI_API_KEY`, `GEMINI_MODEL_ID`, `DATABASE_URL`, `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, `SUPABASE_STORAGE_BUCKET` (mặc định `evidence`), `SIGNED_URL_TTL_SECONDS` (300), `CORS_ORIGINS`.
+Lambda `aegis-bedrock-proxy` (đặt trong cấu hình Lambda, không có trong Render): `AEGIS_KEY`, `AWS_REGION` (`ap-southeast-1`), `BEDROCK_VISION_MODEL_ID` và `BEDROCK_TEXT_MODEL_ID` (`apac.amazon.nova-lite-v1:0`), `BEDROCK_EMBED_MODEL_ID` (chưa chốt), `BEDROCK_GUARDRAIL_ID`, `BEDROCK_GUARDRAIL_VERSION`.
 Frontend: `VITE_API_BASE_URL`, `VITE_MAPTILER_KEY`, `VITE_ENABLE_MSW`.
 
 Section trong `.env.example`: `# --- AI (Bro) ---`, `# --- Platform (Teammate) ---`, `# --- Frontend (Teammate) ---`.
@@ -285,7 +294,7 @@ Vòng lặp cho MỖI task (đọc file task của chủ sở hữu):
 
 | Cổng | Thời điểm | Điều kiện | Nếu trượt |
 |---|---|---|---|
-| G0 Bedrock | 12:00 28/11 | `eval/bedrock_smoke.py` PASS | `AI_PROVIDER=gemini`, tiếp tục (D4) |
+| G0 Bedrock | 12:00 28/11 | `eval/bedrock_smoke.py --provider bedrock` PASS qua Lambda proxy | `AI_PROVIDER=gemini`, tiếp tục (D4) |
 | G1 Analysis e2e | cuối 29/11 | Text + ảnh thật → kết quả thật qua UI | Hủy T-13/B-12 (P1), dồn lực P0 |
 | G2 Feature freeze P0 | cuối 01/12 | P0 xong (T-12, B-10, B-11) | Cắt tính năng, chỉ sửa lỗi |
 | G3 Release | cuối 02/12 | Deploy chạy, ma trận test §9 đạt | Chỉ nhận `fix/*` |
@@ -323,4 +332,6 @@ Lịch tổng:
 | `apply_min_reporters(counts, k=5)` | `backend/app/ai/privacy/thresholds.py` | B-11 | T-13 |
 | Nội dung kiến thức | `data/sample/knowledge/*.md` | B-12 | T-13 |
 | Thống kê khu vực giả lập | `data/sample/outbreaks/region_stats.sample.json` | B-12 | T-13 |
+| `BedrockProxyProvider` + handler Lambda | `backend/app/ai/providers/bedrock_proxy.py`, `aws/lambda_proxy/handler.py` | B-04 | B-06, B-08 (qua `build_pipeline`) |
+| Workflow keepalive và gitleaks | `.github/workflows/keepalive.yml`, `.github/workflows/secrets.yml` | T-14 (keepalive), T-01 (secrets) | Vận hành (Render, Supabase) |
 | Phần README AI/Data/AWS | `docs/submission/README_AI_SECTION.md` | B-14 | T-15 |
