@@ -158,7 +158,7 @@ Giữ PR nhỏ: dưới khoảng 400 dòng, một mục đích, một vùng. **K
 | **Vùng chung** | **Người kia phải approve** trước khi merge. |
 | `dev` → `main` | Chỉ sau smoke test. Người dùng tự bấm merge. |
 
-**Vùng chung** gồm: `backend/app/schemas/`, `docs/API_CONTRACT.md`, `docs/contracts/`, `backend/app/ai/interfaces.py`, `backend/sql/migrations/`, `.github/`, `.env.example`, `.kiro/steering/kiro.md`, và mọi thay đổi liên quan **bảo mật, consent, PII**.
+**Vùng chung** gồm: `backend/app/schemas/`, `docs/API_CONTRACT.md`, `docs/contracts/`, `backend/app/ai/interfaces.py`, `backend/sql/migrations/`, `.github/`, `.env.example`, `.kiro/steering/kiro.md`, `aws/lambda_proxy/`, và mọi thay đổi liên quan **bảo mật, consent, PII**.
 
 Vùng riêng:
 - Bro: `backend/app/ai/`, `eval/`, `data/sample/{campaigns,eval,images,outbreaks,knowledge}/`, `docs/AI_DESIGN.md`, `docs/contracts/ai.md`, `backend/app/api/{assistant,contribution}.py`.

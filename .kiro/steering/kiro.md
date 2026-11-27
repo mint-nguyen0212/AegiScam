@@ -208,7 +208,7 @@ Schema theo file (tránh xung đột): Bro sở hữu `schemas/ai_enums.py`, `sc
 
 ## 10. Quy tắc contract và vùng chung
 
-**Vùng chung** (cần người kia review trước khi merge; không tự merge): `backend/app/schemas/`, `docs/API_CONTRACT.md`, `docs/contracts/`, `backend/app/ai/interfaces.py`, `backend/sql/migrations/`, `.github/`, `.env.example`, `.kiro/steering/kiro.md`, và mọi thay đổi liên quan bảo mật, consent, PII.
+**Vùng chung** (cần người kia review trước khi merge; không tự merge): `backend/app/schemas/`, `docs/API_CONTRACT.md`, `docs/contracts/`, `backend/app/ai/interfaces.py`, `backend/sql/migrations/`, `.github/`, `.env.example`, `.kiro/steering/kiro.md`, `aws/lambda_proxy/`, và mọi thay đổi liên quan bảo mật, consent, PII.
 
 - Thay đổi contract đi trong PR riêng, label `contract`, merge TRƯỚC PR code phụ thuộc vào nó. Cập nhật luôn `docs/contracts/examples/*.json`.
 - Sau khi contract đã được tích hợp, không đổi tên hoặc kiểu field mà chưa có PR `contract` được duyệt.
@@ -240,7 +240,8 @@ Hướng dẫn thao tác chi tiết (lệnh, xử lý sự cố, quy trình revi
 - **Guardrails**: chỉ bật bộ lọc prompt-attack cho đầu vào. KHÔNG bật mask PII ở đầu vào model (pipeline cần giữ entity của kẻ lừa đảo để tra Blocklist). PII của nạn nhân che bằng regex tiếng Việt ở bước tiền xử lý và lưu trữ.
 - **Không bật model invocation logging** với nội dung gốc (log lưu request chưa che).
 - Nội dung upload là dữ liệu không tin cậy: bọc trong thẻ phân tách, không bao giờ để nó điều khiển system prompt hay tool.
-- `GeminiProvider` gói Free dùng nội dung để cải thiện sản phẩm của Google: **chỉ dùng với dữ liệu giả lập**. Bản deploy dùng key có giới hạn chi tiêu.
+- `GeminiProvider` gói Free dùng nội dung để cải thiện sản phẩm của Google: **chỉ dùng với dữ liệu giả lập**.
+- **CHỜ QUYẾT ĐỊNH (dự phòng Gemini trên bản deploy):** khi Bedrock lỗi và chuyển sang Gemini, nội dung người dùng thật sẽ đi tới Google. Có hai lựa chọn: (a) tắt dự phòng Gemini cho nội dung thật, trả `provider_unavailable`; (b) chi trả Gemini Paid cho generation, có hạn mức riêng. Cho đến khi chọn, bản deploy đặt `AI_FALLBACK_PROVIDER` rỗng. Gói Paid hiện chỉ được dùng cho embedding.
 - Test: `botocore.stub.Stubber`/fake provider cho unit test. Test gọi thật đánh dấu `@pytest.mark.bedrock` hoặc `@pytest.mark.integration`, KHÔNG chạy trong CI.
 - Prompt lưu thành file có phiên bản trong `backend/app/ai/prompts/` (ví dụ `extract_v1.md`).
 
@@ -309,7 +310,6 @@ Lịch tổng:
 - 01/12: T-12 | B-10, B-11 (và cổng G2)
 - 02/12: T-13 (chỉ nếu qua G1), T-14 | B-12 (chỉ nếu qua G1), B-13
 - 03/12: T-15 | B-14
-- Tùy chọn sau G2 nếu dư thời gian: B-15.
 
 ## 18. Bảng artifact bàn giao (producer → consumer)
 
@@ -333,5 +333,5 @@ Lịch tổng:
 | Nội dung kiến thức | `data/sample/knowledge/*.md` | B-12 | T-13 |
 | Thống kê khu vực giả lập | `data/sample/outbreaks/region_stats.sample.json` | B-12 | T-13 |
 | `BedrockProxyProvider` + handler Lambda | `backend/app/ai/providers/bedrock_proxy.py`, `aws/lambda_proxy/handler.py` | B-04 | B-06, B-08 (qua `build_pipeline`) |
-| Workflow keepalive và gitleaks | `.github/workflows/keepalive.yml`, `.github/workflows/secrets.yml` | T-14 (keepalive), T-01 (secrets) | Vận hành (Render, Supabase) |
+| Workflow keepalive và gitleaks | `.github/workflows/keepalive.yml`, `.github/workflows/secrets.yml` | Teammate (PR `docs/apply-decisions-1`) | Vận hành (Render, Supabase) |
 | Phần README AI/Data/AWS | `docs/submission/README_AI_SECTION.md` | B-14 | T-15 |

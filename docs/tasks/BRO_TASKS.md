@@ -139,13 +139,13 @@ File này do Bro sở hữu. Chỉ sửa file này để tick tiến độ. Task
 4. `gemini.py`: `GeminiProvider` bằng `google-genai`: `extract_json` (ảnh + text, `response_schema` rồi validate Pydantic), `embed`, `chat`. Ghi chú trong docstring: gói Free chỉ dùng dữ liệu giả lập. `embed()` dùng khóa Paid riêng (`GEMINI_EMBED_API_KEY`), gọi với `output_dimensionality=GEMINI_EMBED_DIM` (mặc định 1024), và chỉ nhận văn bản đã qua `mask_text`.
 5. Bedrock đi qua Lambda Function URL (`kiro.md` §12). Render không có khóa AWS nên không gọi `boto3` từ backend.
    - **Phía backend, `bedrock_proxy.py` (`BedrockProxyProvider`):** gọi `BEDROCK_PROXY_URL` bằng `httpx`, kèm header `x-aegis-key` lấy từ `BEDROCK_PROXY_SECRET`, timeout 60 giây. Ánh xạ: HTTP 401 → lỗi cấu hình (không chuyển dự phòng), 429 → `ProviderThrottled`, 503 hoặc 5xx khác → `ProviderUnavailable`, timeout → `ProviderTimeout`.
-   - **Phía Lambda, `aws/lambda_proxy/handler.py`:** kiểm `x-aegis-key` bằng `hmac.compare_digest`, trả 401 nếu sai, không log body. Chỉ hai route `converse` và `embed`. Gọi Bedrock bằng `boto3` `bedrock-runtime` (inference profile lấy từ biến môi trường của Lambda). Đặt reserved concurrency = 2, timeout 60 giây, bộ nhớ 512 MB. Log CloudWatch retention 7 ngày. Không mở CORS.
+   - **Phía Lambda, `aws/lambda_proxy/handler.py`:** kiểm `x-aegis-key` bằng `hmac.compare_digest`, trả 401 nếu sai, không log body. Chỉ route `converse`. Embedding không đi qua Lambda, vì dùng Gemini Paid (D3 trong `kiro.md`). Gọi Bedrock bằng `boto3` `bedrock-runtime` (inference profile lấy từ biến môi trường của Lambda). Đặt reserved concurrency = 2, timeout 60 giây, bộ nhớ 512 MB. Log CloudWatch retention 7 ngày. Không mở CORS.
    - Các ý dưới đây áp dụng cho `handler.py` (phía Lambda):
    - `extract_json`: `converse` với ảnh dạng content block, ép JSON bằng `toolConfig` + `toolChoice`, rồi validate Pydantic. Nội dung upload bọc trong thẻ `<untrusted_content>`.
-   - `embed`: `invoke_model` với model embedding từ env (số chiều theo `BEDROCK_EMBED_DIM`).
+   - Lambda không có route embedding. Embedding dùng Gemini Paid (D3 trong `kiro.md`).
    - `chat`: `converse` văn bản.
    - Gắn `guardrailConfig` khi có `BEDROCK_GUARDRAIL_ID` (chỉ prompt-attack, xem `kiro.md` §12). Ánh xạ lỗi botocore (`ThrottlingException`, `ModelTimeoutException`, `ServiceUnavailableException`, `ReadTimeoutError`) sang lớp lỗi ở mục 1. Đặt `botocore.config.Config` có timeout và retry hợp lý.
-6. `router.py`: `ProviderRouter` bọc provider chính và dự phòng, chuyển dự phòng chỉ với lỗi throttle/timeout/5xx, ghi log (không có nội dung) provider nào đã trả lời. Hàm `get_provider_router()` đọc cấu hình. **`ProviderRouter.embed()` chỉ gọi provider chính, không có dự phòng** (xem D4 trong `kiro.md`): lỗi thì ném `ProviderUnavailable` để pipeline bỏ bước so khớp. `extract_json` và `chat` vẫn chuyển dự phòng bình thường.
+6. `router.py`: `ProviderRouter` bọc provider chính và dự phòng, chuyển dự phòng chỉ với lỗi throttle/timeout/5xx, ghi log (không có nội dung) provider nào đã trả lời. Hàm `get_provider_router()` đọc cấu hình. **`ProviderRouter.embed()` gọi Gemini Paid (`GEMINI_EMBED_API_KEY`), không có dự phòng** (xem D4 trong `kiro.md`): lỗi thì ném `ProviderUnavailable` để pipeline bỏ bước so khớp. `extract_json` và `chat` vẫn chuyển dự phòng bình thường.
 7. `stub_provider.py`: provider giả dùng cho test (trả JSON cố định, có thể ép lỗi).
 8. `eval/bedrock_smoke.py` (chạy tay, không chạy CI): kiểm tra tuần tự và in bảng PASS/FAIL: (a) liệt kê model đã bật (lệnh `list-foundation-models` chạy trong CloudShell, không qua proxy), (b) `converse` văn bản, (c) `converse` có 1 ảnh mẫu, (d) tool-use ra JSON đúng schema, (e) embedding (in số chiều thực tế), (f) gọi qua Guardrail (nếu có), (g) độ trễ trung bình của 3 lần gọi.
 
@@ -211,7 +211,7 @@ File này do Bro sở hữu. Chỉ sửa file này để tick tiến độ. Task
 1. `eval/metrics.py`: hàm tính (a) tỉ lệ JSON hợp lệ, (b) độ chính xác `scenario_family`, (c) precision/recall của entity `suspect`, (d) độ chính xác `analysis_status` mong đợi ở bước extraction (chỉ phân biệt scam hay không), (e) độ trễ p50/p95, (f) số lần throttle, (g) chi phí ước tính theo token.
 2. `eval/benchmark.py`: chạy tập `dev` qua các ứng viên cấu hình được (`--candidates bedrock:<model_id>,gemini:<model_id>`), ghi `eval/results/benchmark_<yyyymmdd>.md` dạng bảng. Embedding: so sánh các model embedding khả dụng trên tập "tin nhắn → campaign đúng" (top-1 và top-3).
 3. Ra quyết định: chọn provider chính, provider dự phòng, model embedding và **số chiều thực tế**. Ghi vào `docs/AI_DESIGN.md` kèm số liệu và lý do.
-4. `[HUMAN]` Bro xác nhận quyết định cuối. Nếu số chiều ≠ 1024, mở PR `contract` thông báo Teammate cập nhật `vector(N)` (T-04) và đổi `BEDROCK_EMBED_DIM` trong `.env.example`.
+4. `[HUMAN]` Bro xác nhận quyết định cuối. Nếu số chiều ≠ 1024, mở PR `contract` thông báo Teammate cập nhật `vector(N)` (T-04) và đổi `GEMINI_EMBED_DIM` trong `.env.example`.
 5. Cập nhật mặc định `AI_PROVIDER`, `AI_FALLBACK_PROVIDER` trong `.env.example` theo quyết định.
 
 **Test (viết trước)**

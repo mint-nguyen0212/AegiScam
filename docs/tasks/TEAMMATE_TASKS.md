@@ -432,7 +432,7 @@ File này do Teammate sở hữu. Chỉ sửa file này để tick tiến độ.
    - (a) **Vercel Hobby** cho frontend. Đọc điều khoản trước khi deploy.
    - (b) **Render Free** cho backend, chọn region gần nhất có sẵn. Kiểm RAM 512 MB khi chạy skeleton.
    - (c) **Supabase Free** đã có từ T-04.
-   - Biến môi trường production trên Render: `AI_MODE=real`, `AI_PROVIDER=bedrock`, `AI_FALLBACK_PROVIDER=gemini`, `BEDROCK_PROXY_URL`, `BEDROCK_PROXY_SECRET`, `BEDROCK_DAILY_CALL_LIMIT`, `GEMINI_API_KEY`, `GEMINI_EMBED_API_KEY` (khóa Paid, chỉ embedding), `GEMINI_EMBED_MODEL_ID`, `GEMINI_EMBED_DIM`, `DATABASE_URL`, `SUPABASE_*`, `CORS_ORIGINS` là domain Vercel. Lưu dưới dạng secret của Render, không commit.
+   - Biến môi trường production trên Render: `AI_MODE=real`, `AI_PROVIDER=bedrock`, `AI_FALLBACK_PROVIDER` để trống cho đến khi có quyết định về dự phòng Gemini (kiro.md §12), `BEDROCK_PROXY_URL`, `BEDROCK_PROXY_SECRET`, `BEDROCK_DAILY_CALL_LIMIT`, `GEMINI_API_KEY`, `GEMINI_EMBED_API_KEY` (khóa Paid, chỉ embedding), `GEMINI_EMBED_MODEL_ID`, `GEMINI_EMBED_DIM`, `DATABASE_URL`, `SUPABASE_*`, `CORS_ORIGINS` là domain Vercel. Lưu dưới dạng secret của Render, không commit.
    - Biến trên Vercel: `VITE_API_BASE_URL` là URL Render, `VITE_MAPTILER_KEY` (khóa public, giới hạn domain), `VITE_ENABLE_MSW=false`.
    - Không tạo IAM user, không đặt Budgets. Backend không gọi Bedrock trực tiếp, mọi lời gọi qua Lambda (Bro cấu hình ở B-04).
 2. `docs/DEPLOY.md`: lệnh build, start (`uvicorn app.main:app --host 0.0.0.0 --port $PORT`), biến môi trường (chỉ tên, không giá trị), cách chạy migrate và seed (`migrate.py`, `seed_blocklist.py`, `seed_campaigns.py`), cách rollback.
