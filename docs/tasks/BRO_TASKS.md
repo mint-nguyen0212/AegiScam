@@ -30,7 +30,7 @@ File này do Bro sở hữu. Chỉ sửa file này để tick tiến độ. Task
 | [ ] | B-12 | [P1, cổng G1] Nội dung kiến thức + thống kê khu vực giả lập | 02/12 | B-05 |
 | [ ] | B-13 | Hardening AI, eval cuối, rà bảo mật AI | 02/12 | B-08..B-11 |
 | [ ] | B-14 | Tài liệu nộp phần AI/Data/AWS | 02–03/12 | B-13 |
-| [ ] | B-15 | [Tùy chọn] Assistant dạng agent trên AgentCore | sau G2 | B-10 |
+| ✕ | B-15 | [ĐÃ BỎ] Assistant dạng agent trên AgentCore | — | — |
 
 ---
 
@@ -44,9 +44,9 @@ File này do Bro sở hữu. Chỉ sửa file này để tick tiến độ. Task
 1. Tạo `backend/requirements-ai.txt`: `boto3`, `botocore`, `google-genai`, `pydantic>=2`, `numpy`, `pillow`, `tenacity`, `httpx`, `pytest`, `pytest-asyncio`, `ruff`. Ghi phiên bản đã kiểm tra chạy được.
 2. Tạo khung package `backend/app/ai/` với `__init__.py` và các thư mục con: `providers/`, `vision/`, `extraction/`, `matching/`, `decision/`, `privacy/`, `assistant/`, `prompts/`. Tạo `backend/tests/ai/__init__.py` và `backend/tests/ai/conftest.py`.
 3. Kiểm tra `backend/pyproject.toml` (do T-01 tạo) đã có marker `bedrock`, `integration` và `asyncio_mode = "auto"`; nếu thiếu thì báo Teammate (không tự sửa cấu hình của Teammate ngoài dòng marker).
-4. Điền section `# --- AI (Bro) ---` trong `.env.example` (T-01 đã tạo khung) với đúng các biến AI/AWS/Bedrock/Gemini ở `kiro.md` §15 (giá trị trống hoặc mặc định an toàn, không điền khóa).
-5. Tạo `docs/AI_DESIGN.md` với mục lục: Provider, Prompt, Eval, Dữ liệu, Quyền riêng tư, Giới hạn và sai số, AWS (IAM, Budgets, region, model đã bật).
-6. `[HUMAN]` Bro tự làm và báo lại: (a) đăng nhập AWS Console, ghi region và model đã bật (Bedrock "Model access" và "Model catalog") vào `docs/AI_DESIGN.md`; (b) tạo hoặc nhận IAM user/credential quyền tối thiểu (`bedrock:InvokeModel`, `bedrock:Converse*`, quyền Guardrails nếu dùng) và cấu hình `AWS_PROFILE` ở máy (không commit); (c) đặt AWS Budgets có cảnh báo; (d) lấy `GEMINI_API_KEY` (AI Studio) cho dev; (e) điền `backend/.env` cục bộ.
+4. Section `# --- AI (Bro) ---` trong `.env.example` đã được điền ở PR tài liệu (`docs/apply-decisions-1`). Kiểm tra khớp với `kiro.md` §15 và không thêm khóa thật.
+5. Tạo `docs/AI_DESIGN.md` với mục lục: Provider, Prompt, Eval, Dữ liệu, Quyền riêng tư, Giới hạn và sai số, AWS (sandbox, region, model đã bật, Lambda proxy).
+6. `[HUMAN]` Bro tự làm và báo lại: (a) ghi Region `ap-southeast-1` và kết quả `list-foundation-models` vào `docs/AI_DESIGN.md`; (b) KHÔNG tạo IAM user, access key hay AWS Budgets (sandbox không cho phép); (c) lấy `GEMINI_API_KEY` (AI Studio, gói Free) cho dev, chỉ dùng với dữ liệu giả lập; (c2) `[HUMAN]` tạo project Google Cloud RIÊNG cho embedding, bật billing (gói Paid), đặt cảnh báo ngân sách 5 USD, tạo khóa `GEMINI_EMBED_API_KEY` và giới hạn khóa cho Generative Language API. Không dùng khóa này cho dev hay generation; (d) điền `backend/.env` cục bộ với `BEDROCK_PROXY_URL` và `BEDROCK_PROXY_SECRET`, không commit.
 
 **Test (viết trước)**
 - `backend/tests/ai/test_env_sanity.py`: import được `boto3`, `google.genai`, `PIL`, `numpy`; marker `bedrock` đã đăng ký.
@@ -129,25 +129,29 @@ File này do Bro sở hữu. Chỉ sửa file này để tick tiến độ. Task
 ## B-04 — Lớp provider: Gemini, Bedrock, router, smoke test (27/11)
 
 - **Branch:** `feature/ai-providers`
-- **Phụ thuộc:** B-02. Credential Gemini có từ B-01. Bedrock có thể chưa dùng được, vẫn làm được phần code và test bằng Stubber.
-- **File sở hữu:** `backend/app/ai/providers/{base,gemini,bedrock,router,stub_provider,errors,config}.py`, `eval/bedrock_smoke.py`, `backend/tests/ai/test_providers_*.py`.
+- **Phụ thuộc:** B-02. Credential Gemini có từ B-01. Bedrock đi qua Lambda Function URL, phần backend test bằng `httpx.MockTransport`, phần Lambda test bằng Stubber trên `boto3`. Không cần credential AWS để test.
+- **File sở hữu:** `backend/app/ai/providers/{base,gemini,bedrock_proxy,router,stub_provider,errors,config}.py`, `aws/lambda_proxy/handler.py`, `aws/lambda_proxy/README.md`, `eval/bedrock_smoke.py`, `backend/tests/ai/test_providers_*.py`.
 
 **Việc cần làm**
 1. `errors.py`: `ProviderError` với các lớp con `ProviderThrottled`, `ProviderTimeout`, `ProviderUnavailable` (đủ điều kiện chuyển dự phòng) và `ProviderBadOutput` (không chuyển dự phòng, retry tối đa 2 lần cùng provider theo D4).
 2. `config.py`: đọc env bằng `pydantic-settings` (`AI_PROVIDER`, `AI_FALLBACK_PROVIDER`, các biến Bedrock và Gemini ở `kiro.md` §15).
 3. `base.py`: `LLMProvider` (từ `interfaces.py`) cộng hàm tiện ích: giới hạn đồng thời bằng `asyncio.Semaphore`, backoff mũ có jitter bằng `tenacity`.
-4. `gemini.py`: `GeminiProvider` bằng `google-genai`: `extract_json` (ảnh + text, `response_schema` rồi validate Pydantic), `embed`, `chat`. Ghi chú trong docstring: gói Free chỉ dùng dữ liệu giả lập.
-5. `bedrock.py`: `BedrockProvider` dùng `boto3` `bedrock-runtime`:
+4. `gemini.py`: `GeminiProvider` bằng `google-genai`: `extract_json` (ảnh + text, `response_schema` rồi validate Pydantic), `embed`, `chat`. Ghi chú trong docstring: gói Free chỉ dùng dữ liệu giả lập. `embed()` dùng khóa Paid riêng (`GEMINI_EMBED_API_KEY`), gọi với `output_dimensionality=GEMINI_EMBED_DIM` (mặc định 1024), và chỉ nhận văn bản đã qua `mask_text`.
+5. Bedrock đi qua Lambda Function URL (`kiro.md` §12). Render không có khóa AWS nên không gọi `boto3` từ backend.
+   - **Phía backend, `bedrock_proxy.py` (`BedrockProxyProvider`):** gọi `BEDROCK_PROXY_URL` bằng `httpx`, kèm header `x-aegis-key` lấy từ `BEDROCK_PROXY_SECRET`, timeout 60 giây. Ánh xạ: HTTP 401 → lỗi cấu hình (không chuyển dự phòng), 429 → `ProviderThrottled`, 503 hoặc 5xx khác → `ProviderUnavailable`, timeout → `ProviderTimeout`.
+   - **Phía Lambda, `aws/lambda_proxy/handler.py`:** kiểm `x-aegis-key` bằng `hmac.compare_digest`, trả 401 nếu sai, không log body. Chỉ route `converse`. Embedding không đi qua Lambda, vì dùng Gemini Paid (D3 trong `kiro.md`). Gọi Bedrock bằng `boto3` `bedrock-runtime` (inference profile lấy từ biến môi trường của Lambda). Đặt reserved concurrency = 2, timeout 60 giây, bộ nhớ 512 MB. Log CloudWatch retention 7 ngày. Không mở CORS.
+   - Các ý dưới đây áp dụng cho `handler.py` (phía Lambda):
    - `extract_json`: `converse` với ảnh dạng content block, ép JSON bằng `toolConfig` + `toolChoice`, rồi validate Pydantic. Nội dung upload bọc trong thẻ `<untrusted_content>`.
-   - `embed`: `invoke_model` với model embedding từ env (số chiều theo `BEDROCK_EMBED_DIM`).
+   - Lambda không có route embedding. Embedding dùng Gemini Paid (D3 trong `kiro.md`).
    - `chat`: `converse` văn bản.
    - Gắn `guardrailConfig` khi có `BEDROCK_GUARDRAIL_ID` (chỉ prompt-attack, xem `kiro.md` §12). Ánh xạ lỗi botocore (`ThrottlingException`, `ModelTimeoutException`, `ServiceUnavailableException`, `ReadTimeoutError`) sang lớp lỗi ở mục 1. Đặt `botocore.config.Config` có timeout và retry hợp lý.
-6. `router.py`: `ProviderRouter` bọc provider chính và dự phòng, chuyển dự phòng chỉ với lỗi throttle/timeout/5xx, ghi log (không có nội dung) provider nào đã trả lời. Hàm `get_provider_router()` đọc cấu hình. **`ProviderRouter.embed()` chỉ gọi provider chính, không có dự phòng** (xem D4 trong `kiro.md`): lỗi thì ném `ProviderUnavailable` để pipeline bỏ bước so khớp. `extract_json` và `chat` vẫn chuyển dự phòng bình thường.
+6. `router.py`: `ProviderRouter` bọc provider chính và dự phòng, chuyển dự phòng chỉ với lỗi throttle/timeout/5xx, ghi log (không có nội dung) provider nào đã trả lời. Hàm `get_provider_router()` đọc cấu hình. **`ProviderRouter.embed()` gọi Gemini Paid (`GEMINI_EMBED_API_KEY`), không có dự phòng** (xem D4 trong `kiro.md`): lỗi thì ném `ProviderUnavailable` để pipeline bỏ bước so khớp. `extract_json` và `chat` vẫn chuyển dự phòng bình thường.
 7. `stub_provider.py`: provider giả dùng cho test (trả JSON cố định, có thể ép lỗi).
-8. `eval/bedrock_smoke.py` (chạy tay, không chạy CI): kiểm tra tuần tự và in bảng PASS/FAIL: (a) liệt kê model đã bật, (b) `converse` văn bản, (c) `converse` có 1 ảnh mẫu, (d) tool-use ra JSON đúng schema, (e) embedding (in số chiều thực tế), (f) gọi qua Guardrail (nếu có), (g) độ trễ trung bình của 3 lần gọi.
+8. `eval/bedrock_smoke.py` (chạy tay, không chạy CI): kiểm tra tuần tự và in bảng PASS/FAIL: (a) liệt kê model đã bật (lệnh `list-foundation-models` chạy trong CloudShell, không qua proxy), (b) `converse` văn bản, (c) `converse` có 1 ảnh mẫu, (d) tool-use ra JSON đúng schema, (e) embedding (in số chiều thực tế), (f) gọi qua Guardrail (nếu có), (g) độ trễ trung bình của 3 lần gọi.
 
 **Test (viết trước)**
-- Dùng `botocore.stub.Stubber` cho `BedrockProvider`: thành công, throttle, timeout, JSON sai schema (phải retry rồi `ProviderBadOutput`).
+- `BedrockProxyProvider` với `httpx.MockTransport`: thành công, 401 (lỗi cấu hình, không chuyển dự phòng), 429, 503, timeout, JSON sai schema (retry rồi `ProviderBadOutput`).
+- Handler Lambda với Stubber trên `boto3`: header sai trả 401 và không gọi Bedrock; header đúng gọi đúng inference profile; lỗi throttle được ánh xạ đúng.
 - Router: lỗi throttle thì chuyển dự phòng; `ProviderBadOutput` thì không chuyển; cả hai cùng lỗi thì ném lỗi rõ ràng.
 - Semaphore giới hạn đúng số lệnh gọi đồng thời.
 
@@ -199,10 +203,15 @@ File này do Bro sở hữu. Chỉ sửa file này để tick tiến độ. Task
 - **File sở hữu:** `eval/benchmark.py`, `eval/metrics.py`, `eval/results/*.md`, `docs/AI_DESIGN.md` (mục Provider).
 
 **Việc cần làm**
+0. **Embedding đã chốt: `gemini-embedding-001`, gói Paid, chỉ dùng cho embedding.** Lệnh `list-foundation-models --by-output-modality EMBEDDING` ở `ap-southeast-1` không có Titan, nên không dùng Titan. Việc còn lại:
+   - Chạy benchmark với `output_dimensionality` 768, 1024 và 1536, chọn một và ghi vào `docs/AI_DESIGN.md`. Gói Paid không dùng nội dung để cải thiện sản phẩm Google. Chỉ gửi văn bản đã che PII.
+   - Đo độ chính xác top-1 và top-3 của từng kích thước trên tập `dev` (bước 2).
+   - Nếu chọn kích thước khác 1024, mở PR `contract` để đổi `vector(N)` (T-04) và `GEMINI_EMBED_DIM`.
+   - Một model duy nhất cho toàn hệ thống (D4). Ghi lựa chọn vào `docs/AI_DESIGN.md`.
 1. `eval/metrics.py`: hàm tính (a) tỉ lệ JSON hợp lệ, (b) độ chính xác `scenario_family`, (c) precision/recall của entity `suspect`, (d) độ chính xác `analysis_status` mong đợi ở bước extraction (chỉ phân biệt scam hay không), (e) độ trễ p50/p95, (f) số lần throttle, (g) chi phí ước tính theo token.
 2. `eval/benchmark.py`: chạy tập `dev` qua các ứng viên cấu hình được (`--candidates bedrock:<model_id>,gemini:<model_id>`), ghi `eval/results/benchmark_<yyyymmdd>.md` dạng bảng. Embedding: so sánh các model embedding khả dụng trên tập "tin nhắn → campaign đúng" (top-1 và top-3).
 3. Ra quyết định: chọn provider chính, provider dự phòng, model embedding và **số chiều thực tế**. Ghi vào `docs/AI_DESIGN.md` kèm số liệu và lý do.
-4. `[HUMAN]` Bro xác nhận quyết định cuối. Nếu số chiều ≠ 1024, mở PR `contract` thông báo Teammate cập nhật `vector(N)` (T-04) và đổi `BEDROCK_EMBED_DIM` trong `.env.example`.
+4. `[HUMAN]` Bro xác nhận quyết định cuối. Nếu số chiều ≠ 1024, mở PR `contract` thông báo Teammate cập nhật `vector(N)` (T-04) và đổi `GEMINI_EMBED_DIM` trong `.env.example`.
 5. Cập nhật mặc định `AI_PROVIDER`, `AI_FALLBACK_PROVIDER` trong `.env.example` theo quyết định.
 
 **Test (viết trước)**
@@ -411,7 +420,7 @@ File này do Bro sở hữu. Chỉ sửa file này để tick tiến độ. Task
 1. Chạy `eval/run_eval.py --split test` **một lần duy nhất** cho kết quả cuối (không tinh chỉnh sau đó). Lưu `eval/results/final_test.md`, ghi cả điểm yếu.
 2. Rà soát ma trận handoff §9 (10 nhóm) đạt hành vi mong đợi; ghi lỗi vào `docs/AI_DESIGN.md` mục "Lỗi đã biết".
 3. Kiểm tra chuyển provider: giả lập lỗi Bedrock (khóa sai hoặc `AI_PROVIDER` trỏ model không tồn tại) thì dự phòng tiếp quản; kết quả vẫn hợp lệ.
-4. Rà bảo mật AI: không có nội dung chưa che trong log (tìm bằng `Select-String` trên log chạy thử), không bật model invocation logging, IAM đúng quyền tối thiểu, `.env`/khóa không nằm trong git (`git log -p` tìm mẫu khóa), prompt injection mẫu không đổi hành vi.
+4. Rà bảo mật AI: không có nội dung chưa che trong log (tìm bằng `Select-String` trên log chạy thử), không bật model invocation logging, Lambda chỉ có quyền của role `hackathon-bedrock-lambda`, reserved concurrency và khóa Function URL đúng, `.env`/khóa không nằm trong git (`git log -p` tìm mẫu khóa), prompt injection mẫu không đổi hành vi.
 5. Viết mục "Giới hạn và sai số của AI" trong `docs/AI_DESIGN.md` bằng số liệu thật từ bước 1.
 6. Xác nhận `AI_MODE=real` trong cấu hình deploy; test chặn stub (B-03) vẫn xanh.
 
@@ -443,7 +452,10 @@ File này do Bro sở hữu. Chỉ sửa file này để tick tiến độ. Task
 
 ---
 
-## B-15 — [Tùy chọn, chỉ sau cổng G2 và khi B-13 đã xong] Assistant dạng agent trên AgentCore
+## B-15 — [ĐÃ BỎ] Assistant dạng agent trên AgentCore
+
+**Trạng thái: ĐÃ BỎ.** Sandbox không cấp khóa để gọi AgentCore từ bên ngoài, và model chỉ là Nova. Không làm task này. Phần nội dung bên dưới giữ lại làm tham khảo cho slide.
+
 
 - **Branch:** `feature/ai-agentcore-assistant`
 - **Điều kiện:** không làm nếu có rủi ro cho P0 hoặc deploy. Phải được Bro đồng ý rõ ràng `[HUMAN]` vì thay đổi kiến trúc (AI thành service gọi qua mạng) và cần PR `contract`.
