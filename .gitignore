@@ -1,0 +1,37 @@
+# --- Bí mật và cấu hình cục bộ (KHÔNG BAO GIỜ commit) ---
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+credentials*
+*.secret
+
+# --- Python ---
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+*.egg-info/
+.coverage
+htmlcov/
+
+# --- Node / Frontend ---
+node_modules/
+dist/
+.vite/
+coverage/
+*.tsbuildinfo
+
+# --- Công cụ và hệ điều hành ---
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+*.log
+
+# --- Kết quả tạm của eval ---
+eval/results/*.tmp

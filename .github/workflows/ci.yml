@@ -1,0 +1,90 @@
+name: CI
+
+on:
+  pull_request:
+    branches: [dev, main]
+  push:
+    branches: [dev]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  backend:
+    name: backend
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: |
+            backend/requirements.txt
+            backend/requirements-ai.txt
+
+      - name: Cài dependency
+        run: pip install -r requirements.txt
+
+      - name: Ruff lint
+        run: ruff check .
+
+      - name: Ruff format check
+        run: ruff format --check .
+
+      - name: Pytest (không gọi Bedrock hoặc DB thật)
+        run: pytest -q -m "not bedrock and not integration"
+
+  frontend:
+    name: frontend
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Kiểm tra frontend đã được khởi tạo chưa
+        id: has_pkg
+        run: |
+          if [ -f package.json ]; then
+            echo "exists=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "exists=false" >> "$GITHUB_OUTPUT"
+            echo "Chưa có frontend/package.json, bỏ qua các bước còn lại."
+          fi
+
+      - uses: actions/setup-node@v4
+        if: steps.has_pkg.outputs.exists == 'true'
+        with:
+          node-version: "20"
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: Cài dependency
+        if: steps.has_pkg.outputs.exists == 'true'
+        run: npm ci
+
+      - name: Lint
+        if: steps.has_pkg.outputs.exists == 'true'
+        run: npm run lint
+
+      - name: Typecheck
+        if: steps.has_pkg.outputs.exists == 'true'
+        run: npm run typecheck
+
+      - name: Test
+        if: steps.has_pkg.outputs.exists == 'true'
+        run: npm run test -- --run
+
+      - name: Build
+        if: steps.has_pkg.outputs.exists == 'true'
+        run: npm run build

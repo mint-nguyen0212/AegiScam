@@ -1,0 +1,12 @@
+# Chỉ liệt kê VÙNG CHUNG. PR đụng vào các đường dẫn này cần người còn lại review.
+# Vùng riêng của từng người không có owner để mỗi người tự merge khi CI xanh.
+# Owner: @mint-nguyen0212 (Bro) và @thanhp297 (Teammate).
+
+/backend/app/schemas/            @mint-nguyen0212 @thanhp297
+/backend/app/ai/interfaces.py    @mint-nguyen0212 @thanhp297
+/backend/sql/migrations/         @mint-nguyen0212 @thanhp297
+/docs/API_CONTRACT.md            @mint-nguyen0212 @thanhp297
+/docs/contracts/                 @mint-nguyen0212 @thanhp297
+/.github/                        @mint-nguyen0212 @thanhp297
+/.env.example                    @mint-nguyen0212 @thanhp297
+/.kiro/steering/kiro.md          @mint-nguyen0212 @thanhp297
