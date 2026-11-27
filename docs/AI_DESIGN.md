@@ -90,4 +90,4 @@ Hiện chưa có mã nguồn thực thi các quy tắc trên (B-07).
 
 | Task | Ngày | Nhánh | PR | Bằng chứng | Trạng thái | Ghi chú |
 |---|---|---|---|---|---|---|
-| B-01 | 27/11/2026 | `feature/ai-bootstrap` | chưa mở | `pytest -q -m "not bedrock and not integration"`: 11 passed, exit 0. `ruff check .`: All checks passed. `ruff format --check .`: 13 files already formatted. | Đang làm, chưa xong | Còn các bước [HUMAN] của Bro: ghi `list-foundation-models`, lấy `GEMINI_API_KEY`, tạo project Paid cho embedding, điền `backend/.env`. Nhánh tạo từ `origin/dev` (036180d). |
+| B-01 | 27/11/2026 | `feature/ai-bootstrap` | #2 (chờ merge) | `pytest -q -m "not bedrock and not integration"`: 11 passed, exit 0. `ruff check .`: All checks passed. `ruff format --check .`: 13 files already formatted. CI trên PR #2: backend, frontend, gitleaks đều pass. | Đang làm, chưa xong | Còn các bước [HUMAN] của Bro: ghi `list-foundation-models`, lấy `GEMINI_API_KEY`, tạo project Paid cho embedding, điền `backend/.env`. Nhánh tạo từ `origin/dev` (036180d). |

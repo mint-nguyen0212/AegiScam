@@ -56,7 +56,7 @@ File này do Bro sở hữu. Chỉ sửa file này để tick tiến độ. Task
 - [x] `ruff check .` sạch. (27/11: All checks passed)
 - [x] `.env.example` có section AI, không chứa khóa thật. `git status` không thấy `.env`. (27/11: grep AKIA/AIza/sk-/PRIVATE KEY không có kết quả)
 - [ ] `docs/AI_DESIGN.md` ghi region và danh sách model Bedrock đã bật (hoặc ghi rõ "Bedrock chưa dùng được, đang chờ BTC"). Region đã ghi. Danh sách model còn chờ Bro chạy `list-foundation-models` ([HUMAN]).
-- [ ] PR vào `dev` đã merge (đụng `.env.example` nên cần Teammate review). Chưa mở PR.
+- [ ] PR vào `dev` đã merge (đụng `.env.example` nên cần Teammate review). (PR #2, chờ duyệt). PR không đụng `.env.example`.
 
 **Bàn giao:** khung `ai/` và biến môi trường AI cho T-03.
 **Nếu bị chặn:** không có credential AWS thì vẫn hoàn tất mục 1 đến 5; ghi vào `docs/AI_DESIGN.md` rằng Bedrock đang chờ.
