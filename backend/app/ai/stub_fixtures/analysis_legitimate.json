@@ -1,0 +1,37 @@
+{
+  "report_id": "5f0c8e2d-1b6a-4d97-8e34-9a2c7d6b0f15",
+  "analysis_status": "insufficient_evidence",
+  "risk_level": "low",
+  "scenario_family": "none_detected",
+  "summary": "Không thấy dấu hiệu lừa đảo rõ ràng trong nội dung này.",
+  "requested_actions": [],
+  "psychological_tactics": [],
+  "urgency": null,
+  "target_audience": null,
+  "suspicious_spans": [],
+  "entities": [],
+  "matched_campaigns": [],
+  "explanation": "Nội dung không yêu cầu chuyển tiền, không yêu cầu thông tin cá nhân và không có liên kết lạ. Đây là kết quả theo quy tắc D1, không phải xác nhận an toàn.",
+  "recommendations": [
+    "Nếu có người khác gửi tin nhắn yêu cầu tiền hoặc thông tin cá nhân, hãy gửi lại để kiểm tra."
+  ],
+  "limitations": [
+    "Chỉ đánh giá nội dung đã gửi.",
+    "Không xác nhận nội dung là an toàn."
+  ],
+  "flags": ["stub"],
+  "confidence": 0.6,
+  "evidence_summaries": [
+    {
+      "evidence_id": "ev_text_01",
+      "extracted_text_masked": "Mai 9 giờ họp nhóm, nhớ mang bản nháp báo cáo nhé.",
+      "quality": "good"
+    }
+  ],
+  "model_info": {
+    "provider": "stub",
+    "model_id": "stub",
+    "mode": "stub",
+    "is_stub": true
+  }
+}
