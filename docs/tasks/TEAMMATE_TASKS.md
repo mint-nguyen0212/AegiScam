@@ -17,7 +17,7 @@ File này do Teammate sở hữu. Chỉ sửa file này để tick tiến độ.
 
 | ✓ | ID | Tên | Ngày | Phụ thuộc chính |
 |---|---|---|---|---|
-| [ ] | T-01 | Repo, Git workflow, CI, khung thư mục | 26/11 | (không) |
+| [x] | T-01 | Repo, Git workflow, CI, khung thư mục | 26/11 | (không) |
 | [ ] | T-02 | Contract nền tảng: schema, OpenAPI, ví dụ JSON | 26–27/11 | T-01, B-02 |
 | [ ] | T-03 | Backend nền tảng FastAPI + DI | 27/11 | T-01, T-02, B-02 |
 | [ ] | T-04 | DB, migration, Storage, repository báo cáo | 27/11 | T-03 |
@@ -59,7 +59,7 @@ File này do Teammate sở hữu. Chỉ sửa file này để tick tiến độ.
 **Tiêu chí hoàn thành**
 - [x] `origin/main` và `origin/dev` tồn tại, repo ở chế độ private. *Bằng chứng: `git ls-remote --heads origin` liệt kê `main` và `dev`; `gh repo view mint-nguyen0212/AegiScam --json visibility` trả `PRIVATE`.*
 - [x] CI xanh trên một PR thử (job backend; job frontend được bỏ qua đúng cách). *Bằng chứng: `gh pr checks 8` và `gh pr checks 9` đều "All checks were successful" (CI/backend, CI/frontend, secrets/gitleaks). Frontend chưa có `package.json` nên các bước bị bỏ qua.*
-- [ ] PR sửa `docs/API_CONTRACT.md` tự gắn đúng reviewer (hoặc ghi chú giới hạn gói GitHub). *Hoãn sang T-02: file chưa tồn tại trên `dev`. `CODEOWNERS` đã khai báo `/docs/API_CONTRACT.md` với hai owner; kiểm chứng ở PR đầu tiên của T-02 đụng file này.*
+- [x] PR sửa `docs/API_CONTRACT.md` tự gắn đúng reviewer (PR #13: CODEOWNERS tự gắn `mint-nguyen0212`) (hoặc ghi chú giới hạn gói GitHub). *Hoãn sang T-02: file chưa tồn tại trên `dev`. `CODEOWNERS` đã khai báo `/docs/API_CONTRACT.md` với hai owner; kiểm chứng ở PR đầu tiên của T-02 đụng file này.*
 - [x] Bro clone được repo và thấy `.kiro/steering/kiro.md` + `docs/tasks/`. *Bằng chứng: Bro xác nhận đã clone và đã chạy task.*
 - [x] Đã ghi quyết định về trưởng nhóm và thỏa thuận quyền sở hữu vào `docs/TEAM_AGREEMENT.md` (không chứa thông tin nhạy cảm). *Bằng chứng: mục 2 ghi trưởng nhóm; mục 3, 4, 5 đã điền; Teammate xác nhận.*
 
@@ -90,9 +90,9 @@ File này do Teammate sở hữu. Chỉ sửa file này để tick tiến độ.
 - Test `ErrorResponse` serialize đúng format D11.
 
 **Tiêu chí hoàn thành**
-- [x] `pytest` xanh, `ruff` sạch. *Bằng chứng (28/11/2026): `pytest -q -m "not bedrock and not integration"` → 110 passed, exit 0; `ruff check .` và `ruff format --check .` → exit 0. Chạy bằng Python 3.14 cục bộ, CI dùng 3.12 sẽ chạy lại.*
+- [x] `pytest` xanh, `ruff` sạch. *Bằng chứng (28/11/2026): `pytest -q -m "not bedrock and not integration"` → 110 passed, exit 0; `ruff check .` và `ruff format --check .` → exit 0. Chạy bằng Python 3.14 cục bộ, CI trên PR #13 (Python 3.12): job backend pass.*
 - [ ] `python backend/scripts/export_openapi.py` (cwd repo root) tạo `docs/contracts/openapi.json` chứa mọi endpoint ở `kiro.md` §8. *Đã có: `openapi.json` với 11 path, gồm mọi endpoint của Teammate. Chưa có: 2 endpoint của Bro (`/api/assistant/chat`, `/api/reports/{id}/contribute`), sẽ có khi Bro merge router (T-12 chạy lại export). Phạm vi này chưa được xác nhận chính thức.*
-- [ ] Bro đã approve PR `contract` và PR đã merge vào `dev`. *(chờ PR, chờ duyệt)*
+- [ ] Bro đã approve PR `contract` và PR đã merge vào `dev`. *(PR #13, chờ duyệt)*
 
 **Bàn giao:** schema nền tảng, OpenAPI cho T-07 (`gen:api`), B-10, B-11.
 
@@ -484,4 +484,4 @@ File này do Teammate sở hữu. Chỉ sửa file này để tick tiến độ.
 
 | Task | Ngày | Nhánh | PR | Bằng chứng | Trạng thái | Ghi chú |
 |---|---|---|---|---|---|---|
-| T-02 | 28/11/2026 | `feature/contract-platform-schemas` | Chưa mở. `gh` chưa cài, cần mở PR trên web | `pytest` 110 passed, exit 0; `ruff` check và format exit 0; `openapi.json` có 11 path | Chờ PR và Bro duyệt | Thiếu 2 endpoint của Bro trong `openapi.json`. Chưa thêm 409/501/503 vào D11 (cần PR `contract` riêng). Chạy bằng Python 3.14, CI dùng 3.12 chưa chạy. PR khoảng 3.500 dòng, trong đó `openapi.json` sinh tự động 2.071 dòng. |
+| T-02 | 28/11/2026 | `feature/contract-platform-schemas` | PR #13 (base `dev`, label `contract`) | `pytest` 110 passed, exit 0; `ruff` check và format exit 0; `openapi.json` có 11 path | Chờ Bro duyệt. CI PR #13 backend pass (3.12) | Thiếu 2 endpoint của Bro trong `openapi.json`. Chưa thêm 409/501/503 vào D11 (cần PR `contract` riêng). PR khoảng 3.500 dòng, trong đó `openapi.json` sinh tự động 2.071 dòng. |
