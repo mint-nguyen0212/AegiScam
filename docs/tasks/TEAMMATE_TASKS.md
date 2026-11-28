@@ -90,9 +90,9 @@ File này do Teammate sở hữu. Chỉ sửa file này để tick tiến độ.
 - Test `ErrorResponse` serialize đúng format D11.
 
 **Tiêu chí hoàn thành**
-- [ ] `pytest` xanh, `ruff` sạch.
-- [ ] `python backend/scripts/export_openapi.py` (cwd repo root) tạo `docs/contracts/openapi.json` chứa mọi endpoint ở `kiro.md` §8.
-- [ ] Bro đã approve PR `contract` và PR đã merge vào `dev`.
+- [x] `pytest` xanh, `ruff` sạch. *Bằng chứng (28/11/2026): `pytest -q -m "not bedrock and not integration"` → 110 passed, exit 0; `ruff check .` và `ruff format --check .` → exit 0. Chạy bằng Python 3.14 cục bộ, CI dùng 3.12 sẽ chạy lại.*
+- [ ] `python backend/scripts/export_openapi.py` (cwd repo root) tạo `docs/contracts/openapi.json` chứa mọi endpoint ở `kiro.md` §8. *Đã có: `openapi.json` với 11 path, gồm mọi endpoint của Teammate. Chưa có: 2 endpoint của Bro (`/api/assistant/chat`, `/api/reports/{id}/contribute`), sẽ có khi Bro merge router (T-12 chạy lại export). Phạm vi này chưa được xác nhận chính thức.*
+- [ ] Bro đã approve PR `contract` và PR đã merge vào `dev`. *(chờ PR, chờ duyệt)*
 
 **Bàn giao:** schema nền tảng, OpenAPI cho T-07 (`gen:api`), B-10, B-11.
 
@@ -477,3 +477,11 @@ File này do Teammate sở hữu. Chỉ sửa file này để tick tiến độ.
 - [ ] `docs/submission/CHECKLIST.md` tick đủ có bằng chứng.
 - [ ] Link demo mở được từ thiết bị khác; tag `v1.0-submission` tồn tại.
 - [ ] Trưởng nhóm xác nhận đã nộp (ảnh chụp hoặc email xác nhận).
+
+---
+
+## Nhật ký task
+
+| Task | Ngày | Nhánh | PR | Bằng chứng | Trạng thái | Ghi chú |
+|---|---|---|---|---|---|---|
+| T-02 | 28/11/2026 | `feature/contract-platform-schemas` | Chưa mở. `gh` chưa cài, cần mở PR trên web | `pytest` 110 passed, exit 0; `ruff` check và format exit 0; `openapi.json` có 11 path | Chờ PR và Bro duyệt | Thiếu 2 endpoint của Bro trong `openapi.json`. Chưa thêm 409/501/503 vào D11 (cần PR `contract` riêng). Chạy bằng Python 3.14, CI dùng 3.12 chưa chạy. PR khoảng 3.500 dòng, trong đó `openapi.json` sinh tự động 2.071 dòng. |
