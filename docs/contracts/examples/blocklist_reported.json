@@ -1,0 +1,17 @@
+{
+  "type": "url",
+  "entity_type": "domain",
+  "normalized_value": "congtac-nhanh.example",
+  "display_value": "congtac-nhanh.example",
+  "status": "reported",
+  "report_count": 14,
+  "first_reported_at": "2026-11-20T08:00:00Z",
+  "last_reported_at": "2026-11-27T13:30:00Z",
+  "related_campaign_ids": ["cv-don-hang-nhanh"],
+  "is_sample": true,
+  "disclaimer": "Dữ liệu mẫu: giá trị này đã có báo cáo. Không chuyển tiền và không cung cấp mã OTP.",
+  "recommendations": [
+    "Không mở đường dẫn này và không nhập thông tin cá nhân.",
+    "Gọi số hotline chính thức của đơn vị để xác minh."
+  ]
+}

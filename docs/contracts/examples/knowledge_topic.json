@@ -1,0 +1,8 @@
+{
+  "slug": "nhan-dien-viec-lam-gia",
+  "title": "Nhận diện việc làm giả",
+  "scenario_family": "fake_recruitment",
+  "summary": "Dấu hiệu tuyển cộng tác viên yêu cầu nạp tiền trước.",
+  "body_markdown": "## Dấu hiệu nhận biết\n\n- Yêu cầu chuyển tiền trước khi nhận việc.\n- Hứa thu nhập cao bất thường.\n\n*Nội dung mẫu, dùng để demo.*",
+  "is_sample": true
+}

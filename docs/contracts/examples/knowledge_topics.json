@@ -1,0 +1,14 @@
+[
+  {
+    "slug": "nhan-dien-viec-lam-gia",
+    "title": "Nhận diện việc làm giả",
+    "scenario_family": "fake_recruitment",
+    "summary": "Dấu hiệu tuyển cộng tác viên yêu cầu nạp tiền trước."
+  },
+  {
+    "slug": "mao-danh-ngan-hang",
+    "title": "Mạo danh ngân hàng",
+    "scenario_family": "bank_or_authority_impersonation",
+    "summary": "Tin nhắn giả danh ngân hàng báo khóa tài khoản."
+  }
+]

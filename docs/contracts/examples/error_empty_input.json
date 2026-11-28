@@ -1,0 +1,7 @@
+{
+  "error": {
+    "code": "empty_input",
+    "message": "Cần nhập nội dung hoặc tải lên ít nhất một ảnh",
+    "details": null
+  }
+}

@@ -1,0 +1,7 @@
+{
+  "error": {
+    "code": "internal_error",
+    "message": "Có lỗi xảy ra ở máy chủ. Vui lòng thử lại sau.",
+    "details": null
+  }
+}

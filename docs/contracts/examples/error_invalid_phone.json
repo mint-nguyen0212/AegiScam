@@ -1,0 +1,7 @@
+{
+  "error": {
+    "code": "invalid_phone",
+    "message": "Số điện thoại không hợp lệ",
+    "details": null
+  }
+}
