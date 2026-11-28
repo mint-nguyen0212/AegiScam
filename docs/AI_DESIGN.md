@@ -41,11 +41,11 @@ Quy tắc gốc: `.kiro/steering/kiro.md`. Chi tiết task: `docs/tasks/BRO_TASK
 
 ## 2. Provider
 
-Chưa chốt. Quyết định provider và số chiều embedding thuộc B-06 (28/11).
+Chưa chốt cuối. Quyết định provider chat và số chiều thuộc B-06 (28/11).
 
 - Chat và trích xuất: Amazon Bedrock qua Lambda Function URL `aegis-bedrock-proxy`, model Nova Lite (`apac.amazon.nova-lite-v1:0`). Render không gọi Bedrock trực tiếp.
 - Dự phòng: Gemini gói Free, chỉ dùng cho dữ liệu giả lập. `AI_FALLBACK_PROVIDER` để trống trên bản deploy cho đến khi có quyết định (`kiro.md` §12).
-- Embedding: Gemini `gemini-embedding-001`, gói Paid, khóa riêng `GEMINI_EMBED_API_KEY`, `output_dimensionality` dự kiến 1024 (D3). Chưa đo, số chiều chốt ở B-06.
+- Embedding: đề xuất Voyage AI `voyage-4-lite`, 1024 chiều, khóa `VOYAGE_API_KEY` (PR contract #3, chờ Teammate duyệt). Lý do đổi từ Gemini `gemini-embedding-001` (gói Paid): khóa Google Cloud Paid chưa tạo được do lỗi thẻ (27/11). Chưa đo chất lượng tiếng Việt. B-06 đo top-1 và top-3 trên tập dev trước khi chốt cuối.
 
 ## 3. Prompt
 
@@ -90,4 +90,4 @@ Hiện chưa có mã nguồn thực thi các quy tắc trên (B-07).
 
 | Task | Ngày | Nhánh | PR | Bằng chứng | Trạng thái | Ghi chú |
 |---|---|---|---|---|---|---|
-| B-01 | 27/11/2026 | `feature/ai-bootstrap` | #2 (chờ merge) | `pytest -q -m "not bedrock and not integration"`: 11 passed, exit 0. `ruff check .`: All checks passed. `ruff format --check .`: 13 files already formatted. CI trên PR #2: backend, frontend, gitleaks đều pass. | Đang làm, chưa xong | Còn các bước [HUMAN] của Bro: ghi `list-foundation-models`, lấy `GEMINI_API_KEY`, tạo project Paid cho embedding, điền `backend/.env`. Nhánh tạo từ `origin/dev` (036180d). |
+| B-01 | 27–28/11/2026 | `feature/ai-bootstrap` | #2 (squash merge, `23b86f2`) | `pytest -q -m "not bedrock and not integration"`: 11 passed, exit 0. `ruff check .`: All checks passed. `ruff format --check .`: 13 files already formatted. CI trên PR #2: backend, frontend, gitleaks đều pass. Danh sách model từ `list-foundation-models` do Bro xác nhận (28/11). | Xong | Còn mở, không chặn việc đóng B-01: (1) `BEDROCK_PROXY_URL` và `BEDROCK_PROXY_SECRET` điền khi Lambda B-04 có. (2) Embedding đổi sang Voyage, chờ PR #3. (3) Teammate thêm `asyncio_default_fixture_loop_scope` vào `pyproject.toml`. |
