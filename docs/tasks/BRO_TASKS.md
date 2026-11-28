@@ -17,7 +17,7 @@ File này do Bro sở hữu. Chỉ sửa file này để tick tiến độ. Task
 | ✓ | ID | Tên | Ngày | Phụ thuộc chính |
 |---|---|---|---|---|
 | [x] | B-01 | AI workspace, môi trường, truy cập AWS | 26/11 | T-01 |
-| [ ] | B-02 | Contract AI: enum, schema, Protocol, ví dụ JSON | 26–27/11 | T-01 |
+| [x] | B-02 | Contract AI: enum, schema, Protocol, ví dụ JSON | 26–27/11 | T-01 |
 | [ ] | B-03 | StubPipeline và `build_pipeline` | 27/11 | B-02 |
 | [ ] | B-04 | Lớp provider: Gemini, Bedrock, router, smoke test | 27/11 | B-02 |
 | [ ] | B-05 | Nhà máy dữ liệu v1 (campaign, mẫu eval, ảnh) | 27–28/11 | B-02, B-04 |
@@ -77,7 +77,7 @@ File này do Bro sở hữu. Chỉ sửa file này để tick tiến độ. Task
    - `ResolvedEntity {type, normalized_value, valid: bool, role, blocklist_status, campaign_ids: list[str]}`.
    - `SuspiciousSpan {evidence_id, text, reason}`.
    - `EvidenceSummary {evidence_id, extracted_text_masked, quality: Literal["good","low","unreadable"]}`.
-   - `CampaignMatch {campaign_id, title, similarity: float|None, match_basis: list[str], similarities: list[str], differences: list[str]}`.
+   - `CampaignMatch {campaign_id, title, similarity: float|None, match_basis: list[str], shared_points: list[str], different_points: list[str]}`.
    - `ModelInfo {provider, model_id, mode: Literal["stub","real"], is_stub: bool}`.
    - `AnalysisResult {report_id, analysis_status, risk_level, scenario_family, summary, requested_actions: list[str], psychological_tactics: list[str], urgency: str|None, target_audience: AudienceGroup|None, suspicious_spans, entities: list[ResolvedEntity], matched_campaigns: list[CampaignMatch], explanation, recommendations: list[str], limitations: list[str], flags: list[str], confidence: float (0..1), evidence_summaries, model_info}`.
    - Mọi chuỗi hiển thị cho người dùng (summary, explanation, recommendations, limitations) viết bằng tiếng Việt.
@@ -92,10 +92,10 @@ File này do Bro sở hữu. Chỉ sửa file này để tick tiến độ. Task
 - Test enum: giá trị chuỗi khớp `kiro.md` §7.
 
 **Tiêu chí hoàn thành**
-- [x] `pytest -q -m "not bedrock and not integration"` xanh, gồm test ví dụ JSON. (28/11: 51 passed, exit 0; trong đó 40 test contract; PR #5)
-- [x] `python -c "from app.schemas.analysis import AnalysisResult; print(AnalysisResult.model_json_schema()['title'])"` (cwd `backend`) chạy được. (28/11: in `AnalysisResult`, exit 0)
-- [x] 10 file ví dụ JSON tồn tại trong `docs/contracts/examples/`. (28/11: 10 file, test `test_all_expected_example_files_exist` pass)
-- [ ] PR `contract` đã được Teammate approve và merge vào `dev`. (PR #5, chờ duyệt)
+- [x] `pytest -q -m "not bedrock and not integration"` xanh, gồm test ví dụ JSON. (28/11: 51 passed, exit 0; trong đó 40 test contract; PR #5. Chạy lại trên `feature/contract-ai-fixup`: 51 passed, exit 0)
+- [x] `python -c "from app.schemas.analysis import AnalysisResult; print(AnalysisResult.model_json_schema()['title'])"` (cwd `backend`) chạy được. (28/11: in `AnalysisResult`, exit 0. Chạy lại: in `AnalysisResult`, exit 0)
+- [x] 10 file ví dụ JSON tồn tại trong `docs/contracts/examples/`. (28/11: 10 file. Kiểm lại: 10 file. Test đổi sang `test_ai_example_files_match_expected`, chỉ kiểm tra tiền tố AI)
+- [x] PR `contract` đã được Teammate approve và merge vào `dev`. (PR #5, merged, merge commit `0934020`)
 
 **Bàn giao:** schema AI, `interfaces.py`, ví dụ JSON cho T-02, T-03, T-05, T-07, T-08.
 **Nếu bị chặn:** Teammate chưa review kịp trong 2 giờ thì nhắn trực tiếp, không tự merge.

@@ -88,8 +88,15 @@ def test_enum_values_match_steering(enum_cls: type, values: list[str]) -> None:
 # --- Ví dụ JSON: mỗi file phải validate thành công với đúng schema ---
 
 
-def test_all_expected_example_files_exist() -> None:
-    present = sorted(p.name for p in EXAMPLES_DIR.glob("*.json"))
+AI_EXAMPLE_PREFIXES = ("analysis_", "assistant_", "contribute_")
+
+
+def test_ai_example_files_match_expected() -> None:
+    # Chỉ kiểm tra file ví dụ của AI. File của Teammate (report_, blocklist_, outbreak_,
+    # knowledge_, error_) nằm cùng thư mục nhưng không thuộc phạm vi file này.
+    present = sorted(
+        p.name for p in EXAMPLES_DIR.glob("*.json") if p.name.startswith(AI_EXAMPLE_PREFIXES)
+    )
     assert present == sorted(EXPECTED_EXAMPLES)
 
 
