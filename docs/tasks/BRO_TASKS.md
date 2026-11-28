@@ -46,7 +46,7 @@ File này do Bro sở hữu. Chỉ sửa file này để tick tiến độ. Task
 3. Kiểm tra `backend/pyproject.toml` (do T-01 tạo) đã có marker `bedrock`, `integration` và `asyncio_mode = "auto"`; nếu thiếu thì báo Teammate (không tự sửa cấu hình của Teammate ngoài dòng marker).
 4. Section `# --- AI (Bro) ---` trong `.env.example` đã được điền ở PR tài liệu (`docs/apply-decisions-1`). Kiểm tra khớp với `kiro.md` §15 và không thêm khóa thật.
 5. Tạo `docs/AI_DESIGN.md` với mục lục: Provider, Prompt, Eval, Dữ liệu, Quyền riêng tư, Giới hạn và sai số, AWS (sandbox, region, model đã bật, Lambda proxy).
-6. `[HUMAN]` Bro tự làm và báo lại: (a) ghi Region `ap-southeast-1` và kết quả `list-foundation-models` vào `docs/AI_DESIGN.md`; (b) KHÔNG tạo IAM user, access key hay AWS Budgets (sandbox không cho phép); (c) lấy `GEMINI_API_KEY` (AI Studio, gói Free) cho dev, chỉ dùng với dữ liệu giả lập; (c2) `[HUMAN]` tạo project Google Cloud RIÊNG cho embedding, bật billing (gói Paid), đặt cảnh báo ngân sách 5 USD, tạo khóa `GEMINI_EMBED_API_KEY` và giới hạn khóa cho Generative Language API. Không dùng khóa này cho dev hay generation; (d) điền `backend/.env` cục bộ với `BEDROCK_PROXY_URL` và `BEDROCK_PROXY_SECRET`, không commit.
+6. `[HUMAN]` Bro tự làm và báo lại: (a) ghi Region `ap-southeast-1` và kết quả `list-foundation-models` vào `docs/AI_DESIGN.md`; (b) KHÔNG tạo IAM user, access key hay AWS Budgets (sandbox không cho phép); (c) lấy `GEMINI_API_KEY` (AI Studio, gói Free) cho dev, chỉ dùng với dữ liệu giả lập; (c2) `[HUMAN]` tạo tài khoản Voyage AI và khóa `VOYAGE_API_KEY` (gói miễn phí 200 triệu token theo trang giá Voyage). Khóa chỉ dùng cho embedding, không đưa vào repo; (d) điền `backend/.env` cục bộ với `BEDROCK_PROXY_URL` và `BEDROCK_PROXY_SECRET`, không commit.
 
 **Test (viết trước)**
 - `backend/tests/ai/test_env_sanity.py`: import được `boto3`, `google.genai`, `PIL`, `numpy`; marker `bedrock` đã đăng ký.
@@ -130,22 +130,22 @@ File này do Bro sở hữu. Chỉ sửa file này để tick tiến độ. Task
 
 - **Branch:** `feature/ai-providers`
 - **Phụ thuộc:** B-02. Credential Gemini có từ B-01. Bedrock đi qua Lambda Function URL, phần backend test bằng `httpx.MockTransport`, phần Lambda test bằng Stubber trên `boto3`. Không cần credential AWS để test.
-- **File sở hữu:** `backend/app/ai/providers/{base,gemini,bedrock_proxy,router,stub_provider,errors,config}.py`, `aws/lambda_proxy/handler.py`, `aws/lambda_proxy/README.md`, `eval/bedrock_smoke.py`, `backend/tests/ai/test_providers_*.py`.
+- **File sở hữu:** `backend/app/ai/providers/{base,gemini,voyage,bedrock_proxy,router,stub_provider,errors,config}.py`, `aws/lambda_proxy/handler.py`, `aws/lambda_proxy/README.md`, `eval/bedrock_smoke.py`, `backend/tests/ai/test_providers_*.py`.
 
 **Việc cần làm**
 1. `errors.py`: `ProviderError` với các lớp con `ProviderThrottled`, `ProviderTimeout`, `ProviderUnavailable` (đủ điều kiện chuyển dự phòng) và `ProviderBadOutput` (không chuyển dự phòng, retry tối đa 2 lần cùng provider theo D4).
 2. `config.py`: đọc env bằng `pydantic-settings` (`AI_PROVIDER`, `AI_FALLBACK_PROVIDER`, các biến Bedrock và Gemini ở `kiro.md` §15).
 3. `base.py`: `LLMProvider` (từ `interfaces.py`) cộng hàm tiện ích: giới hạn đồng thời bằng `asyncio.Semaphore`, backoff mũ có jitter bằng `tenacity`.
-4. `gemini.py`: `GeminiProvider` bằng `google-genai`: `extract_json` (ảnh + text, `response_schema` rồi validate Pydantic), `embed`, `chat`. Ghi chú trong docstring: gói Free chỉ dùng dữ liệu giả lập. `embed()` dùng khóa Paid riêng (`GEMINI_EMBED_API_KEY`), gọi với `output_dimensionality=GEMINI_EMBED_DIM` (mặc định 1024), và chỉ nhận văn bản đã qua `mask_text`.
+4. `gemini.py`: `GeminiProvider` bằng `google-genai`: `extract_json` (ảnh + text, `response_schema` rồi validate Pydantic), `chat`. Ghi chú trong docstring: gói Free chỉ dùng dữ liệu giả lập. `voyage.py`: `VoyageEmbedder` gọi API Voyage với `VOYAGE_API_KEY` và `VOYAGE_MODEL_ID` (mặc định `voyage-4-lite`), cung cấp `embedding_model` và `embedding_dim` (1024), chỉ nhận văn bản đã qua `mask_text`. Test bằng `httpx.MockTransport`.
 5. Bedrock đi qua Lambda Function URL (`kiro.md` §12). Render không có khóa AWS nên không gọi `boto3` từ backend.
    - **Phía backend, `bedrock_proxy.py` (`BedrockProxyProvider`):** gọi `BEDROCK_PROXY_URL` bằng `httpx`, kèm header `x-aegis-key` lấy từ `BEDROCK_PROXY_SECRET`, timeout 60 giây. Ánh xạ: HTTP 401 → lỗi cấu hình (không chuyển dự phòng), 429 → `ProviderThrottled`, 503 hoặc 5xx khác → `ProviderUnavailable`, timeout → `ProviderTimeout`.
-   - **Phía Lambda, `aws/lambda_proxy/handler.py`:** kiểm `x-aegis-key` bằng `hmac.compare_digest`, trả 401 nếu sai, không log body. Chỉ route `converse`. Embedding không đi qua Lambda, vì dùng Gemini Paid (D3 trong `kiro.md`). Gọi Bedrock bằng `boto3` `bedrock-runtime` (inference profile lấy từ biến môi trường của Lambda). Đặt reserved concurrency = 2, timeout 60 giây, bộ nhớ 512 MB. Log CloudWatch retention 7 ngày. Không mở CORS.
+   - **Phía Lambda, `aws/lambda_proxy/handler.py`:** kiểm `x-aegis-key` bằng `hmac.compare_digest`, trả 401 nếu sai, không log body. Chỉ route `converse`. Embedding không đi qua Lambda, vì dùng Voyage (D3 trong `kiro.md`). Gọi Bedrock bằng `boto3` `bedrock-runtime` (inference profile lấy từ biến môi trường của Lambda). Đặt reserved concurrency = 2, timeout 60 giây, bộ nhớ 512 MB. Log CloudWatch retention 7 ngày. Không mở CORS.
    - Các ý dưới đây áp dụng cho `handler.py` (phía Lambda):
    - `extract_json`: `converse` với ảnh dạng content block, ép JSON bằng `toolConfig` + `toolChoice`, rồi validate Pydantic. Nội dung upload bọc trong thẻ `<untrusted_content>`.
-   - Lambda không có route embedding. Embedding dùng Gemini Paid (D3 trong `kiro.md`).
+   - Lambda không có route embedding. Embedding dùng Voyage (D3 trong `kiro.md`).
    - `chat`: `converse` văn bản.
    - Gắn `guardrailConfig` khi có `BEDROCK_GUARDRAIL_ID` (chỉ prompt-attack, xem `kiro.md` §12). Ánh xạ lỗi botocore (`ThrottlingException`, `ModelTimeoutException`, `ServiceUnavailableException`, `ReadTimeoutError`) sang lớp lỗi ở mục 1. Đặt `botocore.config.Config` có timeout và retry hợp lý.
-6. `router.py`: `ProviderRouter` bọc provider chính và dự phòng, chuyển dự phòng chỉ với lỗi throttle/timeout/5xx, ghi log (không có nội dung) provider nào đã trả lời. Hàm `get_provider_router()` đọc cấu hình. **`ProviderRouter.embed()` gọi Gemini Paid (`GEMINI_EMBED_API_KEY`), không có dự phòng** (xem D4 trong `kiro.md`): lỗi thì ném `ProviderUnavailable` để pipeline bỏ bước so khớp. `extract_json` và `chat` vẫn chuyển dự phòng bình thường.
+6. `router.py`: `ProviderRouter` bọc provider chính và dự phòng, chuyển dự phòng chỉ với lỗi throttle/timeout/5xx, ghi log (không có nội dung) provider nào đã trả lời. Hàm `get_provider_router()` đọc cấu hình. `ProviderRouter` implement `LLMProvider`. `extract_json` và `chat` đi qua provider chính và dự phòng. **`embed()` gọi `VoyageEmbedder` (`VOYAGE_API_KEY`), không có dự phòng** (xem D4 trong `kiro.md`): lỗi thì ném `ProviderUnavailable` để pipeline bỏ bước so khớp. Router cung cấp `embedding_model` và `embedding_dim` lấy từ `VoyageEmbedder`. `extract_json` và `chat` vẫn chuyển dự phòng bình thường.
 7. `stub_provider.py`: provider giả dùng cho test (trả JSON cố định, có thể ép lỗi).
 8. `eval/bedrock_smoke.py` (chạy tay, không chạy CI): kiểm tra tuần tự và in bảng PASS/FAIL: (a) liệt kê model đã bật (lệnh `list-foundation-models` chạy trong CloudShell, không qua proxy), (b) `converse` văn bản, (c) `converse` có 1 ảnh mẫu, (d) tool-use ra JSON đúng schema, (e) embedding (in số chiều thực tế), (f) gọi qua Guardrail (nếu có), (g) độ trễ trung bình của 3 lần gọi.
 
@@ -203,15 +203,15 @@ File này do Bro sở hữu. Chỉ sửa file này để tick tiến độ. Task
 - **File sở hữu:** `eval/benchmark.py`, `eval/metrics.py`, `eval/results/*.md`, `docs/AI_DESIGN.md` (mục Provider).
 
 **Việc cần làm**
-0. **Embedding đã chốt: `gemini-embedding-001`, gói Paid, chỉ dùng cho embedding.** Lệnh `list-foundation-models --by-output-modality EMBEDDING` ở `ap-southeast-1` không có Titan, nên không dùng Titan. Việc còn lại:
-   - Chạy benchmark với `output_dimensionality` 768, 1024 và 1536, chọn một và ghi vào `docs/AI_DESIGN.md`. Gói Paid không dùng nội dung để cải thiện sản phẩm Google. Chỉ gửi văn bản đã che PII.
-   - Đo độ chính xác top-1 và top-3 của từng kích thước trên tập `dev` (bước 2).
-   - Nếu chọn kích thước khác 1024, mở PR `contract` để đổi `vector(N)` (T-04) và `GEMINI_EMBED_DIM`.
+0. **Embedding đã chốt: Voyage AI `voyage-4-lite`, 1024 chiều, khóa `VOYAGE_API_KEY`.** Đã kiểm trên trang giá Voyage: 200 triệu token đầu miễn phí cho mỗi tài khoản, sau đó 0,02 USD mỗi triệu token. Titan không có ở `ap-southeast-1`. Việc còn lại:
+   - Chạy benchmark trên tập `dev` với `voyage-4-lite` ở 1024 chiều. Chỉ gửi văn bản tổng hợp của `dev`, không gửi văn bản thật. Ghi số liệu và độ trễ vào `docs/AI_DESIGN.md`.
+   - Đo top-1 và top-3. Nếu kết quả kém, thử `voyage-4` (cùng họ, giá gấp 3 lần theo trang giá Voyage) hoặc đổi chiều, rồi ghi lựa chọn vào `docs/AI_DESIGN.md`.
+   - Nếu chọn chiều khác 1024, mở PR `contract` để đổi `vector(N)` (T-04) và cấu hình chiều của `VoyageEmbedder`.
    - Một model duy nhất cho toàn hệ thống (D4). Ghi lựa chọn vào `docs/AI_DESIGN.md`.
 1. `eval/metrics.py`: hàm tính (a) tỉ lệ JSON hợp lệ, (b) độ chính xác `scenario_family`, (c) precision/recall của entity `suspect`, (d) độ chính xác `analysis_status` mong đợi ở bước extraction (chỉ phân biệt scam hay không), (e) độ trễ p50/p95, (f) số lần throttle, (g) chi phí ước tính theo token.
-2. `eval/benchmark.py`: chạy tập `dev` qua các ứng viên cấu hình được (`--candidates bedrock:<model_id>,gemini:<model_id>`), ghi `eval/results/benchmark_<yyyymmdd>.md` dạng bảng. Embedding: so sánh các model embedding khả dụng trên tập "tin nhắn → campaign đúng" (top-1 và top-3).
+2. `eval/benchmark.py`: chạy tập `dev` qua các ứng viên cấu hình được (`--candidates bedrock:<model_id>,gemini:<model_id>`), ghi `eval/results/benchmark_<yyyymmdd>.md` dạng bảng. Embedding: đo `voyage-4-lite` và `voyage-4` trên tập "tin nhắn → campaign đúng" (top-1 và top-3).
 3. Ra quyết định: chọn provider chính, provider dự phòng, model embedding và **số chiều thực tế**. Ghi vào `docs/AI_DESIGN.md` kèm số liệu và lý do.
-4. `[HUMAN]` Bro xác nhận quyết định cuối. Nếu số chiều ≠ 1024, mở PR `contract` thông báo Teammate cập nhật `vector(N)` (T-04) và đổi `GEMINI_EMBED_DIM` trong `.env.example`.
+4. `[HUMAN]` Bro xác nhận quyết định cuối. Nếu số chiều ≠ 1024, mở PR `contract` thông báo Teammate cập nhật `vector(N)` (T-04) và đổi cấu hình chiều trong `.env.example` và `VoyageEmbedder`.
 5. Cập nhật mặc định `AI_PROVIDER`, `AI_FALLBACK_PROVIDER` trong `.env.example` theo quyết định.
 
 **Test (viết trước)**
@@ -305,7 +305,7 @@ File này do Bro sở hữu. Chỉ sửa file này để tick tiến độ. Task
    - Không bao giờ dùng similarity thấp làm căn cứ duy nhất để kết luận kịch bản mới. Không bao giờ gán `known_*` khi không có candidate `approved`.
    - `risk_level` suy ra từ trạng thái + chỉ báo + entity đã `reported`.
 5. `eval/calibrate_thresholds.py`: tìm ngưỡng trên tập `dev` (grid search), in bảng; ghi giá trị vào `decision/config.py`. Ghi rõ "chọn từ dev, chưa chạm test".
-6. `eval/build_campaign_seed.py`: đọc `campaigns.sample.json`, tính embedding bằng provider đã chốt, ghi `backend/sql/seeds/campaigns_seed.json` gồm:
+6. `eval/build_campaign_seed.py`: đọc `campaigns.sample.json`, tính embedding bằng `VoyageEmbedder` (`voyage-4-lite`), ghi `backend/sql/seeds/campaigns_seed.json` gồm:
    - `campaigns[]` với đúng các trường mà T-10 yêu cầu: `id`, `title`, `scenario_family`, `summary`, `status` (`approved`), `psychological_tactics`, `indicators`, `timeline`, `audience_groups`, `first_seen`, `last_seen`, `report_count`, `distinct_reporters` (giá trị giả lập hợp lý, **mọi campaign hiển thị công khai phải có `distinct_reporters ≥ 5`**, riêng một campaign cố ý dưới 5 để kiểm thử ẩn số liệu), `is_sample=true`.
    - `embeddings[] {campaign_id, model, dim, vector}`.
    - Chỉ chạy script này **sau khi B-06 đã chốt model embedding**. Đổi model hoặc provider thì chạy lại và báo Teammate nạp lại (script chỉ mất vài giây với khoảng 8 campaign).
