@@ -82,7 +82,7 @@ Hiện chưa có mã nguồn thực thi các quy tắc trên (B-07).
 
 - Region: `ap-southeast-1`.
 - Sandbox: không cấp access key, không cho tạo IAM user, không có AWS Budgets. Lambda dùng role `hackathon-bedrock-lambda` do BTC cấp.
-- Kết quả `list-foundation-models` (region `ap-southeast-1`): chưa kiểm được tính đến 27/11/2026 21:13 (+07:00). Bro cần chạy và ghi danh sách model tại đây.
+- Kết quả các model: Gồm có amazon.nova-2-lite-v1:0 (Nova 2 Lite), amazon.nova-pro-v1:0 (Nova Pro), amazon.nova-lite-v1:0 (Nova Lite), amazon.nova-micro-v1:0 (Nova Micro)
 - Model cần dùng: Nova Lite. Chưa xác nhận trên console của sandbox.
 - Lambda `aegis-bedrock-proxy`: chưa tạo (B-04).
 
