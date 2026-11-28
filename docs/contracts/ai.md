@@ -18,6 +18,8 @@ Toàn bộ ví dụ là dữ liệu giả lập: `model_info.mode = "stub"`, `is
 | Ví dụ JSON | `docs/contracts/examples/*.json` (10 file) |
 | Test kiểm tra contract | `backend/tests/ai/test_contract_examples.py` |
 
+Thư mục `docs/contracts/examples/` cũng có file ví dụ của Teammate (`report_`, `blocklist_`, `outbreak_`, `knowledge_`, `error_`). Các file đó không thuộc phạm vi kiểm tra của tài liệu này và của test `test_ai_example_files_match_expected`.
+
 Tất cả model dùng Pydantic v2 với `extra="forbid"`, nên field lạ bị từ chối.
 
 ## 2. Enum
