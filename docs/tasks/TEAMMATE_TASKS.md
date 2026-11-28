@@ -57,11 +57,11 @@ File này do Teammate sở hữu. Chỉ sửa file này để tick tiến độ.
 - CI chạy xanh trên PR thử vào `dev`.
 
 **Tiêu chí hoàn thành**
-- [ ] `origin/main` và `origin/dev` tồn tại, repo ở chế độ private.
-- [ ] CI xanh trên một PR thử (job backend; job frontend được bỏ qua đúng cách).
-- [ ] PR sửa `docs/API_CONTRACT.md` tự gắn đúng reviewer (hoặc ghi chú giới hạn gói GitHub).
-- [ ] Bro clone được repo và thấy `.kiro/steering/kiro.md` + `docs/tasks/`.
-- [ ] Đã ghi quyết định về trưởng nhóm và thỏa thuận quyền sở hữu vào `docs/TEAM_AGREEMENT.md` (không chứa thông tin nhạy cảm).
+- [x] `origin/main` và `origin/dev` tồn tại, repo ở chế độ private. *Bằng chứng: `git ls-remote --heads origin` liệt kê `main` và `dev`; `gh repo view mint-nguyen0212/AegiScam --json visibility` trả `PRIVATE`.*
+- [x] CI xanh trên một PR thử (job backend; job frontend được bỏ qua đúng cách). *Bằng chứng: `gh pr checks 8` và `gh pr checks 9` đều "All checks were successful" (CI/backend, CI/frontend, secrets/gitleaks). Frontend chưa có `package.json` nên các bước bị bỏ qua.*
+- [ ] PR sửa `docs/API_CONTRACT.md` tự gắn đúng reviewer (hoặc ghi chú giới hạn gói GitHub). *Hoãn sang T-02: file chưa tồn tại trên `dev`. `CODEOWNERS` đã khai báo `/docs/API_CONTRACT.md` với hai owner; kiểm chứng ở PR đầu tiên của T-02 đụng file này.*
+- [x] Bro clone được repo và thấy `.kiro/steering/kiro.md` + `docs/tasks/`. *Bằng chứng: Bro xác nhận đã clone và đã chạy task.*
+- [x] Đã ghi quyết định về trưởng nhóm và thỏa thuận quyền sở hữu vào `docs/TEAM_AGREEMENT.md` (không chứa thông tin nhạy cảm). *Bằng chứng: mục 2 ghi trưởng nhóm; mục 3, 4, 5 đã điền; Teammate xác nhận.*
 
 **Bàn giao:** repo cho B-01 và mọi task sau.
 

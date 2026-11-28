@@ -32,7 +32,7 @@ Văn bản nội bộ giữa hai thành viên. Không ghi mật khẩu, khóa ha
 - Teammate đứng tên: Supabase Free, Vercel Hobby, Render Free.
 - Khóa lưu trong trình quản lý mật khẩu, không đưa vào repo hay chat.
 
-- [ ] Teammate xác nhận
+- [x] Teammate xác nhận
 
 ## 6. Xác nhận
 
