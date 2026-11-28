@@ -118,9 +118,9 @@ File này do Bro sở hữu. Chỉ sửa file này để tick tiến độ. Task
 - `mode` sai → `ValueError`. `mode="real"` hiện tại không trả stub.
 
 **Tiêu chí hoàn thành**
-- [ ] Test xanh. `ruff check .` sạch.
-- [ ] Teammate gọi được `build_pipeline(mode="stub", entity_lookup=None, campaigns=None)` (xác nhận trong PR rằng chữ ký khớp `kiro.md` §6).
-- [ ] PR đã merge vào `dev`.
+- [x] Test xanh. `ruff check .` sạch. (28/11, nhánh `feature/ai-stub-pipeline` sau khi merge `origin/dev` `15a3d40`: `pytest -q -m "not bedrock and not integration"` 77 passed, exit 0, gồm 26 test B-03; `ruff check .`: All checks passed; `ruff format --check .`: 22 files already formatted)
+- [ ] Teammate gọi được `build_pipeline(mode="stub", entity_lookup=None, campaigns=None)` (xác nhận trong PR rằng chữ ký khớp `kiro.md` §6). Chữ ký đã được kiểm bằng `test_build_pipeline_stub_accepts_none_deps`. Chưa tick vì Teammate chưa gọi thật, chờ T-05.
+- [ ] PR đã merge vào `dev`. (PR #12, chờ duyệt)
 
 **Bàn giao:** `build_pipeline` cho T-05 (đường dẫn `backend/app/ai/pipeline.py`).
 
