@@ -8,7 +8,7 @@ Thay đổi chữ ký cần PR contract có người kia duyệt.
 from datetime import datetime
 from typing import Protocol
 
-from pydantic import BaseModel, ConfigDict
+from pydantic import BaseModel, ConfigDict, Field
 
 from app.schemas.ai_enums import CampaignStatus, ReportStatus, ScenarioFamily
 from app.schemas.analysis import (
@@ -31,7 +31,7 @@ class CampaignCandidate(BaseModel):
     scenario_family: ScenarioFamily
     summary: str
     similarity: float | None = None
-    entity_values: list[str] = []
+    entity_values: list[str] = Field(default_factory=list)
     status: CampaignStatus
 
 
@@ -51,6 +51,11 @@ class AnalysisPipeline(Protocol):
 
 
 class LLMProvider(Protocol):
+    # Bắt buộc để pipeline so khớp vector và bật matching_unavailable khi
+    # model không khớp (kiro.md D4).
+    embedding_model: str
+    embedding_dim: int
+
     async def extract_json(
         self,
         *,

@@ -82,8 +82,9 @@ class CampaignMatch(_Strict):
     title: str
     similarity: float | None = Field(default=None, ge=0, le=1)
     match_basis: list[str] = Field(default_factory=list)
-    similarities: list[str] = Field(default_factory=list)
-    differences: list[str] = Field(default_factory=list)
+    # Điểm giống và khác so với campaign khớp, là câu mô tả ngắn (không phải số điểm).
+    shared_points: list[str] = Field(default_factory=list)
+    different_points: list[str] = Field(default_factory=list)
 
 
 class ModelInfo(_Strict):

@@ -93,7 +93,7 @@ Các bất biến khác (số ảnh tối đa, kích thước, định dạng fi
 | Protocol | Chủ sở hữu | Ghi chú |
 |---|---|---|
 | `AnalysisPipeline.run` | Bro | Trả `AnalysisResult`. |
-| `LLMProvider` | Bro | `extract_json`, `embed`, `chat`. Không định nghĩa model cụ thể ở đây. |
+| `LLMProvider` | Bro | `extract_json`, `embed`, `chat`, và hai thuộc tính `embedding_model`, `embedding_dim` (bắt buộc để so khớp vector, D4). Không định nghĩa model cụ thể ở đây. |
 | `EntityLookup.resolve` | Teammate cài | Không gọi LLM, không gọi mạng. |
 | `CampaignRepository` | Teammate cài | Chỉ trả campaign `approved`. |
 | `ReportReader.get_report` | Teammate cài | Trả `StoredReport` hoặc `None`. |

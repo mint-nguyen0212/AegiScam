@@ -45,7 +45,7 @@ Chưa chốt cuối. Quyết định provider chat và số chiều thuộc B-06
 
 - Chat và trích xuất: Amazon Bedrock qua Lambda Function URL `aegis-bedrock-proxy`, model Nova Lite (`apac.amazon.nova-lite-v1:0`). Render không gọi Bedrock trực tiếp.
 - Dự phòng: Gemini gói Free, chỉ dùng cho dữ liệu giả lập. `AI_FALLBACK_PROVIDER` để trống trên bản deploy cho đến khi có quyết định (`kiro.md` §12).
-- Embedding: đề xuất Voyage AI `voyage-4-lite`, 1024 chiều, khóa `VOYAGE_API_KEY` (PR contract #3, chờ Teammate duyệt). Lý do đổi từ Gemini `gemini-embedding-001` (gói Paid): khóa Google Cloud Paid chưa tạo được do lỗi thẻ (27/11). Chưa đo chất lượng tiếng Việt. B-06 đo top-1 và top-3 trên tập dev trước khi chốt cuối.
+- Embedding: Voyage AI `voyage-4-lite`, 1024 chiều, khóa `VOYAGE_API_KEY` (đã merge qua PR #3). Đã kiểm trên trang giá Voyage: 0,02 USD mỗi triệu token, 200 triệu token đầu miễn phí cho mỗi tài khoản (không áp dụng cho Batch API). Lý do đổi từ Gemini `gemini-embedding-001` (gói Paid): khóa Google Cloud Paid chưa tạo được do lỗi thẻ (27/11). Chưa đo chất lượng tiếng Việt. B-06 đo top-1 và top-3 trên tập dev trước khi chốt cuối.
 
 ## 3. Prompt
 

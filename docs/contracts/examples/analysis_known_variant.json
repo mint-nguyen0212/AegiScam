@@ -48,11 +48,11 @@
         "Trùng thực thể: số điện thoại hỗ trợ",
         "Cùng kịch bản mạo danh ngân hàng"
       ],
-      "similarities": [
+      "shared_points": [
         "Yêu cầu xác minh tài khoản gấp",
         "Yêu cầu gửi mã OTP"
       ],
-      "differences": [
+      "different_points": [
         "Tên miền khác với mẫu đã biết",
         "Không nhắc đến số thẻ"
       ]

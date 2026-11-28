@@ -4,6 +4,7 @@
 """
 
 from datetime import datetime
+from typing import Literal
 
 from pydantic import BaseModel, ConfigDict, Field
 
@@ -42,10 +43,13 @@ class ContributionRecord(_Strict):
     created_at: datetime
 
 
+Period = Literal["7d", "30d", "90d", "all"]
+
+
 class AggregateKey(_Strict):
     """Khóa gom nhóm để đếm người báo cáo khác nhau (ngưỡng k ≥ 5, kiro.md §4 mục 10)."""
 
-    period: str
+    period: Period
     scenario_family: ScenarioFamily | None = None
     region_code: str | None = None
     audience_group: AudienceGroup | None = None

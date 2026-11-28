@@ -48,11 +48,11 @@
         "Trùng thực thể: tài khoản nhận tiền",
         "Cùng kịch bản tuyển cộng tác viên"
       ],
-      "similarities": [
+      "shared_points": [
         "Yêu cầu nạp tiền trước khi nhận việc",
         "Hứa thu nhập cao trong thời gian ngắn"
       ],
-      "differences": []
+      "different_points": []
     }
   ],
   "explanation": "Nội dung yêu cầu nạp tiền trước để nhận việc, và tài khoản nhận tiền đã nằm trong danh sách báo cáo. Đây là dấu hiệu rõ của lừa đảo tuyển cộng tác viên.",
