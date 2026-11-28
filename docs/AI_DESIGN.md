@@ -43,6 +43,14 @@ Quy tắc gốc: `.kiro/steering/kiro.md`. Chi tiết task: `docs/tasks/BRO_TASK
 
 Chưa chốt cuối. Quyết định provider chat và số chiều thuộc B-06 (28/11).
 
+Đã triển khai (B-04, PR #18 và #17, chưa merge):
+- Cấu trúc: `ProviderRouter` (triển khai `LLMProvider`) gọi `GenerationProvider` chính và dự phòng, và gọi `VoyageEmbedder` cho `embed()`.
+- Chuyển dự phòng chỉ khi lỗi là throttle, timeout hoặc unavailable (D4). Cấu hình sai (401, 403) và đầu ra sai schema không chuyển. Đầu ra sai schema được thử lại cùng provider tối đa 2 lần.
+- `embed()` không bao giờ dự phòng. Lỗi được ném ra để pipeline bỏ bước so khớp và đặt cờ `matching_unavailable`.
+- Bedrock gọi qua Lambda proxy (`BedrockProxyProvider`). Mã Lambda ở `aws/lambda_proxy/handler.py`, dùng Converse với `toolChoice` ép tool. Chưa kiểm được trên Bedrock thật.
+- Gemini (dev, chỉ dữ liệu giả lập): `response_schema` rồi validate Pydantic.
+- Quyết định G0 (28/11/2026, sau 12:00): smoke test Bedrock chưa PASS nên dev đặt `AI_PROVIDER=gemini` (PR #17). Đổi lại `bedrock` khi smoke test Bedrock PASS.
+
 - Chat và trích xuất: Amazon Bedrock qua Lambda Function URL `aegis-bedrock-proxy`, model Nova Lite (`apac.amazon.nova-lite-v1:0`). Render không gọi Bedrock trực tiếp.
 - Dự phòng: Gemini gói Free, chỉ dùng cho dữ liệu giả lập. `AI_FALLBACK_PROVIDER` để trống trên bản deploy cho đến khi có quyết định (`kiro.md` §12).
 - Embedding: Voyage AI `voyage-4-lite`, 1024 chiều, khóa `VOYAGE_API_KEY` (đã merge qua PR #3). Đã kiểm trên trang giá Voyage: 0,02 USD mỗi triệu token, 200 triệu token đầu miễn phí cho mỗi tài khoản (không áp dụng cho Batch API). Lý do đổi từ Gemini `gemini-embedding-001` (gói Paid): khóa Google Cloud Paid chưa tạo được do lỗi thẻ (27/11). Chưa đo chất lượng tiếng Việt. B-06 đo top-1 và top-3 trên tập dev trước khi chốt cuối.
@@ -54,6 +62,10 @@ Chưa có. Prompt sẽ nằm ở `backend/app/ai/prompts/` theo phiên bản (`g
 ## 4. Eval
 
 Chưa có. Bộ eval dev/test sinh ở B-05. Benchmark ở B-06. Không chạy tuning bằng tập test (chỉ dùng ở B-13).
+
+Smoke test provider (B-04, không phải bộ eval). Chạy tay bằng `eval/bedrock_smoke.py`, dữ liệu giả lập:
+- `--provider gemini`, 28/11/2026 19:09, exit 0: (b) chat PASS; (c) trích JSON từ ảnh giả lập PASS; (d) tool-use đúng schema PASS; (e) embedding Voyage PASS, `voyage-4-lite`, dim 1024; (g) độ trễ trung bình 3 lượt chat 730 ms. (a) SKIP vì chạy trong CloudShell. (f) SKIP vì Guardrail kiểm ở Lambda.
+- `--provider bedrock`: chưa kiểm được (28/11/2026 19:09). Lambda chưa deploy, Bedrock còn chờ xác minh tài khoản.
 
 ## 5. Dữ liệu
 
@@ -85,7 +97,7 @@ Hiện chưa có mã nguồn thực thi các quy tắc trên (B-07).
 - Sandbox: không cấp access key, không cho tạo IAM user, không có AWS Budgets. Lambda dùng role `hackathon-bedrock-lambda` do BTC cấp.
 - Kết quả các model: Gồm có amazon.nova-2-lite-v1:0 (Nova 2 Lite), amazon.nova-pro-v1:0 (Nova Pro), amazon.nova-lite-v1:0 (Nova Lite), amazon.nova-micro-v1:0 (Nova Micro)
 - Model cần dùng: Nova Lite. Chưa xác nhận trên console của sandbox.
-- Lambda `aegis-bedrock-proxy`: chưa tạo (B-04).
+- Lambda `aegis-bedrock-proxy`: mã đã viết ở `aws/lambda_proxy/` (PR #17), **chưa deploy**. Deploy là `[HUMAN]`, xem `aws/lambda_proxy/README.md`. Bedrock: chưa kiểm được (28/11/2026 19:09).
 
 ## 9. Nhật ký task
 
@@ -94,3 +106,4 @@ Hiện chưa có mã nguồn thực thi các quy tắc trên (B-07).
 | B-01 | 27–28/11/2026 | `feature/ai-bootstrap` | #2 (squash merge, `23b86f2`) | `pytest -q -m "not bedrock and not integration"`: 11 passed, exit 0. `ruff check .`: All checks passed. `ruff format --check .`: 13 files already formatted. CI trên PR #2: backend, frontend, gitleaks đều pass. Danh sách model từ `list-foundation-models` do Bro xác nhận (28/11). | Xong | Còn mở, không chặn việc đóng B-01: (1) `BEDROCK_PROXY_URL` và `BEDROCK_PROXY_SECRET` điền khi Lambda B-04 có. (2) Embedding đổi sang Voyage, chờ PR #3. (3) Teammate thêm `asyncio_default_fixture_loop_scope` vào `pyproject.toml`. |
 | B-02 | 28/11/2026 | `feature/contract-ai-schemas` | #5 (label `contract`, chờ Teammate review) | `pytest -q -m "not bedrock and not integration"`: 51 passed, exit 0 (gồm 40 test contract). `ruff check .`: All checks passed. `ruff format --check .`: 19 files already formatted. `AnalysisResult.model_json_schema()['title']`: in `AnalysisResult`. CI trên PR #5: backend, frontend, gitleaks đều pass. Quét khóa trên diff: 0 kết quả. | Chờ merge | Điểm còn mở: (1) Teammate review và merge PR #5 vì đụng vùng chung. (2) PR 1113 dòng, vượt mức khoảng 400 dòng; gộp vì ví dụ JSON và test phụ thuộc schema. (3) Trễ so với lịch 26–27/11, B-03 và B-04 đang chờ. (4) Đã sửa ở PR #7: B-01, B-04, B-06, B-09 chuyển sang Voyage `voyage-4-lite`. (5) Đã sửa 4 điểm schema sau rà soát (embedding_model/dim, shared_points/different_points, Period, default_factory) trong commit `ff9abda`, đã merge `dev` vào nhánh. |
 | B-03 | 28/11/2026 | `feature/ai-stub-pipeline` | #12 (chờ duyệt) | `pytest -q -m "not bedrock and not integration"`: 77 passed, exit 0 (gồm 26 test B-03 trong `tests/ai/test_stub_pipeline.py`). `ruff check .`: All checks passed. `ruff format --check .`: 22 files already formatted. Quét khóa trên diff: 0 kết quả. | Chờ merge | Nhánh đã merge `origin/dev` (`15a3d40`) để cập nhật. Điểm còn mở: (1) Teammate gọi thật `build_pipeline` khi làm T-05. (2) `build_pipeline(mode="real")` ném `NotImplementedError` đến B-08, nên không đặt `AI_MODE=real` trước đó. (3) Fixture stub là bản sao của `docs/contracts/examples/analysis_*.json`, có test kiểm tra đồng bộ. |
+| B-04 | 28/11/2026 | `feature/ai-providers` (PR #18), `feature/ai-bedrock-lambda` (PR #17) | #18 (provider, router, smoke), #17 (Lambda, vùng chung) | PR #18: `pytest -q -m "not bedrock and not integration"`: 214 passed, exit 0. `ruff check .`: All checks passed. `ruff format --check .`: 44 files already formatted. PR #17: `pytest -q tests/ai/test_providers_lambda.py`: 28 passed, exit 0. `python eval/bedrock_smoke.py --provider gemini` (28/11 19:09): (b), (c), (d), (e), (g) PASS, exit 0. `--provider bedrock`: chưa kiểm được. Quét `AKIA\|AIza\|sk-\|PRIVATE KEY` trên diff hai PR: 0 kết quả. | Chờ merge | Điểm còn mở: (1) Lambda chưa deploy, `[HUMAN]`. (2) Bedrock chờ xác minh tài khoản. Chưa kiểm được `toolChoice` ép tool và JSON schema có `$defs` trên Nova Lite. (3) Cổng G0 trượt, dev đặt `AI_PROVIDER=gemini` (PR #17). (4) PR #18 khoảng 1.940 dòng, vượt guideline 400. (5) Dòng B-02 và B-03 ở trên còn ghi "chờ merge", nhưng `origin/dev` đã có PR #5 và #12. |

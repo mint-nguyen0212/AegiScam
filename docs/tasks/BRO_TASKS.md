@@ -156,13 +156,13 @@ File này do Bro sở hữu. Chỉ sửa file này để tick tiến độ. Task
 - Semaphore giới hạn đúng số lệnh gọi đồng thời.
 
 **Tiêu chí hoàn thành**
-- [ ] Test provider xanh, `ruff check .` sạch.
-- [ ] `python eval/bedrock_smoke.py --help` chạy được. Chạy thật với Gemini (`--provider gemini`) cho kết quả PASS trên một ảnh mẫu giả lập.
-- [ ] Nếu Bedrock đã sửa: `python eval/bedrock_smoke.py --provider bedrock` cho PASS ở mục (a) đến (e), ghi kết quả vào `docs/AI_DESIGN.md`. Nếu chưa: ghi "chưa kiểm được" kèm thời điểm.
-- [ ] PR merge vào `dev`.
+- [x] Test provider xanh, `ruff check .` sạch. (28/11/2026: PR #18 `pytest -q -m "not bedrock and not integration"` 214 passed, exit 0; PR #17 `pytest -q tests/ai/test_providers_lambda.py` 28 passed, exit 0; `ruff check .` All checks passed; `ruff format --check .` 44 files already formatted)
+- [x] `python eval/bedrock_smoke.py --help` chạy được. Chạy thật với Gemini (`--provider gemini`), exit 0, bước (c) trích JSON từ ảnh giả lập PASS. (28/11/2026 19:09: (b), (c), (d), (e), (g) PASS; (a) SKIP vì chạy trong CloudShell; (f) SKIP vì kiểm ở cấu hình Lambda)
+- [ ] Nếu Bedrock đã sửa: `python eval/bedrock_smoke.py --provider bedrock` cho PASS ở mục (a) đến (e), ghi kết quả vào `docs/AI_DESIGN.md`. Nếu chưa: ghi "chưa kiểm được" kèm thời điểm. (chưa kiểm được, 28/11/2026 19:09: Lambda `aegis-bedrock-proxy` chưa deploy, Bedrock còn chờ xác minh tài khoản. Deploy là `[HUMAN]`, xem `aws/lambda_proxy/README.md`)
+- [ ] PR merge vào `dev`. (PR #17 và #18, chờ duyệt. PR #17 đụng vùng chung nên cần Teammate review)
 
 **Bàn giao:** `get_provider_router()` cho B-06, B-08.
-**Cổng G0 (12:00 28/11):** nếu `bedrock_smoke.py` chưa PASS thì đặt `AI_PROVIDER=gemini` trong `.env.example` (mặc định cho dev) và ghi quyết định vào `docs/AI_DESIGN.md`. Báo Bro.
+**Cổng G0 (12:00 28/11):** nếu `bedrock_smoke.py` chưa PASS thì đặt `AI_PROVIDER=gemini` trong `.env.example` (mặc định cho dev) và ghi quyết định vào `docs/AI_DESIGN.md`. Báo Bro. (Đã áp dụng trong PR #17, 28/11/2026 19:09 vì cổng trượt.)
 
 ---
 
