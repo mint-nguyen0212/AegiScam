@@ -1,0 +1,86 @@
+{
+  "report_id": "2b8e4d10-9a3f-4c6e-8d52-61f7e0c4a9b3",
+  "analysis_status": "known_campaign_variant",
+  "risk_level": "high",
+  "scenario_family": "bank_or_authority_impersonation",
+  "summary": "Tin nhắn mạo danh ngân hàng báo tài khoản bị khóa, yêu cầu xác minh qua liên kết và gửi mã OTP. Giống một chiến dịch đã biết nhưng dùng tên miền khác.",
+  "requested_actions": [
+    "Truy cập liên kết để xác minh tài khoản",
+    "Gửi mã OTP cho người hỗ trợ"
+  ],
+  "psychological_tactics": [
+    "Đe dọa khóa tài khoản",
+    "Mạo danh ngân hàng để tạo niềm tin"
+  ],
+  "urgency": "Trong 30 phút",
+  "target_audience": "other",
+  "suspicious_spans": [
+    {
+      "evidence_id": "ev_text_01",
+      "text": "Tài khoản của bạn bị khóa. Xác minh tại xacthuc-the.example và gửi mã OTP",
+      "reason": "Yêu cầu gửi OTP qua kênh không chính thức"
+    }
+  ],
+  "entities": [
+    {
+      "type": "domain",
+      "normalized_value": "xacthuc-the.example",
+      "valid": true,
+      "role": "suspect",
+      "blocklist_status": "pending_verification",
+      "campaign_ids": []
+    },
+    {
+      "type": "phone",
+      "normalized_value": "0900000456",
+      "valid": true,
+      "role": "suspect",
+      "blocklist_status": "reported",
+      "campaign_ids": ["gia-mao-ngan-hang-otp"]
+    }
+  ],
+  "matched_campaigns": [
+    {
+      "campaign_id": "gia-mao-ngan-hang-otp",
+      "title": "Mạo danh ngân hàng yêu cầu gửi OTP (dữ liệu mẫu)",
+      "similarity": 0.78,
+      "match_basis": [
+        "Trùng thực thể: số điện thoại hỗ trợ",
+        "Cùng kịch bản mạo danh ngân hàng"
+      ],
+      "shared_points": [
+        "Yêu cầu xác minh tài khoản gấp",
+        "Yêu cầu gửi mã OTP"
+      ],
+      "different_points": [
+        "Tên miền khác với mẫu đã biết",
+        "Không nhắc đến số thẻ"
+      ]
+    }
+  ],
+  "explanation": "Nội dung giống một chiến dịch đã biết về cách yêu cầu gửi OTP và số hỗ trợ trùng với báo cáo trước. Tên miền mới nên chỉ là biến thể, cần xác minh thêm.",
+  "recommendations": [
+    "Không nhập thông tin vào liên kết trong tin nhắn.",
+    "Không gửi mã OTP cho bất kỳ ai, kể cả người tự xưng là ngân hàng.",
+    "Liên hệ ngân hàng qua số in trên thẻ hoặc ứng dụng chính thức."
+  ],
+  "limitations": [
+    "Tên miền chưa có trong danh sách báo cáo, chỉ ở trạng thái chờ xác minh.",
+    "Kết quả do AI hỗ trợ, cần người có thẩm quyền xác minh."
+  ],
+  "flags": ["stub"],
+  "confidence": 0.8,
+  "evidence_summaries": [
+    {
+      "evidence_id": "ev_text_01",
+      "extracted_text_masked": "Tài khoản của bạn bị khóa. Xác minh tại xacthuc-the.example và gửi mã OTP. Hỗ trợ: 0900000456",
+      "quality": "good"
+    }
+  ],
+  "model_info": {
+    "provider": "stub",
+    "model_id": "stub",
+    "mode": "stub",
+    "is_stub": true
+  }
+}

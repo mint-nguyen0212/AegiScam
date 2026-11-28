@@ -1,0 +1,58 @@
+{
+  "report_id": "c4d9f1a2-7e3b-4f80-a6d1-2e5b9c8f0a71",
+  "analysis_status": "novel_candidate",
+  "risk_level": "medium",
+  "scenario_family": "investment_scam",
+  "summary": "Tin nhắn mời đầu tư với lãi cố định cao trong thời gian ngắn. Chưa khớp chiến dịch đã biết nên chỉ là ứng viên cần xem xét.",
+  "requested_actions": [
+    "Nạp tiền vào ví để tham gia gói đầu tư"
+  ],
+  "psychological_tactics": [
+    "Hứa lãi cố định cao",
+    "Tạo cảm giác đặc quyền: chỉ mời một số ít người"
+  ],
+  "urgency": "Trong tuần này",
+  "target_audience": "office_worker",
+  "suspicious_spans": [
+    {
+      "evidence_id": "ev_text_01",
+      "text": "Lãi 3% mỗi ngày, cam kết hoàn vốn, nạp qua lai-kep-nhanh.example",
+      "reason": "Lãi cao bất thường và cam kết hoàn vốn"
+    }
+  ],
+  "entities": [
+    {
+      "type": "domain",
+      "normalized_value": "lai-kep-nhanh.example",
+      "valid": true,
+      "role": "suspect",
+      "blocklist_status": "no_report_found",
+      "campaign_ids": []
+    }
+  ],
+  "matched_campaigns": [],
+  "explanation": "Có dấu hiệu lừa đảo đầu tư: lãi cao bất thường và cam kết hoàn vốn. Chưa có chiến dịch đã biết nào khớp, nên đây chỉ là ứng viên mới cần người xem xét. Việc không có trong Blocklist không có nghĩa là an toàn.",
+  "recommendations": [
+    "Không nạp tiền vào bất kỳ ví hay tài khoản nào theo yêu cầu trong tin nhắn.",
+    "Tìm kiếm thông tin về đơn vị đầu tư từ nguồn chính thức trước khi quyết định."
+  ],
+  "limitations": [
+    "Ứng viên mới này chưa được công khai và chưa phải chiến dịch đã xác nhận.",
+    "Domain chưa có báo cáo nào, không đồng nghĩa domain đó an toàn."
+  ],
+  "flags": ["stub"],
+  "confidence": 0.55,
+  "evidence_summaries": [
+    {
+      "evidence_id": "ev_text_01",
+      "extracted_text_masked": "Lãi 3% mỗi ngày, cam kết hoàn vốn, nạp qua lai-kep-nhanh.example",
+      "quality": "good"
+    }
+  ],
+  "model_info": {
+    "provider": "stub",
+    "model_id": "stub",
+    "mode": "stub",
+    "is_stub": true
+  }
+}
