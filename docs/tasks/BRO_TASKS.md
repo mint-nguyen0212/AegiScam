@@ -16,7 +16,7 @@ File này do Bro sở hữu. Chỉ sửa file này để tick tiến độ. Task
 
 | ✓ | ID | Tên | Ngày | Phụ thuộc chính |
 |---|---|---|---|---|
-| [ ] | B-01 | AI workspace, môi trường, truy cập AWS | 26/11 | T-01 |
+| [x] | B-01 | AI workspace, môi trường, truy cập AWS | 26/11 | T-01 |
 | [ ] | B-02 | Contract AI: enum, schema, Protocol, ví dụ JSON | 26–27/11 | T-01 |
 | [ ] | B-03 | StubPipeline và `build_pipeline` | 27/11 | B-02 |
 | [ ] | B-04 | Lớp provider: Gemini, Bedrock, router, smoke test | 27/11 | B-02 |
@@ -56,7 +56,7 @@ File này do Bro sở hữu. Chỉ sửa file này để tick tiến độ. Task
 - [x] `ruff check .` sạch. (27/11: All checks passed)
 - [x] `.env.example` có section AI, không chứa khóa thật. `git status` không thấy `.env`. (27/11: grep AKIA/AIza/sk-/PRIVATE KEY không có kết quả)
 - [x] `docs/AI_DESIGN.md` ghi region và danh sách model Bedrock đã bật (hoặc ghi rõ "Bedrock chưa dùng được, đang chờ BTC"). (28/11: region `ap-southeast-1`, danh sách từ đầu ra `list-foundation-models` do Bro xác nhận)
-- [ ] PR vào `dev` đã merge (đụng `.env.example` nên cần Teammate review). (PR #2, chờ duyệt). PR không đụng `.env.example`.
+- [x] PR vào `dev` đã merge. (PR #2, squash merge 28/11/2026, commit `23b86f2`). PR không đụng `.env.example`, nên không cần Teammate review theo `GITHUB_WORKFLOW.md` §5.
 
 **Bàn giao:** khung `ai/` và biến môi trường AI cho T-03.
 **Nếu bị chặn:** không có credential AWS thì vẫn hoàn tất mục 1 đến 5; ghi vào `docs/AI_DESIGN.md` rằng Bedrock đang chờ.
