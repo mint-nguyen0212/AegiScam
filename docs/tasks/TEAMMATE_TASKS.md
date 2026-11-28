@@ -19,7 +19,7 @@ File này do Teammate sở hữu. Chỉ sửa file này để tick tiến độ.
 |---|---|---|---|---|
 | [x] | T-01 | Repo, Git workflow, CI, khung thư mục | 26/11 | (không) |
 | [ ] | T-02 | Contract nền tảng: schema, OpenAPI, ví dụ JSON | 26–27/11 | T-01, B-02 |
-| [ ] | T-03 | Backend nền tảng FastAPI + DI | 27/11 | T-01, T-02, B-02 |
+| [x] | T-03 | Backend nền tảng FastAPI + DI | 27/11 | T-01, T-02, B-02 |
 | [ ] | T-04 | DB, migration, Storage, repository báo cáo | 27/11 | T-03 |
 | [ ] | T-07 | Frontend nền tảng, MSW, API client | 27/11 | T-01, T-02 |
 | [ ] | T-05 | API phân tích: upload nhiều ảnh, chạy nền, kết quả | 28/11 | T-04, B-03 |
@@ -123,7 +123,7 @@ File này do Teammate sở hữu. Chỉ sửa file này để tick tiến độ.
 - [x] `pytest -q -m "not bedrock and not integration"` xanh, `ruff check .` và `ruff format --check .` sạch. *Bằng chứng (28/11/2026, máy cục bộ Python 3.14): pytest 186 passed, exit 0; ruff check và format --check sạch. CI Python 3.12 của PR #15 đang chạy.*
 - [x] `python -c "from app.main import app; print(len(app.routes))"` (cwd `backend`) chạy được. *Bằng chứng: in ra `9`.*
 - [x] `docs/contracts/openapi.json` tái xuất không lỗi. *Bằng chứng: `export_openapi.py` exit 0, in "Exported docs\contracts\openapi.json with 11 paths".*
-- [ ] PR merge vào `dev`. *(PR #15, chờ duyệt)*
+- [x] PR merge vào `dev`. *(PR #15, đã merge vào dev ngày 28/11/2026, commit `3a6635f`)*
 
 **Bàn giao:** app nền tảng cho T-04, T-05, T-06, T-10; `deps.py` cho B-10, B-11.
 
@@ -485,4 +485,4 @@ File này do Teammate sở hữu. Chỉ sửa file này để tick tiến độ.
 | Task | Ngày | Nhánh | PR | Bằng chứng | Trạng thái | Ghi chú |
 |---|---|---|---|---|---|---|
 | T-02 | 28/11/2026 | `feature/contract-platform-schemas` | PR #13 (base `dev`, label `contract`) | `pytest` 110 passed, exit 0; `ruff` check và format exit 0; `openapi.json` có 11 path | Chờ Bro duyệt. CI PR #13 backend pass (3.12) | Thiếu 2 endpoint của Bro trong `openapi.json`. Chưa thêm 409/501/503 vào D11 (cần PR `contract` riêng). PR khoảng 3.500 dòng, trong đó `openapi.json` sinh tự động 2.071 dòng. |
-| T-03 | 28/11/2026 | `feature/be-foundation` | PR #15 (base `dev`, label `contract`) | `pytest` 186 passed; `ruff check` và `format --check` sạch; `python -c` in `9`; `export_openapi.py` 11 path; uvicorn thật: `/health` 503 (chưa có `DATABASE_URL`), `/api/outbreaks` 501 | Chờ CI backend (3.12) và Bro duyệt `openapi.json` | Chưa kiểm: Postgres thật (T-04). psycopg bị Windows Application Control chặn trên máy này, nên `/health` chưa ping DB thật. Mã 405 đang dùng `not_found`, chờ Bro quyết định mã riêng. PR khoảng 1.200 dòng, vượt 400. |
+| T-03 | 28/11/2026 | `feature/be-foundation` | PR #15 (base `dev`, label `contract`) | `pytest` 186 passed; `ruff check` và `format --check` sạch; `python -c` in `9`; `export_openapi.py` 11 path; uvicorn thật: `/health` 503 (chưa có `DATABASE_URL`), `/api/outbreaks` 501 | Đã merge vào `dev` (PR #15). CI backend 3.12 pass | Chưa kiểm: Postgres thật (T-04). psycopg bị Windows Application Control chặn trên máy này, nên `/health` chưa ping DB thật. Mã 405 đang dùng `not_found`, chờ Bro quyết định mã riêng. PR khoảng 1.200 dòng, vượt 400. |
