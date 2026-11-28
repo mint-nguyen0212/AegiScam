@@ -1,0 +1,20 @@
+{
+  "code": "HCM",
+  "items": [
+    {
+      "id": "cv-don-hang-nhanh",
+      "title": "Lừa cộng tác viên đẩy đơn hàng (dữ liệu mẫu)",
+      "scenario_family": "fake_recruitment",
+      "status": "approved",
+      "first_seen": "2026-11-10T00:00:00Z",
+      "last_seen": "2026-11-27T00:00:00Z",
+      "report_count": 42,
+      "count_hidden": false,
+      "audience_groups": ["jobseeker", "student"],
+      "is_sample": true
+    }
+  ],
+  "total": 1,
+  "page": 1,
+  "page_size": 20
+}

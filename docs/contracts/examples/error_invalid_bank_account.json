@@ -1,0 +1,7 @@
+{
+  "error": {
+    "code": "invalid_bank_account",
+    "message": "Số tài khoản không hợp lệ",
+    "details": null
+  }
+}

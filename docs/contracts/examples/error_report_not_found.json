@@ -1,0 +1,7 @@
+{
+  "error": {
+    "code": "report_not_found",
+    "message": "Không tìm thấy báo cáo",
+    "details": null
+  }
+}

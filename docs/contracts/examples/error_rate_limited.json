@@ -1,0 +1,7 @@
+{
+  "error": {
+    "code": "rate_limited",
+    "message": "Bạn gửi quá nhiều yêu cầu. Thử lại sau ít phút.",
+    "details": {"retry_after_seconds": 60}
+  }
+}

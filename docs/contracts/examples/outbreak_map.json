@@ -1,0 +1,8 @@
+{
+  "period": "30d",
+  "regions": [
+    {"code": "HCM", "name": "TP. Hồ Chí Minh", "count": 42, "count_hidden": false},
+    {"code": "HN", "name": "Hà Nội", "count": null, "count_hidden": true}
+  ],
+  "note": "Số liệu chỉ hiện khi có ít nhất 5 người báo cáo khác nhau. Dữ liệu mẫu."
+}

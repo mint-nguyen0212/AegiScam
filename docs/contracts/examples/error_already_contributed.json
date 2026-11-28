@@ -1,0 +1,7 @@
+{
+  "error": {
+    "code": "already_contributed",
+    "message": "Báo cáo này đã được đóng góp trước đó",
+    "details": null
+  }
+}

@@ -1,0 +1,7 @@
+{
+  "error": {
+    "code": "validation_error",
+    "message": "Dữ liệu gửi lên không hợp lệ",
+    "details": {"field": "type"}
+  }
+}

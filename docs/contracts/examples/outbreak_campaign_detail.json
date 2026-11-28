@@ -1,0 +1,34 @@
+{
+  "id": "cv-don-hang-nhanh",
+  "title": "Lừa cộng tác viên đẩy đơn hàng (dữ liệu mẫu)",
+  "scenario_family": "fake_recruitment",
+  "status": "approved",
+  "first_seen": "2026-11-10T00:00:00Z",
+  "last_seen": "2026-11-27T00:00:00Z",
+  "report_count": 42,
+  "count_hidden": false,
+  "audience_groups": ["jobseeker", "student"],
+  "is_sample": true,
+  "summary": "Kẻ lừa đảo mời làm cộng tác viên đẩy đơn hàng, yêu cầu nạp tiền trước để nhận việc.",
+  "psychological_tactics": [
+    "Hứa thu nhập cao trong thời gian ngắn",
+    "Tạo cảm giác cấp bách: chỉ còn hôm nay"
+  ],
+  "indicators": [
+    "Yêu cầu chuyển tiền trước khi nhận việc",
+    "Tài khoản nhận tiền khác tên công ty"
+  ],
+  "timeline": [
+    {"date": "2026-11-10", "event": "Bắt đầu xuất hiện tin nhắn tuyển cộng tác viên"},
+    {"date": "2026-11-20", "event": "Số lượng báo cáo tăng nhanh"}
+  ],
+  "sample_snippets_masked": [
+    "Nạp tiền vào tài khoản [đã che] để kích hoạt, chỉ còn hôm nay"
+  ],
+  "related_entities": [
+    {"type": "bank_account", "normalized_value": "9999123456780"},
+    {"type": "domain", "normalized_value": "congtac-nhanh.example"}
+  ],
+  "variants": ["cv-don-hang-nhanh-bien-the-1"],
+  "period_note": "Số liệu trong 30 ngày gần nhất. Dữ liệu mẫu."
+}

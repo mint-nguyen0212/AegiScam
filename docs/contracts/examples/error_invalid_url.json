@@ -1,0 +1,7 @@
+{
+  "error": {
+    "code": "invalid_url",
+    "message": "Đường dẫn hoặc tên miền không hợp lệ",
+    "details": null
+  }
+}

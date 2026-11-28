@@ -1,0 +1,17 @@
+{
+  "type": "bank_account",
+  "entity_type": "bank_account",
+  "normalized_value": "9999123456780",
+  "display_value": "9999123456780",
+  "status": "no_report_found",
+  "report_count": null,
+  "first_reported_at": null,
+  "last_reported_at": null,
+  "related_campaign_ids": [],
+  "is_sample": true,
+  "disclaimer": "Dữ liệu mẫu: chưa có báo cáo trong dữ liệu hiện có. Chưa có báo cáo không có nghĩa là an toàn.",
+  "recommendations": [
+    "Vẫn kiểm tra kỹ người nhận trước khi chuyển tiền.",
+    "Dùng chức năng Phân tích nếu nội dung tin nhắn có dấu hiệu bất thường."
+  ]
+}

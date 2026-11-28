@@ -1,0 +1,17 @@
+{
+  "type": "phone",
+  "entity_type": "phone",
+  "normalized_value": "0999000111",
+  "display_value": "0999000111",
+  "status": "pending_verification",
+  "report_count": 3,
+  "first_reported_at": "2026-11-26T09:00:00Z",
+  "last_reported_at": "2026-11-27T16:45:00Z",
+  "related_campaign_ids": [],
+  "is_sample": true,
+  "disclaimer": "Dữ liệu mẫu: có báo cáo đang chờ xác minh. Chưa kết luận đây là lừa đảo.",
+  "recommendations": [
+    "Cẩn thận khi nhận cuộc gọi yêu cầu chuyển tiền.",
+    "Đối chiếu với số hotline chính thức trước khi làm theo."
+  ]
+}
