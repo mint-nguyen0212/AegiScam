@@ -52,11 +52,11 @@ File này do Bro sở hữu. Chỉ sửa file này để tick tiến độ. Task
 - `backend/tests/ai/test_env_sanity.py`: import được `boto3`, `google.genai`, `PIL`, `numpy`; marker `bedrock` đã đăng ký.
 
 **Tiêu chí hoàn thành**
-- [ ] `pytest -q -m "not bedrock and not integration"` (cwd `backend`) chạy xanh.
-- [ ] `ruff check .` sạch.
-- [ ] `.env.example` có section AI, không chứa khóa thật. `git status` không thấy `.env`.
-- [ ] `docs/AI_DESIGN.md` ghi region và danh sách model Bedrock đã bật (hoặc ghi rõ "Bedrock chưa dùng được, đang chờ BTC").
-- [ ] PR vào `dev` đã merge (đụng `.env.example` nên cần Teammate review).
+- [x] `pytest -q -m "not bedrock and not integration"` (cwd `backend`) chạy xanh. (27/11: 11 passed, exit 0)
+- [x] `ruff check .` sạch. (27/11: All checks passed)
+- [x] `.env.example` có section AI, không chứa khóa thật. `git status` không thấy `.env`. (27/11: grep AKIA/AIza/sk-/PRIVATE KEY không có kết quả)
+- [x] `docs/AI_DESIGN.md` ghi region và danh sách model Bedrock đã bật (hoặc ghi rõ "Bedrock chưa dùng được, đang chờ BTC"). (28/11: region `ap-southeast-1`, danh sách từ đầu ra `list-foundation-models` do Bro xác nhận)
+- [ ] PR vào `dev` đã merge (đụng `.env.example` nên cần Teammate review). (PR #2, chờ duyệt). PR không đụng `.env.example`.
 
 **Bàn giao:** khung `ai/` và biến môi trường AI cho T-03.
 **Nếu bị chặn:** không có credential AWS thì vẫn hoàn tất mục 1 đến 5; ghi vào `docs/AI_DESIGN.md` rằng Bedrock đang chờ.
