@@ -92,10 +92,10 @@ File này do Bro sở hữu. Chỉ sửa file này để tick tiến độ. Task
 - Test enum: giá trị chuỗi khớp `kiro.md` §7.
 
 **Tiêu chí hoàn thành**
-- [ ] `pytest -q -m "not bedrock and not integration"` xanh, gồm test ví dụ JSON.
-- [ ] `python -c "from app.schemas.analysis import AnalysisResult; print(AnalysisResult.model_json_schema()['title'])"` (cwd `backend`) chạy được.
-- [ ] 10 file ví dụ JSON tồn tại trong `docs/contracts/examples/`.
-- [ ] PR `contract` đã được Teammate approve và merge vào `dev`.
+- [x] `pytest -q -m "not bedrock and not integration"` xanh, gồm test ví dụ JSON. (28/11: 51 passed, exit 0; trong đó 40 test contract; PR #5)
+- [x] `python -c "from app.schemas.analysis import AnalysisResult; print(AnalysisResult.model_json_schema()['title'])"` (cwd `backend`) chạy được. (28/11: in `AnalysisResult`, exit 0)
+- [x] 10 file ví dụ JSON tồn tại trong `docs/contracts/examples/`. (28/11: 10 file, test `test_all_expected_example_files_exist` pass)
+- [ ] PR `contract` đã được Teammate approve và merge vào `dev`. (PR #5, chờ duyệt)
 
 **Bàn giao:** schema AI, `interfaces.py`, ví dụ JSON cho T-02, T-03, T-05, T-07, T-08.
 **Nếu bị chặn:** Teammate chưa review kịp trong 2 giờ thì nhắn trực tiếp, không tự merge.

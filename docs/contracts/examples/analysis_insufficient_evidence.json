@@ -1,0 +1,38 @@
+{
+  "report_id": "e1a7b3c9-4d2f-4a58-b9e6-7c0d3f1a5b28",
+  "analysis_status": "insufficient_evidence",
+  "risk_level": "low",
+  "scenario_family": "none_detected",
+  "summary": "Ảnh quá mờ nên không đọc được đủ nội dung để đánh giá.",
+  "requested_actions": [],
+  "psychological_tactics": [],
+  "urgency": null,
+  "target_audience": null,
+  "suspicious_spans": [],
+  "entities": [],
+  "matched_campaigns": [],
+  "explanation": "Không thấy dấu hiệu lừa đảo rõ ràng trong phần nội dung đọc được. Ảnh bị mờ và cắt, nên phần lớn nội dung không được phân tích.",
+  "recommendations": [
+    "Chụp lại ảnh rõ hơn, đủ sáng và giữ toàn bộ nội dung trong khung hình.",
+    "Nếu vẫn nghi ngờ, nhập nội dung dạng chữ để được phân tích đầy đủ hơn."
+  ],
+  "limitations": [
+    "Chỉ đọc được một phần nội dung từ ảnh, nên kết quả chưa đủ tin cậy.",
+    "Kết quả không có nghĩa là nội dung an toàn."
+  ],
+  "flags": ["stub", "low_quality_image"],
+  "confidence": 0.2,
+  "evidence_summaries": [
+    {
+      "evidence_id": "ev_img_01",
+      "extracted_text_masked": null,
+      "quality": "unreadable"
+    }
+  ],
+  "model_info": {
+    "provider": "stub",
+    "model_id": "stub",
+    "mode": "stub",
+    "is_stub": true
+  }
+}
