@@ -26,7 +26,9 @@ import boto3
 from botocore.config import Config
 from botocore.exceptions import ClientError, ConnectTimeoutError, ReadTimeoutError
 
-logger = logging.getLogger()
+# Logger có tên riêng, không đổi root logger. Đổi root logger khi import sẽ làm lộ log của httpx và
+# của các module khác (test_middleware_logging đã bắt được lỗi này).
+logger = logging.getLogger("aegis.bedrock_proxy")
 logger.setLevel(logging.INFO)
 
 MAX_BODY_BYTES = 6 * 1024 * 1024  # Giới hạn payload đồng bộ của Function URL

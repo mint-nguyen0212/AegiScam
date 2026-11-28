@@ -6,6 +6,7 @@ Test dùng client giả (MagicMock) và Stubber của botocore. Không gọi AWS
 import base64
 import importlib.util
 import json
+import logging
 from pathlib import Path
 from typing import Any
 from unittest.mock import MagicMock
@@ -105,6 +106,21 @@ def test_wrong_key_returns_401_and_never_calls_bedrock(client: MagicMock) -> Non
     result = handler_module.handler(_event(_extract_body(), key="sai"), None)
     assert result["statusCode"] == 401
     client.converse.assert_not_called()
+
+
+def test_importing_handler_does_not_change_root_logger_level() -> None:
+    # Regression: đổi root logger khi import làm lộ log của httpx trong test khác.
+    root = logging.getLogger()
+    before = root.level
+    root.setLevel(logging.WARNING)
+    try:
+        spec = importlib.util.spec_from_file_location("handler_reimport", HANDLER_PATH)
+        assert spec is not None and spec.loader is not None
+        module = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(module)
+        assert root.level == logging.WARNING
+    finally:
+        root.setLevel(before)
 
 
 def test_missing_key_returns_401(client: MagicMock) -> None:
