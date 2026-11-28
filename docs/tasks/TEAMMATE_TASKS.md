@@ -7,28 +7,28 @@ File này do Teammate sở hữu. Chỉ sửa file này để tick tiến độ.
 
 1. Tìm task `[ ]` đầu tiên mà mọi mục "Phụ thuộc" đã thỏa (kiểm tra bằng lệnh hoặc đường dẫn ghi trong task).
 2. Làm theo "Việc cần làm", viết test trước, rồi code. Chạy lint, typecheck, test (`kiro.md` §14).
-3. Mở PR vào `dev` theo quy ước (`kiro.md` §11). PR đụng vùng chung (schemas, contract, migration, `.github/`, `.env.example`) cần Bro review.
+3. Mở PR vào `dev` theo quy ước (`kiro.md` §11). PR đụng vùng chung (danh sách đầy đủ ở `kiro.md` §10 và `.github/CODEOWNERS`) cần Bro review, không tự merge.
 4. Chỉ tick `[x]` khi mọi dòng "Tiêu chí hoàn thành" có bằng chứng thật.
 5. Dừng ở mọi bước `[HUMAN]` và hướng dẫn chính xác cho Teammate.
-6. Không sửa: `backend/app/ai/**`, `eval/**`, `data/sample/{campaigns,eval,images,outbreaks,knowledge}/**`, `docs/AI_DESIGN.md`, `docs/contracts/ai.md`, `backend/app/schemas/{ai_enums,analysis,assistant,contribution}.py`, `backend/app/api/{assistant,contribution}.py`. Cần Bro làm gì thì ghi vào PR hoặc báo Teammate.
+6. Không sửa: `backend/app/ai/**` (gồm `providers/**`), `aws/lambda_proxy/**`, `eval/**`, `data/sample/{campaigns,eval,images,outbreaks,knowledge}/**`, `docs/AI_DESIGN.md`, `docs/contracts/ai.md`, `docs/tasks/BRO_TASKS.md`, `backend/app/schemas/{ai_enums,analysis,assistant,contribution}.py`, `backend/app/api/{assistant,contribution}.py`. Cần Bro làm gì thì ghi vào PR hoặc báo Teammate.
 7. Khi chưa có artifact của Bro, dùng fake/mock được chỉ định (MSW, `StubPipeline`, fixture), ghi rõ trong PR. Không hard-code kết quả giả vào luồng chính.
 
 ## Tổng quan tiến độ
 
 | ✓ | ID | Tên | Ngày | Phụ thuộc chính |
 |---|---|---|---|---|
-| [.] | T-01 | Repo, Git workflow, CI, khung thư mục | 26/11 | (không) |
+| [ ] | T-01 | Repo, Git workflow, CI, khung thư mục | 26/11 | (không) |
 | [ ] | T-02 | Contract nền tảng: schema, OpenAPI, ví dụ JSON | 26–27/11 | T-01, B-02 |
-| [ ] | T-03 | Backend nền tảng FastAPI + DI | 27/11 | T-01, T-02 |
+| [ ] | T-03 | Backend nền tảng FastAPI + DI | 27/11 | T-01, T-02, B-02 |
 | [ ] | T-04 | DB, migration, Storage, repository báo cáo | 27/11 | T-03 |
 | [ ] | T-07 | Frontend nền tảng, MSW, API client | 27/11 | T-01, T-02 |
 | [ ] | T-05 | API phân tích: upload nhiều ảnh, chạy nền, kết quả | 28/11 | T-04, B-03 |
 | [ ] | T-06 | Blocklist backend: chuẩn hóa, tra cứu, `EntityLookup`, seed | 28/11 | T-04 |
-| [ ] | T-08 | Frontend: Phân tích và Kết quả | 28–29/11 | T-07 |
+| [ ] | T-08 | Frontend: Phân tích và Kết quả | 28–29/11 | T-07, T-05 (để chạy thật) |
 | [ ] | T-09 | Frontend: Tra cứu Blocklist | 29/11 | T-07, T-06 |
 | [ ] | T-10 | `PgCampaignRepository` và API Ổ dịch | 30/11 | T-04, B-09 |
 | [ ] | T-11 | Frontend: Ổ dịch (danh sách, chi tiết, timeline) | 30/11 | T-07, T-10 |
-| [ ] | T-12 | Assistant UI, Consent UI, store, tích hợp router của Bro | 01/12 | T-05, B-10, B-11 |
+| [ ] | T-12 | Assistant UI, Consent UI, store, tích hợp router của Bro | 01/12 | T-05, T-08, B-10, B-11 |
 | [ ] | T-13 | [P1, cổng G1] Kiến thức và Bản đồ | 02/12 | B-12, B-11 |
 | [ ] | T-14 | Hardening, deploy, đóng băng, release | 02/12 | T-05..T-12 |
 | [ ] | T-15 | Hồ sơ nộp: README, demo, video, slide, nộp | 03/12 | T-14, B-14 |
@@ -46,8 +46,8 @@ File này do Teammate sở hữu. Chỉ sửa file này để tick tiến độ.
 2. Khởi tạo Git trong workspace: `git init -b main`; cấu hình remote (`git remote add origin <url>`). Thư mục hiện có `.docs/`, `.kiro/steering/kiro.md`, `docs/tasks/` được commit nguyên trạng.
 3. Tạo `.gitignore` (Python, Node, `.env`, `.venv`, `node_modules`, `dist`, `__pycache__`, `.pytest_cache`, `.ruff_cache`, thư mục IDE, `eval/results/*.tmp`). **Không** ignore `.kiro/` và `.docs/`.
 4. Tạo khung thư mục theo `kiro.md` §9, mỗi thư mục rỗng có `.gitkeep`. Tạo `backend/requirements.txt` (`fastapi`, `uvicorn[standard]`, `pydantic>=2`, `pydantic-settings`, `psycopg[binary,pool]`, `pgvector`, `supabase`, `python-multipart`, `pillow`, `filetype`, `pytest`, `pytest-asyncio`, `httpx`, `ruff`, kèm dòng `-r requirements-ai.txt`) và file rỗng có chú thích `backend/requirements-ai.txt`. Tạo `backend/pyproject.toml` với cấu hình `ruff` (line-length 100), `pytest` (`asyncio_mode = "auto"`, `testpaths = ["tests"]`, markers `bedrock`, `integration`).
-5. Tạo `.env.example` có 3 section (`# --- AI (Bro) ---`, `# --- Platform (Teammate) ---`, `# --- Frontend (Teammate) ---`) liệt kê đúng tên biến ở `kiro.md` §15 với giá trị trống hoặc mặc định an toàn (`AI_MODE=stub`, `AI_PROVIDER=bedrock`, `AI_FALLBACK_PROVIDER=gemini`, `BEDROCK_EMBED_DIM=1024`, `SUPABASE_STORAGE_BUCKET=evidence`, `SIGNED_URL_TTL_SECONDS=300`).
-6. `.github/CODEOWNERS`: chỉ liệt kê **vùng chung** (`/backend/app/schemas/`, `/docs/API_CONTRACT.md`, `/docs/contracts/`, `/backend/app/ai/interfaces.py`, `/backend/sql/migrations/`, `/.github/`, `/.env.example`, `/.kiro/steering/kiro.md`), mỗi dòng ghi cả hai owner. `.github/pull_request_template.md` có checklist: đã chạy lint/test, có đụng vùng chung không, có cập nhật contract và ví dụ JSON không, có chứa khóa hoặc dữ liệu thật không, đính kèm bằng chứng. 
+5. Tạo `.env.example` có 3 section (`# --- AI (Bro) ---`, `# --- Platform (Teammate) ---`, `# --- Frontend (Teammate) ---`) liệt kê đúng tên biến ở `kiro.md` §15 với giá trị trống hoặc mặc định an toàn (`AI_MODE=stub`, `AI_PROVIDER=bedrock`, `AI_FALLBACK_PROVIDER=` để trống theo D4 và `kiro.md` §12, `VOYAGE_MODEL_ID=voyage-4-lite`, `SUPABASE_STORAGE_BUCKET=evidence`, `SIGNED_URL_TTL_SECONDS=300`).
+6. `.github/CODEOWNERS`: chỉ liệt kê **vùng chung** (`/backend/app/schemas/`, `/docs/API_CONTRACT.md`, `/docs/contracts/`, `/backend/app/ai/interfaces.py`, `/backend/sql/migrations/`, `/.github/`, `/.env.example`, `/.kiro/steering/kiro.md`, `/aws/lambda_proxy/`), mỗi dòng ghi cả hai owner. `.github/pull_request_template.md` có checklist: đã chạy lint/test, có đụng vùng chung không, có cập nhật contract và ví dụ JSON không, có chứa khóa hoặc dữ liệu thật không, đính kèm bằng chứng. 
 7. `.github/workflows/ci.yml`, kích hoạt khi `pull_request` vào `dev`/`main` và push vào `dev`: job `backend` (Python 3.12, cài `backend/requirements.txt`, `ruff check`, `ruff format --check`, `pytest -q -m "not bedrock and not integration"`, cwd `backend`) và job `frontend` (Node 20, `npm ci`, `npm run lint`, `npm run typecheck`, `npm run test -- --run`, `npm run build`, chỉ chạy khi `frontend/package.json` tồn tại, dùng `hashFiles`). CI **không** nhận khóa AWS hay API. Thêm một test trống `backend/tests/api/test_smoke.py` để job backend xanh.
 8. Thêm `README.md` khung: tên dự án, mô tả một câu, mục lục sẽ viết ở T-15.
 9. Commit đầu tiên, `git push -u origin main`, rồi `git switch -c dev; git push -u origin dev`.
@@ -432,7 +432,7 @@ File này do Teammate sở hữu. Chỉ sửa file này để tick tiến độ.
    - (a) **Vercel Hobby** cho frontend. Đọc điều khoản trước khi deploy.
    - (b) **Render Free** cho backend, chọn region gần nhất có sẵn. Kiểm RAM 512 MB khi chạy skeleton.
    - (c) **Supabase Free** đã có từ T-04.
-   - Biến môi trường production trên Render: `AI_MODE=real`, `AI_PROVIDER=bedrock`, `AI_FALLBACK_PROVIDER` để trống cho đến khi có quyết định về dự phòng Gemini (kiro.md §12), `BEDROCK_PROXY_URL`, `BEDROCK_PROXY_SECRET`, `BEDROCK_DAILY_CALL_LIMIT`, `GEMINI_API_KEY`, `GEMINI_EMBED_API_KEY` (khóa Paid, chỉ embedding), `GEMINI_EMBED_MODEL_ID`, `GEMINI_EMBED_DIM`, `DATABASE_URL`, `SUPABASE_*`, `CORS_ORIGINS` là domain Vercel. Lưu dưới dạng secret của Render, không commit.
+   - Biến môi trường production trên Render: `AI_MODE=real`, `AI_PROVIDER=bedrock`, `AI_FALLBACK_PROVIDER` để trống cho đến khi có quyết định về dự phòng Gemini (kiro.md §12), `BEDROCK_PROXY_URL`, `BEDROCK_PROXY_SECRET`, `BEDROCK_DAILY_CALL_LIMIT`, `VOYAGE_API_KEY` (chỉ embedding), `VOYAGE_MODEL_ID` (`voyage-4-lite`), `GEMINI_API_KEY` (chỉ khi bật dự phòng, xem kiro.md §12), `DATABASE_URL`, `SUPABASE_*`, `CORS_ORIGINS` là domain Vercel. Lưu dưới dạng secret của Render, không commit.
    - Biến trên Vercel: `VITE_API_BASE_URL` là URL Render, `VITE_MAPTILER_KEY` (khóa public, giới hạn domain), `VITE_ENABLE_MSW=false`.
    - Không tạo IAM user, không đặt Budgets. Backend không gọi Bedrock trực tiếp, mọi lời gọi qua Lambda (Bro cấu hình ở B-04).
 2. `docs/DEPLOY.md`: lệnh build, start (`uvicorn app.main:app --host 0.0.0.0 --port $PORT`), biến môi trường (chỉ tên, không giá trị), cách chạy migrate và seed (`migrate.py`, `seed_blocklist.py`, `seed_campaigns.py`), cách rollback.
@@ -443,7 +443,7 @@ File này do Teammate sở hữu. Chỉ sửa file này để tick tiến độ.
 7. Kiểm tra giao diện ở 375/768/1280 px, điều hướng bàn phím, độ tương phản cơ bản.
 8. Từ 02/12 đóng băng tính năng: chỉ nhận `fix/*` có người kia duyệt.
 9. Smoke test trên `dev`, sau đó `[HUMAN]` merge PR `dev → main` và gắn tag `v0.9`.
-10. Thêm workflow `.github/workflows/keepalive.yml` (đã có trong PR tài liệu `docs/apply-decisions-1`, kiểm tra còn đúng). Đặt repo variable `BACKEND_URL` (URL Render). Chạy thử bằng `workflow_dispatch`. Lưu ý: GitHub chỉ chạy lịch cron và `workflow_dispatch` từ nhánh mặc định (`main`), nên workflow này chỉ hoạt động sau khi file đã lên `main`. Trước đó, kiểm tra bằng cách gọi `/health` thủ công.
+10. Kiểm tra workflow `.github/workflows/keepalive.yml` (đã có trên `dev` từ PR #1, kiểm tra còn đúng với URL Render). Đặt repo variable `BACKEND_URL` (URL Render). Chạy thử bằng `workflow_dispatch`. Lưu ý: GitHub chỉ chạy lịch cron và `workflow_dispatch` từ nhánh mặc định (`main`), nên workflow này chỉ hoạt động sau khi file đã lên `main`. Trước đó, kiểm tra bằng cách gọi `/health` thủ công.
 
 **Test**
 - `smoke.py` chạy cục bộ trên backend dev (stub) và trên URL deploy (real).
