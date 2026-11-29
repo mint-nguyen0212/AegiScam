@@ -230,7 +230,7 @@ Database là Supabase PostgreSQL có pgvector. Khóa chính là `uuid` với `ge
 |---|---|
 | `id` | text (slug), khóa chính |
 | `title`, `scenario_family`, `summary`, `status` | text |
-| `psychological_tactics`, `indicators`, `timeline`, `audience_groups` | jsonb |
+| `requested_actions`, `psychological_tactics`, `indicators`, `timeline`, `audience_groups` | jsonb |
 | `first_seen`, `last_seen` | timestamptz |
 | `report_count`, `distinct_reporters` | int |
 | `is_sample` | bool |
@@ -238,7 +238,7 @@ Database là Supabase PostgreSQL có pgvector. Khóa chính là `uuid` với `ge
 
 **`campaign_reports`**: `campaign_id` (FK), `report_id` (FK), `similarity` (real), `basis` (jsonb).
 
-**`blocklist_entities`**: `id`, `entity_type`, `normalized_value`, `display_value`, `status` (`BlocklistStatus`), `report_count` (int), `first_reported_at`, `last_reported_at`, `campaign_id` (null), `is_sample` (bool). Ràng buộc unique `(entity_type, normalized_value)`. Chỉ mục trên `(entity_type, normalized_value)`.
+**`blocklist_entities`**: `id`, `entity_type`, `normalized_value`, `display_value`, `status` (`BlocklistStatus`), `report_count` (int), `first_reported_at`, `last_reported_at`, `campaign_id` (null), `is_sample` (bool). Ràng buộc unique `(entity_type, normalized_value)`. `display_value` do seed loader sinh từ `value` của fixture (fixture không có trường này, xem `docs/DATA_MAU.md` mục 6.6). Chỉ mục trên `(entity_type, normalized_value)`.
 
 **`alerts`**: `id`, `campaign_id` (FK), `title`, `body`, `status`, `approved_at`, `is_sample`.
 
