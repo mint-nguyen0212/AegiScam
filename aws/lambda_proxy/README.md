@@ -66,13 +66,17 @@ Không tạo IAM user, access key, hay role mới (sandbox không cho phép).
    **Use an existing role** và chọn `hackathon-bedrock-lambda`.
 2. Tải `handler.py` lên với handler `handler.handler`. Bộ nhớ 512 MB, timeout 60 giây.
 3. Đặt các biến môi trường trong bảng trên.
-4. Cấu hình reserved concurrency = 2.
+4. Không cấu hình reserved concurrency. Account sandbox chỉ có unreserved 10, và AWS yêu cầu unreserved tối thiểu 100 khi có reserved (K1 trong `docs/AI_DESIGN.md`). Giới hạn đồng thời 2 nằm trong backend.
 5. Bật Function URL với auth type `NONE` và **không** bật CORS. Khóa `x-aegis-key` là lớp bảo vệ duy nhất.
 6. Đặt log group retention 7 ngày.
 7. Trên Render, đặt `BEDROCK_PROXY_URL` là Function URL và `BEDROCK_PROXY_SECRET` trùng `AEGIS_KEY`.
 8. Chạy `python eval/bedrock_smoke.py --provider bedrock` từ `backend`.
 
-Nếu lượt gọi bất thường: đặt reserved concurrency về 0, hoặc xóa Function URL.
+Nếu lượt gọi bất thường, thực hiện theo thứ tự:
+
+1. Đặt `ai_controls.bedrock_enabled = false` trong Supabase. Backend ngừng gọi Lambda ngay, không cần redeploy. Bảng này do T-04 tạo, nên bước này chỉ dùng được sau khi T-04 xong.
+2. Đổi `AEGIS_KEY` trên Lambda. Mọi lượt gọi sau đó nhận 401 và không tốn tiền Bedrock. Khi khôi phục, đổi `BEDROCK_PROXY_SECRET` trên Render và redeploy Render.
+3. Nếu cần chặn hoàn toàn, xóa Function URL.
 
 ## Kiểm tra nhanh sau khi triển khai
 
@@ -85,6 +89,7 @@ Nếu mã `401` xuất hiện trong log CloudWatch, không có dòng `converse` 
 
 ## Lưu ý về giới hạn
 
+- Không có trần chi phí ở phía AWS, vì không dùng reserved concurrency (K1). Trần là bộ đếm ngày ở backend và cờ `bedrock_enabled`. Khóa `x-aegis-key` là lớp bảo vệ duy nhất ở Lambda.
 - Function URL đồng bộ nhận tối đa 6 MB mỗi payload. Backend phải nén và resize ảnh trước khi gửi
   (B-08). Ảnh gốc 5 MB mỗi ảnh, 6 ảnh, không gửi trực tiếp được.
 - Bedrock có thể trả `AccessDeniedException` kèm thông báo "account is currently being verified"
