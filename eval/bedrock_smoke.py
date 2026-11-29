@@ -55,6 +55,23 @@ class SmokeEcho(BaseModel):
     count: int
 
 
+class LocalCallBudget:
+    """Bộ đếm trong bộ nhớ cho smoke test chạy tay. Không phải bảng đếm production (K1).
+
+    Không ghi gì vào Supabase. Mỗi lần chạy bắt đầu lại từ 0.
+    """
+
+    def __init__(self, limit: int) -> None:
+        self._limit = limit
+        self._used = 0
+
+    async def allow_call(self) -> bool:
+        if self._used >= self._limit:
+            return False
+        self._used += 1
+        return True
+
+
 def _sample_image() -> bytes:
     """Ảnh giả lập, chỉ có chữ ASCII. Ghi rõ là dữ liệu mẫu."""
     image = Image.new("RGB", (640, 320), "white")
@@ -86,7 +103,8 @@ class Report:
 
 async def run(provider_name: str, settings: AIProviderSettings) -> Report:
     report = Report()
-    provider = make_generation_provider(provider_name, settings)
+    budget = LocalCallBudget(settings.BEDROCK_DAILY_CALL_LIMIT)
+    provider = make_generation_provider(provider_name, settings, budget)
 
     report.add(
         "(a) list-foundation-models",

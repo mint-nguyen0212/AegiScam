@@ -66,6 +66,18 @@ class StubGenerationProvider:
         return await self._limiter.run(call)
 
 
+class StubCallBudget:
+    """Bộ đếm giả cho test. Đếm số lần được hỏi. Đặt `allow = False` để từ chối mọi lượt."""
+
+    def __init__(self, *, allow: bool = True) -> None:
+        self.allow = allow
+        self.calls = 0
+
+    async def allow_call(self) -> bool:
+        self.calls += 1
+        return self.allow
+
+
 class StubEmbedder:
     """Embedder giả: trả vector toàn số 0 với số chiều cố định. Có thể ép lỗi."""
 

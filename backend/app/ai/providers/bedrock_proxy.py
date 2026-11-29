@@ -13,6 +13,7 @@ import httpx
 from pydantic import BaseModel, ValidationError
 
 from app.ai.providers.base import (
+    CallBudget,
     ConcurrencyLimiter,
     call_with_backoff,
     sniff_image_mime,
@@ -20,6 +21,7 @@ from app.ai.providers.base import (
 from app.ai.providers.errors import (
     ProviderBadOutput,
     ProviderConfigError,
+    ProviderQuotaExceeded,
     ProviderThrottled,
     ProviderTimeout,
     ProviderUnavailable,
@@ -63,8 +65,9 @@ class BedrockProxyProvider:
         *,
         url: str,
         secret: str,
+        budget: CallBudget,
         timeout_seconds: float = 60.0,
-        max_concurrency: int = 4,
+        max_concurrency: int = 2,
         retry_base_seconds: float = 0.5,
         transport: httpx.AsyncBaseTransport | None = None,
     ) -> None:
@@ -72,8 +75,11 @@ class BedrockProxyProvider:
             raise ProviderConfigError("Thiếu BEDROCK_PROXY_URL")
         if not secret:
             raise ProviderConfigError("Thiếu BEDROCK_PROXY_SECRET")
+        if budget is None:
+            raise ProviderConfigError("Thiếu bộ đếm hạn mức (CallBudget)")
         self._url = url
         self._secret = secret
+        self._budget = budget
         self._timeout = timeout_seconds
         self._retry_base = retry_base_seconds
         self._limiter = ConcurrencyLimiter(max_concurrency)
@@ -138,6 +144,10 @@ class BedrockProxyProvider:
                 raise ProviderUnavailable("Không kết nối được Lambda") from exc
 
         async def attempt() -> dict[str, Any]:
+            # Kiểm tra trước mỗi lần thử, kể cả lần thử lại sau throttle: mỗi lượt là một lần gọi
+            # Bedrock và tính vào hạn mức.
+            if not await self._budget.allow_call():
+                raise ProviderQuotaExceeded("Đã hết hạn mức gọi Bedrock hoặc Bedrock đang tắt")
             response = await self._limiter.run(send)
             return _map_response(response)
 

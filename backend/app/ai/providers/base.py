@@ -44,6 +44,13 @@ class Embedder(Protocol):
     embedding_model: str
     embedding_dim: int
 
+
+class CallBudget(Protocol):
+    """Bộ đếm hạn mức gọi Bedrock. `allow_call()` trả False khi đã hết hạn mức trong ngày
+    hoặc khi Bedrock đang bị tắt. Triển khai bằng bảng đếm trong Supabase (kiro.md §12)."""
+
+    async def allow_call(self) -> bool: ...
+
     async def embed(self, texts: list[str]) -> list[list[float]]: ...
 
 

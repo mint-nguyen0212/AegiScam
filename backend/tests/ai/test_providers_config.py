@@ -13,6 +13,7 @@ from app.ai.providers.errors import (
     ProviderUnavailable,
 )
 from app.ai.providers.router import build_provider_router
+from app.ai.providers.stub_provider import StubCallBudget
 
 
 @pytest.fixture(autouse=True)
@@ -70,7 +71,7 @@ def test_build_router_without_fallback_when_empty(monkeypatch: pytest.MonkeyPatc
     monkeypatch.setenv("BEDROCK_PROXY_URL", "https://example.invalid/proxy")
     monkeypatch.setenv("BEDROCK_PROXY_SECRET", "secret-test")
     monkeypatch.setenv("VOYAGE_MODEL_ID", "voyage-4-lite")
-    router = build_provider_router(AIProviderSettings(_env_file=None))
+    router = build_provider_router(AIProviderSettings(_env_file=None), budget=StubCallBudget())
     assert router.embedding_model == "voyage-4-lite"
     assert router.embedding_dim == 1024
     assert router._fallback is None  # noqa: SLF001 - kiểm tra cấu hình dựng
@@ -89,6 +90,17 @@ def test_build_router_fails_fast_when_bedrock_url_missing(monkeypatch: pytest.Mo
     monkeypatch.delenv("BEDROCK_PROXY_URL", raising=False)
     monkeypatch.setenv("BEDROCK_PROXY_SECRET", "secret-test")
     with pytest.raises(ProviderConfigError):
+        build_provider_router(AIProviderSettings(_env_file=None), budget=StubCallBudget())
+
+
+def test_build_router_bedrock_requires_budget_fail_closed(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    # Fail-closed: thiếu bộ đếm hạn mức thì không dựng được Bedrock.
+    monkeypatch.setenv("AI_PROVIDER", "bedrock")
+    monkeypatch.setenv("BEDROCK_PROXY_URL", "https://example.invalid/proxy")
+    monkeypatch.setenv("BEDROCK_PROXY_SECRET", "secret-test")
+    with pytest.raises(ProviderConfigError):
         build_provider_router(AIProviderSettings(_env_file=None))
 
 
@@ -101,6 +113,6 @@ def test_build_router_fails_fast_when_gemini_key_missing(monkeypatch: pytest.Mon
 
 def test_bedrock_provider_requires_url_and_secret() -> None:
     with pytest.raises(ProviderConfigError):
-        BedrockProxyProvider(url="", secret="x")
+        BedrockProxyProvider(url="", secret="x", budget=StubCallBudget())
     with pytest.raises(ProviderConfigError):
-        BedrockProxyProvider(url="https://example.invalid", secret="")
+        BedrockProxyProvider(url="https://example.invalid", secret="", budget=StubCallBudget())

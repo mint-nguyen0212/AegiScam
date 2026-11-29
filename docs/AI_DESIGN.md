@@ -50,6 +50,7 @@ Chưa chốt cuối. Quyết định provider chat và số chiều thuộc B-06
 - Bedrock gọi qua Lambda proxy (`BedrockProxyProvider`). Mã Lambda ở `aws/lambda_proxy/handler.py`, dùng Converse với `toolChoice` ép tool. Chưa kiểm được trên Bedrock thật.
 - Gemini (dev, chỉ dữ liệu giả lập): `response_schema` rồi validate Pydantic.
 - Quyết định G0 (28/11/2026, sau 12:00): smoke test Bedrock chưa PASS nên dev đặt `AI_PROVIDER=gemini` (PR #17). Đổi lại `bedrock` khi smoke test Bedrock PASS.
+- Giới hạn gọi Bedrock (K1, 29/11/2026): `BedrockProxyProvider` đặt `max_concurrency=2` mặc định và bắt buộc có `CallBudget`. Mỗi lượt thử (kể cả thử lại sau throttle) đều hỏi `allow_call()` trước khi gửi. Hết hạn mức hoặc cờ tắt thì ném `ProviderQuotaExceeded`, không chuyển sang Gemini. `AI_PROVIDER=bedrock` không dựng được router nếu chưa có bộ đếm (fail-closed) cho tới khi T-04 nối `PgAiBudget`.
 
 - Chat và trích xuất: Amazon Bedrock qua Lambda Function URL `aegis-bedrock-proxy`, model Nova Lite (`apac.amazon.nova-lite-v1:0`). Render không gọi Bedrock trực tiếp.
 - Dự phòng: Gemini gói Free, chỉ dùng cho dữ liệu giả lập. `AI_FALLBACK_PROVIDER` để trống trên bản deploy cho đến khi có quyết định (`kiro.md` §12).
@@ -90,6 +91,7 @@ Hiện chưa có mã nguồn thực thi các quy tắc trên (B-07).
 - Blocklist `no_report_found` không đồng nghĩa an toàn. UI phải nói rõ điều này.
 - `novel_candidate` chỉ là ứng viên cần người xem xét, không phải campaign đã xác nhận.
 - AI hỗ trợ ra quyết định, không thay thế xác minh của con người.
+- Chi phí Bedrock chưa có trần ở phía AWS vì không dùng reserved concurrency (K1). Trần nằm ở bộ đếm ngày trong backend (T-04, chưa làm) và cờ `bedrock_enabled`. Giới hạn đồng thời 2 chỉ đúng với một instance Render.
 
 ## 8. AWS
 
@@ -98,6 +100,7 @@ Hiện chưa có mã nguồn thực thi các quy tắc trên (B-07).
 - Kết quả các model: Gồm có amazon.nova-2-lite-v1:0 (Nova 2 Lite), amazon.nova-pro-v1:0 (Nova Pro), amazon.nova-lite-v1:0 (Nova Lite), amazon.nova-micro-v1:0 (Nova Micro)
 - Model cần dùng: Nova Lite. Chưa xác nhận trên console của sandbox.
 - Lambda `aegis-bedrock-proxy`: mã đã viết ở `aws/lambda_proxy/` (PR #17), **chưa deploy**. Deploy là `[HUMAN]`, xem `aws/lambda_proxy/README.md`. Bedrock: chưa kiểm được (28/11/2026 19:09).
+- Quyết định K1 (29/11/2026): không dùng reserved concurrency cho Lambda. Account sandbox có unreserved 10, AWS yêu cầu unreserved tối thiểu 100 khi có reserved, và sandbox không cho xin tăng quota. Thay bằng: bộ đếm ngày (`BEDROCK_DAILY_CALL_LIMIT`, tính theo GMT+7, bảng `ai_usage_daily`), cờ `bedrock_enabled` (bảng `ai_controls`), concurrency 2 trong backend, và khóa `x-aegis-key`. Kill switch: đặt `bedrock_enabled=false`, hoặc đổi `AEGIS_KEY` trên Lambda rồi đổi `BEDROCK_PROXY_SECRET` trên Render. Việc triển khai bảng đếm thuộc T-04 (TEAMMATE_TASKS.md).
 
 ## 9. Nhật ký task
 
