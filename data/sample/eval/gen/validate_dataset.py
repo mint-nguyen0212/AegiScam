@@ -23,6 +23,8 @@ from typing import Any
 REPO_ROOT = Path(__file__).resolve().parents[4]
 sys.path.insert(0, str(REPO_ROOT / "backend"))
 
+from PIL import Image  # noqa: E402
+
 from app.schemas.ai_enums import (  # noqa: E402
     AnalysisStatus,
     AudienceGroup,
@@ -31,7 +33,6 @@ from app.schemas.ai_enums import (  # noqa: E402
     RiskLevel,
     ScenarioFamily,
 )
-from PIL import Image  # noqa: E402
 
 GROUPS = (
     "known_campaign",
