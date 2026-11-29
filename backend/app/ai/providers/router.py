@@ -17,7 +17,7 @@ from typing import Any
 
 from pydantic import BaseModel
 
-from app.ai.providers.base import Embedder, GenerationProvider
+from app.ai.providers.base import CallBudget, Embedder, GenerationProvider
 from app.ai.providers.bedrock_proxy import BedrockProxyProvider
 from app.ai.providers.config import AIProviderSettings
 from app.ai.providers.errors import (
@@ -170,12 +170,24 @@ def _secret(value: Any) -> str | None:
     return value.get_secret_value()
 
 
-def make_generation_provider(name: str, settings: AIProviderSettings) -> GenerationProvider:
-    """Dựng provider sinh nội dung theo tên: `bedrock` hoặc `gemini`."""
+def make_generation_provider(
+    name: str,
+    settings: AIProviderSettings,
+    budget: CallBudget | None = None,
+) -> GenerationProvider:
+    """Dựng provider sinh nội dung theo tên: `bedrock` hoặc `gemini`.
+
+    Bedrock bắt buộc có `budget` (fail-closed). Không có bộ đếm thì không dựng được.
+    """
     if name == "bedrock":
+        if budget is None:
+            raise ProviderConfigError(
+                "Bedrock cần bộ đếm hạn mức (CallBudget). Không có bộ đếm thì không dựng được."
+            )
         return BedrockProxyProvider(
             url=settings.BEDROCK_PROXY_URL,
             secret=_secret(settings.BEDROCK_PROXY_SECRET) or "",
+            budget=budget,
         )
     if name == "gemini":
         api_key = _secret(settings.GEMINI_API_KEY)
@@ -185,14 +197,18 @@ def make_generation_provider(name: str, settings: AIProviderSettings) -> Generat
     raise ValueError(f"provider không hợp lệ: {name!r} (chỉ nhận 'bedrock' hoặc 'gemini')")
 
 
-def build_provider_router(settings: AIProviderSettings) -> ProviderRouter:
+def build_provider_router(
+    settings: AIProviderSettings,
+    *,
+    budget: CallBudget | None = None,
+) -> ProviderRouter:
     """Dựng router từ cấu hình. Lỗi cấu hình được ném ngay khi dựng, không đợi lúc gọi."""
     primary_name = settings.AI_PROVIDER
     fallback_name = settings.AI_FALLBACK_PROVIDER or None
     if fallback_name == primary_name:
         raise ValueError("AI_FALLBACK_PROVIDER không được trùng AI_PROVIDER")
-    primary = make_generation_provider(primary_name, settings)
-    fallback = make_generation_provider(fallback_name, settings) if fallback_name else None
+    primary = make_generation_provider(primary_name, settings, budget)
+    fallback = make_generation_provider(fallback_name, settings, budget) if fallback_name else None
     embedder = VoyageEmbedder(
         api_key=_secret(settings.VOYAGE_API_KEY),
         model_id=settings.VOYAGE_MODEL_ID,
@@ -202,7 +218,11 @@ def build_provider_router(settings: AIProviderSettings) -> ProviderRouter:
 
 @functools.cache
 def get_provider_router() -> ProviderRouter:
-    """Router dùng chung, đọc cấu hình từ `backend/.env` và biến môi trường."""
+    """Router dùng chung, đọc cấu hình từ `backend/.env` và biến môi trường.
+
+    Chưa truyền `budget`. Với `AI_PROVIDER=bedrock` hàm này ném lỗi cấu hình cho đến khi
+    T-04 nối `PgAiBudget` vào `core/deps.py` (fail-closed, xem K1 trong AI_DESIGN.md).
+    """
     return build_provider_router(AIProviderSettings())
 
 

@@ -16,6 +16,7 @@ from app.ai.providers.errors import (
     ProviderTimeout,
     ProviderUnavailable,
 )
+from app.ai.providers.stub_provider import StubCallBudget
 from app.schemas.assistant import ChatMessage
 
 URL = "https://proxy.example.invalid/"
@@ -31,6 +32,7 @@ def _provider(handler, *, max_concurrency: int = 4) -> BedrockProxyProvider:
     return BedrockProxyProvider(
         url=URL,
         secret=SECRET,
+        budget=StubCallBudget(),
         max_concurrency=max_concurrency,
         retry_base_seconds=0.0,
         transport=httpx.MockTransport(handler),

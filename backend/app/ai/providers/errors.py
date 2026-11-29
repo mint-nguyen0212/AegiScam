@@ -42,3 +42,12 @@ class ProviderConfigError(ProviderError):
     """
 
     fallback_eligible = False
+
+
+class ProviderQuotaExceeded(ProviderError):
+    """Đã hết hạn mức gọi Bedrock trong ngày hoặc Bedrock bị tắt bằng cờ `bedrock_enabled`.
+
+    Không chuyển sang Gemini: nội dung thật không được gửi cho Google (kiro.md §12).
+    """
+
+    fallback_eligible = False
