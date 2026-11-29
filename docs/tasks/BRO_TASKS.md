@@ -166,33 +166,62 @@ File này do Bro sở hữu. Chỉ sửa file này để tick tiến độ. Task
 
 ---
 
-## B-05 — Nhà máy dữ liệu v1 (27–28/11)
+## B-05 — Nhà máy dữ liệu v1 (27–28/11, cập nhật 29/11 theo quyết định)
 
 - **Branch:** `feature/ai-data-factory`
-- **Phụ thuộc:** B-02 (enum, `ScenarioFamily`). B-04 (provider để sinh biến thể; dùng Gemini cho dữ liệu giả lập).
-- **File sở hữu:** `data/sample/campaigns/**`, `data/sample/eval/**`, `data/sample/images/**`, `eval/gen/**`, `eval/assets/**`, `backend/tests/ai/test_data_factory.py`.
+- **Phụ thuộc:** B-02 (enum). B-04 đã merge, nhưng B-05 không gọi provider: không sinh mẫu bằng LLM.
+- **Đặc tả chi tiết:** `docs/DATA_MAU.md`. Khi mục này mâu thuẫn với DATA_MAU thì theo DATA_MAU.
+- **File sở hữu:** `data/sample/campaigns/{taxonomy,campaigns.sample,blocklist_entities.sample}.json`, `data/sample/eval/{dev,test}/*.jsonl`, `data/sample/eval/gen/{render_chat_image,validate_dataset}.py`, `data/sample/images/**`, `data/sample/README.md`, `eval/assets/fonts/**`, `backend/tests/ai/test_data_factory.py`, `docs/DATA_MAU.md`.
+- **Không thuộc B-05:** `campaigns_seed.json` và bảng `campaign_embeddings` (B-09 sinh). `data/sample/knowledge/`, `outbreaks/`, `blocklist/min_seed.json`, `geo/`.
 
-**Việc cần làm**
-1. `data/sample/campaigns/taxonomy.json`: các `scenario_family` (khớp `ScenarioFamily`), mô tả ngắn tiếng Việt, dấu hiệu điển hình, ví dụ thủ thuật tâm lý.
-2. `data/sample/campaigns/campaigns.sample.json`: **8 campaign mẫu** (tối thiểu mỗi `scenario_family` có 1, trừ `none_detected`), mỗi campaign có `id` (slug), `title`, `scenario_family`, `summary`, `requested_actions` (hành động nạn nhân bị yêu cầu, B-09 dùng để dựng văn bản embedding), `psychological_tactics`, `indicators`, `audience_groups` (giá trị thuộc `AudienceGroup`, T-10 cần), `timeline` (3 mốc ngày giả lập `{date, event}`), `status="approved"`, `is_sample=true`. Số 8 campaign gồm 7 `scenario_family` (trừ `none_detected`) cộng thêm 1 campaign thứ hai cho kịch bản phổ biến nhất (mạo danh ngân hàng/cơ quan) để có cặp dùng cho nhóm `campaign_variant`. Dựa trên cảnh báo công khai làm ý tưởng, KHÔNG chép nguyên văn bài báo.
-3. `data/sample/campaigns/blocklist_entities.sample.json`: thực thể giả lập gắn campaign: tối thiểu 12 domain (TLD `.example`), 8 số điện thoại (định dạng VN, dạng giả rõ ràng như `0900000xxx`), 8 số tài khoản (12 chữ số bắt đầu `9999`). Mỗi mục có `type` (chỉ nhận `domain`, `phone`, `bank_account`; URL được quy về `domain`), `value`, `status` (`reported` hoặc `pending_verification`), `campaign_id|null`, `report_count`, `first_reported_at`, `last_reported_at` (ISO-8601), `is_sample=true`. Khoảng 70% mục `reported`, 30% `pending_verification`. Chừa một số mục **không** có trong danh sách này để dùng cho nhóm `no_report_found`.
-4. `eval/gen/generate_samples.py`: dùng provider (qua router) để sinh biến thể theo 10 nhóm test của handoff §9: `known_campaign`, `campaign_variant`, `novel_candidate`, `insufficient_evidence`, `legitimate_content`, `blocklist_reported`, `blocklist_pending`, `blocklist_missing`, `multi_evidence`, `consent_declined`. Mỗi nhóm đúng 10 mẫu, tổng 100 mẫu. Seed ngẫu nhiên cố định, kết quả ghi JSONL ở `data/sample/eval/dev/*.jsonl` (7 mẫu mỗi nhóm) và `data/sample/eval/test/*.jsonl` (3 mẫu mỗi nhóm). Mỗi mẫu: `sample_id`, `group`, `split` (`dev` hoặc `test`), `text|null`, `image_files: list[str]`, `expected_status`, `expected_scenario_family`, `expected_risk_level`, `expected_campaign_id|null`, `expected_target_audience|null`, `expected_entities`, `expected_blocklist`, `consent|null`, `is_synthetic=true`. Cấu trúc mẫu và bảng kỳ vọng theo nhóm xem trong phần thảo luận dữ liệu (đã xác nhận 10 mẫu mỗi nhóm, chia 7/3). Bro duyệt tay một phần (ghi cờ `reviewed: true`).
-5. `eval/gen/render_chat_image.py`: dựng ảnh chụp hội thoại giả (kiểu SMS/Zalo/Messenger) bằng Pillow, font Noto Sans có hỗ trợ tiếng Việt (OFL, đặt trong `eval/assets/fonts/` kèm file giấy phép). Có tùy chọn thêm nhiễu (làm mờ, cắt lệch, giảm độ phân giải) cho nhóm `insufficient_evidence`. Ảnh lưu `data/sample/images/<sample_id>_<n>.png`. Mọi ảnh có chú thích nhỏ "Dữ liệu mẫu" ở góc.
-6. `eval/gen/validate_dataset.py`: kiểm tra schema JSONL, mọi `image_files` tồn tại, không trùng `sample_id`, dev và test không trùng nội dung, không có chuỗi giống số điện thoại/CCCD thật (chỉ cho phép mẫu giả quy định ở mục 3), domain đều `.example`. Ràng buộc nhất quán: mọi mẫu `known_campaign` và `campaign_variant` có `expected_campaign_id` tồn tại trong `campaigns.sample.json` (chỉ campaign `approved`); thực thể nhóm `blocklist_reported` và `blocklist_pending` có trong `blocklist_entities.sample.json` đúng trạng thái; thực thể nhóm `blocklist_missing` không có trong file đó; `consent_declined` có `consent: false`; mỗi nhóm đúng 10 mẫu (7 dev, 3 test).
-7. Quy tắc: **không** tinh chỉnh prompt hay ngưỡng bằng tập `test` (chỉ dùng ở B-13).
+**Phân công**
+- Data Owner (người dùng) tự viết 4 nhóm file: `taxonomy.json`, `campaigns.sample.json`, `blocklist_entities.sample.json`, `eval/{dev,test}/*.jsonl`. Nhãn `expected_*` và cờ `reviewed` do Data Owner đặt.
+- Agent (Bro) làm: validator, render ảnh, font, README, test, và báo cáo kết quả validator.
+- Không có `generate_samples.py`. LLM không sinh mẫu và không quyết định nhãn.
 
-**Test (viết trước)**
-- `test_data_factory.py`: chạy `validate_dataset` trên bộ mẫu nhỏ (fixture). Test `render_chat_image` tạo được ảnh có kích thước mong đợi và không lỗi với ký tự tiếng Việt có dấu.
+**Quyết định đã chốt**
+1. 8 campaign theo DATA_MAU §5.4. Hai cơ chế hoàn tiền giả tách riêng (§5.5). Cặp `campaign_variant` là hai campaign ngân hàng.
+2. `taxonomy.json`: root là object có mảng `scenario_families`. Field `label_vi` (không dùng `name`). Nhãn theo bảng đã chốt:
+   - `fake_recruitment`: Tuyển cộng tác viên giả
+   - `bank_or_authority_impersonation`: Giả danh ngân hàng hoặc cơ quan chức năng
+   - `investment_scam`: Lừa đảo đầu tư
+   - `loan_scam`: Lừa đảo vay tiền
+   - `advance_fee`: Lừa đảo yêu cầu trả phí trước
+   - `phishing_link`: Lừa đảo qua liên kết giả mạo
+   - `other_scam`: Các hình thức lừa đảo khác
+   - `none_detected`: Chưa phát hiện kịch bản lừa đảo (mô tả theo DATA_MAU §4.3)
+3. `sample_id` dạng gạch ngang (`known-001`). Ảnh đặt tên `<sample_id>_<n>.png`.
+4. Script và dữ liệu đặt trong `data/sample/eval/gen/`.
+5. `expected_entities`: `{type, value, role}`. `expected_blocklist`: `{type, value, blocklist_status}`. Domain trong tra cứu dùng `type: "url"`.
+6. Mọi mẫu được Data Owner duyệt tay trước khi `reviewed: true`.
+7. Fixture blocklist không có `display_value`. Loader T-06 sinh từ `value`. Mapping: `type` → `entity_type`, `value` → `normalized_value`.
 
-**Tiêu chí hoàn thành**
-- [ ] `python eval/gen/validate_dataset.py` báo PASS trên toàn bộ dữ liệu.
-- [ ] 8 campaign, 100 mẫu eval (đủ 10 nhóm, mỗi nhóm 10: 7 dev và 3 test), ảnh sinh đủ, tách dev/test.
-- [ ] `blocklist_entities.sample.json` tồn tại và đủ trạng thái `reported` + `pending_verification`.
-- [ ] README ngắn `data/sample/README.md` ghi: dữ liệu tự tạo, công cụ sinh, nguồn cảm hứng công khai (nếu có, kèm giấy phép), cách tái tạo.
-- [ ] PR merge vào `dev`.
+**Việc cần làm (Bro)**
+1. `render_chat_image.py`: đã có. Vẽ ảnh từ file spec hội thoại (xem câu hỏi mở).
+2. `validate_dataset.py`: đã có theo DATA_MAU §9.3. Chạy `--require-reviewed` sau khi Data Owner duyệt.
+3. Font Noto Sans và giấy phép OFL trong `eval/assets/fonts/`: đã có.
+4. Render PNG cho mọi `image_files` trong JSONL.
+5. `data/sample/README.md` theo DATA_MAU §11.
+6. `backend/tests/ai/test_data_factory.py`: đã có 32 test theo DATA_MAU §12.
 
-**Bàn giao:** `blocklist_entities.sample.json` cho T-06 (seed loader), bộ `dev` cho B-06 và B-08, `campaigns.sample.json` cho B-09.
-**Nếu bị chặn:** provider lỗi thì viết tay tối thiểu 3 mẫu/nhóm làm bộ nhỏ trước, bổ sung sau.
+**Câu hỏi mở**
+- Nội dung hội thoại của từng ảnh (file spec đầu vào của renderer) do ai viết? Đề xuất: Data Owner viết cùng JSONL, cùng `sample_id`.
+
+**Tiêu chí hoàn thành** (theo DATA_MAU §13)
+- [ ] Taxonomy có đủ 8 giá trị `ScenarioFamily`, `validate_dataset.py` không báo lỗi taxonomy. [HUMAN] tạo file.
+- [ ] Đúng 8 campaign approved, ID và family theo §5.4 (validator PASS). [HUMAN] tạo file.
+- [ ] Hai cơ chế hoàn tiền giả tách riêng (§5.5).
+- [ ] Blocklist có ≥28 thực thể giả (≥12 domain, ≥8 phone, ≥8 bank), có thực thể cho `blocklist_missing` (validator PASS). [HUMAN] tạo file.
+- [ ] 100 mẫu eval, 10 nhóm, mỗi nhóm 7 dev và 3 test (validator PASS). [HUMAN] tạo file.
+- [ ] Mọi ảnh được tham chiếu tồn tại và đúng quy tắc đặt tên (validator PASS).
+- [ ] `python data/sample/eval/gen/validate_dataset.py` PASS trên dữ liệu thật. Ghi lệnh và kết quả.
+- [ ] Unit test pass (`test_data_factory.py`). Ghi số test pass.
+- [ ] `data/sample/README.md` đủ nội dung theo DATA_MAU §11.
+- [ ] Mọi mẫu đã được Data Owner duyệt tay (`validate_dataset.py --require-reviewed` PASS). [HUMAN]
+- [ ] PR B-05 merge vào `dev` (không tick trước khi merge).
+
+**Bàn giao:** `blocklist_entities.sample.json` cho T-06 (seed loader, mapping ở quyết định 7). Bộ `dev` cho B-06 và B-08. `campaigns.sample.json` cho B-09.
+**Nếu bị chặn:** provider lỗi thì không ảnh hưởng B-05 (không dùng provider).
 
 ---
 
