@@ -154,16 +154,27 @@ File này do Teammate sở hữu. Chỉ sửa file này để tick tiến độ.
 6. `repositories/reports.py` (`PgReportRepository`, kết nối `psycopg` async pool): `create_report`, `add_evidence`, `list_evidences`, `set_processing/completed(result)/failed(error)`, `get_stored_report(report_id) -> StoredReport|None` (cài Protocol `ReportReader`). Truy vấn luôn tham số hóa.
 7. `scripts/purge_expired.py`: xóa report quá `expires_at` và file ảnh tương ứng (retention 30 ngày; bản ghi `contributions` chỉ chứa dữ liệu đã che nên không bị xóa).
 8. Nối `get_report_reader` trong `core/deps.py` với `PgReportRepository`.
+9. Bảng đếm và cờ tắt Bedrock (phương án A, `kiro.md` §12): thêm vào migration (hoặc file migration riêng cùng đợt):
+   - `ai_usage_daily(day date primary key, calls int not null default 0, updated_at timestamptz not null default now())`. Ngày tính theo GMT+7.
+   - `ai_controls(key text primary key, enabled boolean not null)`, kèm dòng `('bedrock_enabled', true)`.
+10. `repositories/ai_budget.py` (`PgAiBudget`), hàm `allow_call(limit: int) -> bool`:
+   - Nếu `limit <= 0` thì trả `False` ngay.
+   - Đọc `ai_controls` cho `bedrock_enabled`. Nếu đã tắt thì trả `False`.
+   - Tăng bộ đếm của ngày hiện tại bằng một lệnh atomic: `INSERT INTO ai_usage_daily(day, calls) VALUES (<ngày GMT+7>, 1) ON CONFLICT (day) DO UPDATE SET calls = ai_usage_daily.calls + 1, updated_at = now() WHERE ai_usage_daily.calls < %(limit)s RETURNING calls`. Không có dòng nào trả về thì trả `False`.
+   - Truy vấn luôn tham số hóa. Giới hạn lấy từ `BEDROCK_DAILY_CALL_LIMIT`.
 
 **Test (viết trước)**
 - Unit: repository dùng DB giả (fake connection) hoặc kiểm tra SQL tạo ra; `storage` dùng client giả.
 - `integration` (`@pytest.mark.integration`, chạy tay): migrate trên DB thật; tạo report + evidence + đọc lại; upload và signed URL.
 - Test thứ tự migration: tên file hợp lệ, không trùng, sắp xếp ổn định.
+- Unit: `allow_call` với `limit <= 0` trả `False`, và với cờ tắt trả `False` (fake connection).
+- `integration` (chạy tay): đạt hạn mức thì `allow_call` trả `False`; hai lượt gọi đồng thời không vượt hạn mức.
 
 **Tiêu chí hoàn thành**
 - [ ] `python backend/scripts/migrate.py --dry-run` liệt kê migration; chạy thật thành công trên Supabase (`[HUMAN]` xác nhận và dán kết quả).
 - [ ] Bucket `evidence` ở chế độ private (xác nhận bằng cách thử truy cập URL công khai và bị từ chối).
 - [ ] Test integration chạy tay xanh. Test unit xanh trong CI.
+- [ ] Bảng `ai_usage_daily` và `ai_controls` tồn tại; `allow_call` trả `False` khi vượt hạn mức hoặc khi `bedrock_enabled=false` (test integration chạy tay, dán kết quả vào PR).
 - [ ] PR có migration được Bro review rồi merge vào `dev`.
 
 **Bàn giao:** schema DB cho T-05, T-06, T-10; `ReportReader` cho B-10, B-11.
@@ -179,7 +190,7 @@ File này do Teammate sở hữu. Chỉ sửa file này để tick tiến độ.
 **Việc cần làm**
 1. `POST /api/reports/analyze` (multipart: `text` tùy chọn, `images` tối đa 6 file). Kiểm tra theo D6: cần ít nhất text hoặc 1 ảnh (`empty_input`), `too_many_images`, `file_too_large` (413), kiểu file bằng **magic bytes** (`filetype`; không tin Content-Type hay đuôi; sai → 415 `unsupported_media_type`), `text` ≤ 5000 ký tự. Giữ đúng **thứ tự** ảnh đã gửi.
 2. Tạo report (`processing`), lưu mỗi ảnh vào bucket private và một dòng `evidences` (text cũng là một evidence `kind=text`). Trả `202 AnalyzeAccepted`.
-3. Chạy nền bằng `BackgroundTasks`: `services/analysis_runner.run_analysis(report_id)` đọc evidence (tải bytes ảnh), dựng `ReportInput`, gọi `await asyncio.wait_for(pipeline.run(report_input), timeout=90)` (D5). Thành công: lưu `analysis_result`, `extracted_entities` (chỉ entity `role=suspect`), `campaign_reports` nếu có match, đặt `completed`. Lỗi: đặt `failed` với `ErrorBody` (`analysis_timeout`, `provider_unavailable`, `internal_error`), **không** lưu nội dung nhạy cảm vào lỗi.
+3. Chạy nền bằng `BackgroundTasks`: `services/analysis_runner.run_analysis(report_id)` đọc evidence (tải bytes ảnh), dựng `ReportInput`, gọi `await asyncio.wait_for(pipeline.run(report_input), timeout=90)` (D5). Thành công: lưu `analysis_result`, `extracted_entities` (chỉ entity `role=suspect`), `campaign_reports` nếu có match, đặt `completed`. Lỗi: đặt `failed` với `ErrorBody` (`analysis_timeout`, `provider_unavailable`, `internal_error`), **không** lưu nội dung nhạy cảm vào lỗi. Nếu `PgAiBudget.allow_call` trả `False` (vượt hạn mức hoặc cờ `bedrock_enabled` đang tắt), đặt `failed` với `provider_unavailable`. Không chuyển sang Gemini (`ProviderQuotaExceeded`, `kiro.md` §12). Dùng lại mã có sẵn để không đổi contract D11.
 4. `GET /api/reports/{report_id}`: `ReportResponse` kèm `evidences` có `signed_url` TTL 300 giây. `report_id` không phải UUID hợp lệ hoặc không tồn tại → 404 `report_not_found` (không phân biệt hai trường hợp). Không có endpoint liệt kê.
 5. Giới hạn tần suất đơn giản trong bộ nhớ theo IP cho `analyze` (ví dụ 10 lượt/phút, trả 429 `rate_limited`). Ghi chú giới hạn khi chạy nhiều instance.
 6. `get_pipeline` trong `deps.py` dựng pipeline với `EntityLookup` và `CampaignRepository` thật khi đã có; trước đó dùng `mode=stub`.
@@ -434,11 +445,14 @@ File này do Teammate sở hữu. Chỉ sửa file này để tick tiến độ.
    - (c) **Supabase Free** đã có từ T-04.
    - Biến môi trường production trên Render: `AI_MODE=real`, `AI_PROVIDER=bedrock`, `AI_FALLBACK_PROVIDER` để trống cho đến khi có quyết định về dự phòng Gemini (kiro.md §12), `BEDROCK_PROXY_URL`, `BEDROCK_PROXY_SECRET`, `BEDROCK_DAILY_CALL_LIMIT`, `VOYAGE_API_KEY` (chỉ embedding), `VOYAGE_MODEL_ID` (`voyage-4-lite`), `GEMINI_API_KEY` (chỉ khi bật dự phòng, xem kiro.md §12), `DATABASE_URL`, `SUPABASE_*`, `CORS_ORIGINS` là domain Vercel. Lưu dưới dạng secret của Render, không commit.
    - Biến trên Vercel: `VITE_API_BASE_URL` là URL Render, `VITE_MAPTILER_KEY` (khóa public, giới hạn domain), `VITE_ENABLE_MSW=false`.
-   - Không tạo IAM user, không đặt Budgets. Backend không gọi Bedrock trực tiếp, mọi lời gọi qua Lambda (Bro cấu hình ở B-04).
-2. `docs/DEPLOY.md`: lệnh build, start (`uvicorn app.main:app --host 0.0.0.0 --port $PORT`), biến môi trường (chỉ tên, không giá trị), cách chạy migrate và seed (`migrate.py`, `seed_blocklist.py`, `seed_campaigns.py`), cách rollback.
+   - Không tạo IAM user, không đặt Budgets. Backend không gọi Bedrock trực tiếp, mọi lời gọi qua Lambda (Bro cấu hình ở B-04). Lambda không có reserved concurrency: account sandbox chỉ có unreserved 10, và AWS yêu cầu tối thiểu 100 khi reserve. Giới hạn nằm ở backend (`BEDROCK_DAILY_CALL_LIMIT`, cờ `bedrock_enabled`, concurrency 2). Xem nhật ký K1 trong `docs/AI_DESIGN.md`.
+2. `docs/DEPLOY.md`: lệnh build, start (`uvicorn app.main:app --host 0.0.0.0 --port $PORT`), biến môi trường (chỉ tên, không giá trị), cách chạy migrate và seed (`migrate.py`, `seed_blocklist.py`, `seed_campaigns.py`), cách rollback. Thêm:
+   - Quy trình tắt khẩn cấp: đặt `ai_controls.bedrock_enabled = false`, hoặc đổi `AEGIS_KEY` trên Lambda rồi đổi `BEDROCK_PROXY_SECRET` trên Render và redeploy.
+   - Yêu cầu Render chạy đúng một instance (bộ giới hạn đồng thời nằm trong process).
+   - Bước thử tắt khẩn cấp trước demo.
 3. `backend/scripts/smoke.py --base-url <url>`: gọi `/health` (kiểm tra `ai_mode == "real"`), tra Blocklist với giá trị đã seed (`reported`), `GET /api/outbreaks` có ≥ 1 campaign, gửi một văn bản mẫu qua `/api/reports/analyze`, poll đến `completed` và khẳng định `model_info.is_stub == false`. Thoát mã khác 0 khi sai.
 4. Kiểm tra production build frontend: `scripts/check-no-msw-in-prod.mjs` (T-07) xanh; không có khóa bí mật trong bundle (tìm chuỗi khóa mẫu).
-5. Rà soát bảo mật (ghi kết quả vào `docs/DEPLOY.md`): `.env` không nằm trong git (`git ls-files | Select-String ".env"`), bucket private, signed URL TTL 300 s, không log body/PII, CORS không dùng `*`, rate limit hoạt động, `purge_expired.py` có thể chạy, không có endpoint liệt kê report, `report_id` là UUID4. Lambda (phối hợp với Bro): header sai trả 401, reserved concurrency = 2, Function URL không có CORS, không có quyền `lambda:InvokeFunction` cho principal `*`.
+5. Rà soát bảo mật (ghi kết quả vào `docs/DEPLOY.md`): `.env` không nằm trong git (`git ls-files | Select-String ".env"`), bucket private, signed URL TTL 300 s, không log body/PII, CORS không dùng `*`, rate limit hoạt động, `purge_expired.py` có thể chạy, không có endpoint liệt kê report, `report_id` là UUID4. Lambda (phối hợp với Bro): header sai trả 401, không có reserved concurrency (xem K1), hạn mức ngày và cờ tắt hoạt động (đã thử), Function URL không có CORS, không có quyền `lambda:InvokeFunction` cho principal `*`.
 6. Chạy thủ công ma trận handoff §9 (10 nhóm) trên bản deploy bằng một số mẫu `data/sample/eval/dev` và ghi bảng PASS/FAIL vào `docs/DEPLOY.md`. Sửa lỗi nghiêm trọng bằng PR `fix/*`.
 7. Kiểm tra giao diện ở 375/768/1280 px, điều hướng bàn phím, độ tương phản cơ bản.
 8. Từ 02/12 đóng băng tính năng: chỉ nhận `fix/*` có người kia duyệt.
@@ -470,7 +484,7 @@ File này do Teammate sở hữu. Chỉ sửa file này để tick tiến độ.
 4. Chạy checklist handoff §10 (Sản phẩm, AI/Data, Bảo mật, Hồ sơ), ghi bằng chứng tick từng mục vào `docs/submission/CHECKLIST.md`.
 5. Kiểm tra repo: không còn dữ liệu nhạy cảm hoặc khóa, README chạy được theo hướng dẫn trên máy sạch (thử clone mới).
 6. `[HUMAN]` Merge PR cuối vào `main`, gắn tag **`v1.0-submission`**. Trưởng nhóm kiểm tra email (kể cả Spam) và website cuộc thi, rồi nộp bài **trước 18:00 ngày 03/12/2026** (hạn cứng 23:59:59). Sau khi nộp không được sửa đổi bài đã nộp; không thay đổi `main` sau tag trừ khi sửa lỗi nghiêm trọng đã thỏa thuận.
-7. Giữ demo hoạt động đến hết Techday (11/12): kiểm tra hạn mức Lambda và Gemini (số lượt gọi trong ngày, `BEDROCK_DAILY_CALL_LIMIT`), và hạn sử dụng tài khoản Supabase, Vercel, Render. Sandbox AWS hết hạn 15/12/2026. Ghi lịch kiểm tra.
+7. Giữ demo hoạt động đến hết Techday (11/12): kiểm tra bảng `ai_usage_daily` (số lượt gọi trong ngày so với `BEDROCK_DAILY_CALL_LIMIT`), cờ `ai_controls.bedrock_enabled`, và hạn mức Gemini. Billing và Cost Explorer bị chặn trong sandbox nên không xem được chi phí trên AWS. Kiểm tra thêm hạn sử dụng tài khoản Supabase, Vercel, Render. Sandbox AWS hết hạn 15/12/2026. Ghi lịch kiểm tra.
 
 **Tiêu chí hoàn thành (cổng G4)**
 - [ ] README đủ mục theo yêu cầu thể lệ (nguồn dữ liệu, tài sản có sẵn, hướng dẫn chạy).
