@@ -185,7 +185,7 @@ backend/tests/api/                [Teammate]
 backend/tests/ai/                 [Bro]
 backend/requirements.txt          [Teammate]  (có dòng -r requirements-ai.txt)
 backend/requirements-ai.txt       [Bro]
-aws/lambda_proxy/                [Bro]  handler.py cho Lambda Function URL (kiểm x-aegis-key, reserved concurrency, gọi Bedrock)
+aws/lambda_proxy/                [Bro]  handler.py cho Lambda Function URL (kiểm x-aegis-key, gọi Bedrock; không dùng reserved concurrency)
 eval/                             [Bro]
 data/sample/campaigns/            [Bro]  taxonomy, campaign, entity giả lập
 data/sample/eval/{dev,test}/      [Bro]
@@ -251,7 +251,7 @@ Hướng dẫn thao tác chi tiết (lệnh, xử lý sự cố, quy trình revi
 - Khóa API/AWS/Supabase chỉ ở backend (`.env` local, secret của host khi deploy). Frontend chỉ có khóa public (MapTiler key phải giới hạn domain).
 - `.env` nằm trong `.gitignore`. Chỉ commit `.env.example` (mỗi người chỉ thêm dòng trong section của mình).
 - Sandbox không cấp access key, không cho tạo IAM user, không có AWS Budgets (Billing bị chặn). Lambda dùng role `hackathon-bedrock-lambda` do BTC cấp.
-- Kiểm soát chi phí: reserved concurrency = 2 cho Lambda, `BEDROCK_DAILY_CALL_LIMIT` ở backend (lưu đếm trong Supabase), khóa `x-aegis-key`. Nếu lượt gọi bất thường thì đặt reserved concurrency về 0 hoặc xóa Function URL.
+- Kiểm soát chi phí: không dùng reserved concurrency cho Lambda, vì account sandbox chỉ có unreserved 10 và AWS yêu cầu tối thiểu 100 khi reserve (không xin tăng quota). Thay vào đó: `BEDROCK_DAILY_CALL_LIMIT` ở backend (lưu đếm trong Supabase, ngày tính theo GMT+7), cờ `bedrock_enabled` để tắt ngay, concurrency 2 trong backend, khóa `x-aegis-key`. Nếu lượt gọi bất thường thì tắt cờ `bedrock_enabled`, hoặc đổi `AEGIS_KEY` trên Lambda, hoặc xóa Function URL.
 - Lambda Function URL là endpoint công khai (AuthType `NONE`). Không để nó không có khóa, và không mở CORS cho nó (Render gọi server-to-server, frontend không gọi thẳng Lambda).
 - Ảnh gốc ở private bucket, truy cập bằng signed URL ngắn hạn, có chính sách xóa/retention.
 - Không log body request, không log OCR text chưa che. Log chỉ chứa `report_id`, mã trạng thái, thời lượng.
