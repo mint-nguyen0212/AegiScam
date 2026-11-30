@@ -142,7 +142,7 @@ File này do Teammate sở hữu. Chỉ sửa file này để tick tiến độ.
    - `reports(id, status text, consent_status text, analysis_result jsonb, error jsonb, created_at, expires_at default now()+interval '30 days')`
    - `evidences(id, report_id fk, kind, position int, storage_path text null, mime text null, text_content text null, quality text null, created_at)`
    - `extracted_entities(id, report_id fk, entity_type, normalized_value, role, created_at)` (chỉ entity `suspect`, theo D2)
-   - `campaigns(id text pk slug, title, scenario_family, summary, status, psychological_tactics jsonb, indicators jsonb, timeline jsonb, audience_groups jsonb, first_seen, last_seen, report_count int, distinct_reporters int, is_sample bool, created_at)`
+   - `campaigns(id text pk slug, title, scenario_family, summary, status, requested_actions jsonb, psychological_tactics jsonb, indicators jsonb, timeline jsonb, audience_groups jsonb, first_seen, last_seen, report_count int, distinct_reporters int, is_sample bool, created_at)`
    - `campaign_reports(campaign_id fk, report_id fk, similarity real, basis jsonb)`
    - `blocklist_entities(id, entity_type, normalized_value, display_value, status, report_count int, first_reported_at, last_reported_at, campaign_id null, is_sample bool, unique(entity_type, normalized_value))`
    - `alerts(id, campaign_id fk, title, body, status, approved_at, is_sample bool)`
