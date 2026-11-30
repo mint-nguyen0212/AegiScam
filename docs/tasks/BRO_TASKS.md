@@ -208,17 +208,17 @@ File này do Bro sở hữu. Chỉ sửa file này để tick tiến độ. Task
 - Nội dung hội thoại của từng ảnh (file spec đầu vào của renderer) do ai viết? Đề xuất: Data Owner viết cùng JSONL, cùng `sample_id`.
 
 **Tiêu chí hoàn thành** (theo DATA_MAU §13)
-- [ ] Taxonomy có đủ 8 giá trị `ScenarioFamily`, `validate_dataset.py` không báo lỗi taxonomy. [HUMAN] tạo file.
-- [ ] Đúng 8 campaign approved, ID và family theo §5.4 (validator PASS). [HUMAN] tạo file.
-- [ ] Hai cơ chế hoàn tiền giả tách riêng (§5.5).
-- [ ] Blocklist có ≥28 thực thể giả (≥12 domain, ≥8 phone, ≥8 bank), có thực thể cho `blocklist_missing` (validator PASS). [HUMAN] tạo file.
-- [ ] 100 mẫu eval, 10 nhóm, mỗi nhóm 7 dev và 3 test (validator PASS). [HUMAN] tạo file.
-- [ ] Mọi ảnh được tham chiếu tồn tại và đúng quy tắc đặt tên (validator PASS).
-- [ ] `python data/sample/eval/gen/validate_dataset.py` PASS trên dữ liệu thật. Ghi lệnh và kết quả.
-- [ ] Unit test pass (`test_data_factory.py`). Ghi số test pass.
-- [ ] `data/sample/README.md` đủ nội dung theo DATA_MAU §11.
-- [ ] Mọi mẫu đã được Data Owner duyệt tay (`validate_dataset.py --require-reviewed` PASS). [HUMAN]
-- [ ] PR B-05 merge vào `dev` (không tick trước khi merge).
+- [x] Taxonomy có đủ 8 giá trị `ScenarioFamily`, validator không báo lỗi taxonomy. [HUMAN] tạo file. *Bằng chứng (30/11/2026, dev ffafce5): `python data/sample/eval/gen/validate_dataset.py` → 0 lỗi, 0 cảnh báo, PASS.*
+- [x] Đúng 8 campaign approved, ID và family theo §5.4 (validator PASS). [HUMAN] tạo file. *Bằng chứng (30/11/2026, dev ffafce5): cùng lệnh validator, không có lỗi campaign.*
+- [x] Hai cơ chế hoàn tiền giả tách riêng (§5.5). *Bằng chứng (30/11/2026, dev ffafce5): validator kiểm `xac-minh-tai-khoan-online` = phishing_link và `ho-tro-hoan-tien-gia` = other_scam.*
+- [x] Blocklist có ≥28 thực thể giả (≥12 domain, ≥8 phone, ≥8 bank), có thực thể cho `blocklist_missing` (validator PASS). [HUMAN] tạo file. *Bằng chứng (30/11/2026, dev ffafce5): validator PASS, nhóm blocklist_missing có thực thể ngoài fixture.*
+- [x] 100 mẫu eval, 10 nhóm, mỗi nhóm 7 dev và 3 test (validator PASS). [HUMAN] tạo file. *Bằng chứng (30/11/2026, dev ffafce5): validator PASS.*
+- [x] Mọi ảnh được tham chiếu tồn tại và đúng quy tắc đặt tên (validator PASS). *Bằng chứng (30/11/2026, dev ffafce5): 27 PNG trong data/sample/images, validator PASS.*
+- [x] `python data/sample/eval/gen/validate_dataset.py` PASS trên dữ liệu thật. *Bằng chứng (30/11/2026, dev ffafce5): 0 lỗi, 0 cảnh báo, PASS.*
+- [x] Unit test pass (`test_data_factory.py`). *Bằng chứng (30/11/2026, dev ffafce5): 37 passed, exit 0.*
+- [ ] `data/sample/README.md` đủ nội dung theo DATA_MAU §11. Chưa đủ: mục 'Nguồn cảm hứng công khai' còn placeholder. Data Owner điền tên nguồn hoặc ghi 'không có'.
+- [x] [HUMAN] Mọi mẫu đã được Data Owner duyệt tay. *Bằng chứng (30/11/2026): Data Owner xác nhận đã duyệt 100/100 mẫu; `python data/sample/eval/gen/validate_dataset.py --require-reviewed` → 0 lỗi, PASS.*
+- [x] PR B-05 merge vào `dev`. *Bằng chứng (30/11/2026, dev ffafce5): PR #22 MERGED, mergedAt 2026-11-30T07:22:23Z.*
 
 **Bàn giao:** `blocklist_entities.sample.json` cho T-06 (seed loader, mapping ở quyết định 7). Bộ `dev` cho B-06 và B-08. `campaigns.sample.json` cho B-09.
 **Nếu bị chặn:** provider lỗi thì không ảnh hưởng B-05 (không dùng provider).
