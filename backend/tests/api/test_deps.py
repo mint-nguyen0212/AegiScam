@@ -16,6 +16,7 @@ from app.core.deps import (
     get_entity_lookup,
     get_pipeline,
     get_report_reader,
+    get_settings,
 )
 from app.core.errors import AppError
 from app.main import create_app
@@ -31,15 +32,33 @@ _UNCONFIGURED_GETTERS = (
 
 
 @pytest.mark.parametrize("getter", _UNCONFIGURED_GETTERS)
-def test_unconfigured_getter_raises_503(getter: Callable[[], object]) -> None:
+def test_unconfigured_getter_raises_503(getter: Callable[..., object]) -> None:
     with pytest.raises(AppError) as info:
-        getter()
+        if getter is get_report_reader:
+            # get_report_reader nhận Settings. Không có DATABASE_URL thì phải báo 503.
+            getter(Settings(_env_file=None, DATABASE_URL=None))
+        else:
+            getter()
     assert info.value.status == 503
     assert info.value.code == "service_not_configured"
 
 
+def test_report_reader_is_wired_when_database_url_is_set(monkeypatch) -> None:
+    from app.repositories.reports import PgReportRepository
+
+    class _FakePool:
+        def connection(self):  # pragma: no cover - không được gọi trong test này
+            raise AssertionError("không mở kết nối khi chỉ dựng repository")
+
+    monkeypatch.setattr("app.core.db.get_sync_pool", lambda url: _FakePool())
+    settings = Settings(_env_file=None, DATABASE_URL="postgresql://u:p@localhost:5432/db")
+    reader = get_report_reader(settings)
+    assert isinstance(reader, PgReportRepository)
+
+
 def test_unconfigured_dependency_returns_503_in_d11_format() -> None:
     app = create_app()
+    app.dependency_overrides[get_settings] = lambda: Settings(_env_file=None, DATABASE_URL=None)
 
     async def needs_reader(
         _reader: Annotated[object, Depends(get_report_reader)],

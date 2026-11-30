@@ -48,8 +48,14 @@ def get_campaign_repository() -> CampaignRepository:
     raise _not_configured()
 
 
-def get_report_reader() -> ReportReader:
-    raise _not_configured()
+def get_report_reader(settings: Annotated[Settings, Depends(get_settings)]) -> ReportReader:
+    if settings.DATABASE_URL is None:
+        raise _not_configured()
+    # Import tại chỗ để deps không kéo repository (và psycopg) khi chưa cần.
+    from app.core.db import get_sync_pool
+    from app.repositories.reports import PgReportRepository
+
+    return PgReportRepository(get_sync_pool(settings.DATABASE_URL.get_secret_value()))
 
 
 def get_chat_store() -> ChatStore:
