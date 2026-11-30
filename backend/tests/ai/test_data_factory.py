@@ -392,6 +392,27 @@ def test_blocklist_status_must_match_fixture(data: dict[str, Any], images_dir: P
     assert any(i.field == "expected_blocklist" for i in issues), _messages(issues)
 
 
+def test_absent_entity_outside_missing_group_must_be_no_report_found(
+    data: dict[str, Any], images_dir: Path
+) -> None:
+    rec = next(r for _, r in data["records"]["dev"] if r["group"] == "novel_candidate")
+    rec["expected_blocklist"] = [
+        {"type": "phone", "value": "0900000950", "blocklist_status": "reported"}
+    ]
+    issues = _run(data, images_dir)
+    assert any(i.field == "expected_blocklist" for i in issues), _messages(issues)
+
+
+def test_absent_entity_with_no_report_found_is_accepted(
+    data: dict[str, Any], images_dir: Path
+) -> None:
+    rec = next(r for _, r in data["records"]["dev"] if r["group"] == "novel_candidate")
+    rec["expected_blocklist"] = [
+        {"type": "phone", "value": "0900000950", "blocklist_status": "no_report_found"}
+    ]
+    assert _run(data, images_dir) == []
+
+
 def test_domain_lookup_must_use_url_type(data: dict[str, Any], images_dir: Path) -> None:
     rec = next(r for _, r in data["records"]["dev"] if r["group"] == "blocklist_reported")
     rec["expected_blocklist"][0]["type"] = "domain"
@@ -517,6 +538,26 @@ def test_crop_transform_reduces_size(tmp_path: Path) -> None:
     )
     with Image.open(out) as img:
         assert img.size[0] < renderer.WIDTH
+
+
+def test_each_title_has_its_own_header_color(tmp_path: Path) -> None:
+    colors = set()
+    for title in ("Zalo", "SMS", "Messenger", "Telegram"):
+        out = renderer.render_chat_image(
+            [], tmp_path / f"{title}.png", title=title, watermark=False
+        )
+        with Image.open(out) as img:
+            colors.add(img.convert("RGB").getpixel((5, 5)))
+    assert len(colors) == 4
+
+
+def test_browser_title_uses_page_layout() -> None:
+    assert renderer.style_for("Trình duyệt").layout == "page"
+    assert renderer.style_for("Zalo").layout == "bubble"
+
+
+def test_unknown_title_falls_back_to_default_style() -> None:
+    assert renderer.style_for("Ứng dụng lạ") == renderer.DEFAULT_STYLE
 
 
 def test_invalid_transform_is_rejected(tmp_path: Path) -> None:

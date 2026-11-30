@@ -548,7 +548,16 @@ def _check_entities(
             if ent["blocklist_status"] != BlocklistStatus.NO_REPORT_FOUND.value:
                 issues.append(_err(file, where, "expected_blocklist", "phải là no_report_found"))
         elif fixture_status is None:
-            issues.append(_err(file, where, "expected_blocklist", f"{key} không có trong fixture"))
+            # Thực thể không có trong fixture: kết quả tra cứu là no_report_found (DATA_MAU §6.5).
+            if ent["blocklist_status"] != BlocklistStatus.NO_REPORT_FOUND.value:
+                issues.append(
+                    _err(
+                        file,
+                        where,
+                        "expected_blocklist",
+                        f"{key} không có trong fixture nên phải là no_report_found",
+                    )
+                )
         elif ent["blocklist_status"] != fixture_status:
             issues.append(
                 _err(
@@ -667,6 +676,8 @@ def main(argv: list[str] | None = None) -> int:
         "--require-reviewed", action="store_true", help="Mọi mẫu phải reviewed=true."
     )
     args = parser.parse_args(argv)
+    # Console Windows có thể dùng cp1252. Ép UTF-8 để báo cáo tiếng Việt không làm hỏng kết quả.
+    sys.stdout.reconfigure(encoding="utf-8", errors="replace")
     logging.basicConfig(level=logging.INFO, format="%(message)s", stream=sys.stdout)
 
     issues = run_checks(
