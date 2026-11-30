@@ -27,6 +27,7 @@ from app.ai.providers.errors import (
     ProviderUnavailable,
 )
 from app.ai.providers.gemini import GeminiProvider
+from app.ai.providers.openrouter import OpenRouterProvider
 from app.ai.providers.voyage import VoyageEmbedder
 from app.schemas.assistant import ChatMessage
 
@@ -175,7 +176,7 @@ def make_generation_provider(
     settings: AIProviderSettings,
     budget: CallBudget | None = None,
 ) -> GenerationProvider:
-    """Dựng provider sinh nội dung theo tên: `bedrock` hoặc `gemini`.
+    """Dựng provider sinh nội dung theo tên: `bedrock`, `gemini` hoặc `openrouter`.
 
     Bedrock bắt buộc có `budget` (fail-closed). Không có bộ đếm thì không dựng được.
     """
@@ -194,7 +195,14 @@ def make_generation_provider(
         if not api_key:
             raise ProviderConfigError("Thiếu GEMINI_API_KEY")
         return GeminiProvider(api_key=api_key, model_id=settings.GEMINI_MODEL_ID)
-    raise ValueError(f"provider không hợp lệ: {name!r} (chỉ nhận 'bedrock' hoặc 'gemini')")
+    if name == "openrouter":
+        api_key = _secret(settings.OPENROUTER_API_KEY)
+        if not api_key:
+            raise ProviderConfigError("Thiếu OPENROUTER_API_KEY")
+        return OpenRouterProvider(api_key=api_key, model_id=settings.OPENROUTER_MODEL_ID)
+    raise ValueError(
+        f"provider không hợp lệ: {name!r} (chỉ nhận 'bedrock', 'gemini' hoặc 'openrouter')"
+    )
 
 
 def build_provider_router(
