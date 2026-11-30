@@ -3,6 +3,7 @@
 Chạy tay, không chạy trong CI. Ví dụ (cwd `backend`):
     python ../eval/benchmark.py --candidates=gemini:gemini-3.5-flash-lite,bedrock
     python ../eval/benchmark.py --candidates=bedrock --limit=5 --embed-models=voyage-4-lite
+    python ../eval/benchmark.py --candidates=openrouter --embed-models=
 
 Quy tắc:
 - Chỉ đọc tập `dev`. Tập `test` chỉ dùng ở B-13, không dùng để chọn model (kiro.md §17).
@@ -38,6 +39,7 @@ from app.ai.providers.bedrock_proxy import BedrockProxyProvider  # noqa: E402
 from app.ai.providers.config import AIProviderSettings  # noqa: E402
 from app.ai.providers.errors import ProviderError  # noqa: E402
 from app.ai.providers.gemini import GeminiProvider  # noqa: E402
+from app.ai.providers.openrouter import OpenRouterProvider  # noqa: E402
 from app.ai.providers.voyage import DEFAULT_EMBEDDING_DIM, VoyageEmbedder  # noqa: E402
 from app.schemas.ai_enums import EntityType, ScenarioFamily  # noqa: E402
 
@@ -61,6 +63,13 @@ BEDROCK_CALL_LIMIT_PER_RUN = 200  # Trần cục bộ của một lần chạy, 
 #   (trả phí: 0,30 vào, 2,50 ra; gói Free là 0).
 # Đơn giá Nova Lite chưa lấy được từ trang đã mở, nên không khai báo ở đây.
 GEMINI_PAID_REFERENCE_PRICE = {"input": 0.30, "output": 2.50}
+# Giá niêm yết OpenRouter (USD mỗi triệu token, vào và ra), lấy từ /api/v1/models ngày
+# 30/11/2026. Mỗi endpoint có thể có giá khác. Đây chỉ là mức tham chiếu.
+OPENROUTER_REFERENCE_PRICE = {
+    "mistralai/mistral-small-3.2-24b-instruct": (0.075, 0.20),
+    "qwen/qwen3-vl-30b-a3b-instruct": (0.15, 0.60),
+    "google/gemini-3.1-flash-lite": (0.25, 1.50),
+}
 VOYAGE_PRICE = {"voyage-4-lite": 0.02, "voyage-4": 0.06}
 
 
@@ -261,7 +270,7 @@ async def run_embedding(
 
 
 def parse_candidates(spec: str, settings: AIProviderSettings) -> list[tuple[str, str, str | None]]:
-    """Trả danh sách (kind, nhãn, model_id). `kind` là `gemini` hoặc `bedrock`."""
+    """Trả danh sách (kind, nhãn, model_id). `kind` là `gemini`, `bedrock` hoặc `openrouter`."""
     candidates: list[tuple[str, str, str | None]] = []
     for raw in spec.split(","):
         item = raw.strip()
@@ -277,14 +286,24 @@ def parse_candidates(spec: str, settings: AIProviderSettings) -> list[tuple[str,
                     "bedrock không nhận model id: model do biến môi trường của Lambda quyết định"
                 )
             candidates.append(("bedrock", "bedrock (model theo cấu hình Lambda)", None))
+        elif kind == "openrouter":
+            model_id = model or settings.OPENROUTER_MODEL_ID
+            candidates.append(("openrouter", f"openrouter:{model_id}", model_id))
         else:
-            raise ValueError(f"ứng viên không hợp lệ: {item!r} (chỉ nhận gemini hoặc bedrock)")
+            raise ValueError(
+                f"ứng viên không hợp lệ: {item!r} (chỉ nhận gemini, bedrock hoặc openrouter)"
+            )
     if not candidates:
         raise ValueError("cần ít nhất một ứng viên")
     return candidates
 
 
 def build_provider(kind: str, model: str | None, settings: AIProviderSettings) -> Any:
+    if kind == "openrouter":
+        key = settings.OPENROUTER_API_KEY.get_secret_value() if settings.OPENROUTER_API_KEY else ""
+        if not key or not model:
+            raise ValueError("thiếu OPENROUTER_API_KEY hoặc model id")
+        return OpenRouterProvider(api_key=key, model_id=model)
     if kind == "gemini":
         key = settings.GEMINI_API_KEY.get_secret_value() if settings.GEMINI_API_KEY else ""
         if not key or not model:
@@ -309,6 +328,17 @@ def _fmt_ms(value: float) -> str:
     return f"{value:.0f}"
 
 
+def _openrouter_cost_text(run: GenerationRun, tokens_in: int, tokens_out: int) -> str:
+    model_id = run.name.split(":", 1)[1]
+    price = OPENROUTER_REFERENCE_PRICE.get(model_id)
+    if price is None:
+        return "chưa có đơn giá niêm yết"
+    cost = (metrics.cost_usd(tokens_in, price[0]) or 0.0) + (
+        metrics.cost_usd(tokens_out, price[1]) or 0.0
+    )
+    return f"giá niêm yết OpenRouter {cost:.4f} (không phải số đo)"
+
+
 def generation_row(run: GenerationRun, kind: str) -> str:
     valid = metrics.json_valid_rate(run.valid_flags)
     scam = metrics.accuracy(run.scam_pairs)
@@ -323,7 +353,11 @@ def generation_row(run: GenerationRun, kind: str) -> str:
         paid_out = metrics.cost_usd(tokens_out, GEMINI_PAID_REFERENCE_PRICE["output"]) or 0.0
         cost_text = f"0 (gói Free); trả phí tham chiếu {paid_in + paid_out:.4f}"
     else:
-        cost_text = "chưa kiểm được đơn giá"
+        cost_text = (
+            _openrouter_cost_text(run, tokens_in, tokens_out)
+            if kind == "openrouter"
+            else "chưa kiểm được đơn giá"
+        )
     errors = ", ".join(f"{k}={v}" for k, v in sorted(run.errors.items())) or "không"
     return (
         f"| {run.name} | {run.rows_total} | {_fmt_rate(valid)} | {_fmt_rate(scam)} "
@@ -390,6 +424,8 @@ def render_report(
             "Không tính token ảnh.",
             "- Gemini chạy gói Free: chi phí thật bằng 0. Cột chi phí là giá trả phí tham chiếu.",
             "- Bedrock: đơn giá Nova Lite chưa kiểm được, nên không tính chi phí.",
+            "- OpenRouter: chi phí là giá niêm yết tham chiếu, không phải chi phí thật. "
+            "Mỗi endpoint có giá riêng.",
             "- Embedding gửi văn bản không có input_type (Voyage mặc định). "
             "Chưa thử query/document riêng.",
             "",
@@ -398,12 +434,19 @@ def render_report(
 
 
 async def main_async(args: argparse.Namespace) -> int:
-    settings = AIProviderSettings(_env_file=BACKEND_DIR / ".env")
+    env_file = Path(args.env_file) if args.env_file else BACKEND_DIR / ".env"
+    settings = AIProviderSettings(_env_file=env_file)
     rows = load_dev_rows(args.limit)
     system = PROMPT_PATH.read_text(encoding="utf-8")
     candidates = parse_candidates(args.candidates, settings)
 
     generation: list[tuple[str, GenerationRun]] = []
+    report_date = datetime.now(timezone(timedelta(hours=7))).strftime("%Y-%m-%d")
+    report_path = (
+        Path(args.output)
+        if args.output
+        else RESULTS_DIR / f"benchmark_{report_date.replace('-', '')}.md"
+    )
     for kind, label, model in candidates:
         provider = build_provider(kind, model, settings)
         try:
@@ -414,6 +457,16 @@ async def main_async(args: argparse.Namespace) -> int:
             if close is not None:
                 await close()
         generation.append((kind, run))
+        # Ghi báo cáo tạm sau mỗi ứng viên, để một lần bị ngắt không mất số liệu đã có.
+        partial = render_report(
+            date_text=report_date,
+            generation=generation,
+            embeddings=[],
+            dev_count=len(rows),
+        )
+        report_path.parent.mkdir(parents=True, exist_ok=True)
+        report_path.write_text(partial, encoding="utf-8")
+        logger.info("đã ghi báo cáo tạm %s (%d ứng viên)", report_path, len(generation))
 
     embeddings: list[EmbeddingRun] = []
     embed_models = [m.strip() for m in args.embed_models.split(",") if m.strip()]
@@ -456,7 +509,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument(
         "--candidates",
         required=True,
-        help="Danh sách cách nhau bằng dấu phẩy: gemini[:model_id] hoặc bedrock.",
+        help="Danh sách: openrouter[:model_id], gemini[:model_id] hoặc bedrock.",
     )
     parser.add_argument(
         "--embed-models",
@@ -471,6 +524,9 @@ def main(argv: list[str] | None = None) -> int:
         help="Nghỉ giữa các lượt gọi sinh nội dung, để tránh giới hạn RPM của Gemini Free.",
     )
     parser.add_argument("--output", default="", help="Đường dẫn file kết quả .md.")
+    parser.add_argument(
+        "--env-file", default="", help="File .env. Mặc định backend/.env."
+    )
     args = parser.parse_args(argv)
 
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(message)s", stream=sys.stdout)
