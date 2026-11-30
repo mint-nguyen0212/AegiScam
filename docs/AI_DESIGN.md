@@ -41,7 +41,10 @@ Quy tắc gốc: `.kiro/steering/kiro.md`. Chi tiết task: `docs/tasks/BRO_TASK
 
 ## 2. Provider
 
-Chưa chốt cuối. Quyết định provider chat và số chiều thuộc B-06 (28/11).
+Kết quả benchmark B-06 (30/11/2026, tập dev, chi tiết ở mục 4). Chưa chốt provider chính. Đề xuất ở cuối mục này chờ Bro xác nhận.
+- Gemini `gemini-3.5-flash-lite` (gói Free, chỉ dữ liệu giả lập): JSON hợp lệ 88,6%, đúng scam/không 88,6%, đúng `scenario_family` 65,7%, entity suspect P 70,5% và R 61,4%, p50 952 ms. 8 lượt lỗi 503 sau backoff.
+- Bedrock qua Lambda (Nova Lite theo cấu hình Lambda): JSON hợp lệ 54,3%, đúng scam/không 54,3%, đúng `scenario_family` 34,3%, entity suspect P 50,0% và R 20,0%, p50 675 ms. 32 lượt Lambda trả HTTP 422 `no_tool_output`. Lỗi tập trung ở mẫu nhiều ảnh (7/7) và mẫu lừa đảo văn bản. Mẫu không lừa đảo đều qua. Chưa xác định được nguyên nhân (mục 4).
+- Đề xuất, chưa chốt: (a) embedding `voyage-4-lite`, 1024 chiều. Top-3 đạt 100%, top-1 chỉ kém `voyage-4` một truy vấn trên 45, và giá chỉ bằng một phần ba. Số chiều không đổi nên không cần PR contract. (b) Provider: chưa chọn. Bedrock chưa dùng được cho đa số mẫu lừa đảo. Gemini Free không được dùng cho nội dung thật (kiro.md §12). Xem mục 4 để chọn hướng.
 
 Đã triển khai (B-04, PR #18 và #17, đã merge):
 - Cấu trúc: `ProviderRouter` (triển khai `LLMProvider`) gọi `GenerationProvider` chính và dự phòng, và gọi `VoyageEmbedder` cho `embed()`.
@@ -54,7 +57,7 @@ Chưa chốt cuối. Quyết định provider chat và số chiều thuộc B-06
 
 - Chat và trích xuất: Amazon Bedrock qua Lambda Function URL `aegis-bedrock-proxy`, model Nova Lite (`apac.amazon.nova-lite-v1:0`). Render không gọi Bedrock trực tiếp.
 - Dự phòng: Gemini gói Free, chỉ dùng cho dữ liệu giả lập. `AI_FALLBACK_PROVIDER` để trống trên bản deploy cho đến khi có quyết định (`kiro.md` §12).
-- Embedding: Voyage AI `voyage-4-lite`, 1024 chiều, khóa `VOYAGE_API_KEY` (đã merge qua PR #3). Đã kiểm trên trang giá Voyage: 0,02 USD mỗi triệu token, 200 triệu token đầu miễn phí cho mỗi tài khoản (không áp dụng cho Batch API). Lý do đổi từ Gemini `gemini-embedding-001` (gói Paid): khóa Google Cloud Paid chưa tạo được do lỗi thẻ (27/11). Chưa đo chất lượng tiếng Việt. B-06 đo top-1 và top-3 trên tập dev trước khi chốt cuối.
+- Embedding: Voyage AI `voyage-4-lite`, 1024 chiều, khóa `VOYAGE_API_KEY` (đã merge qua PR #3). Đã kiểm trên trang giá Voyage: 0,02 USD mỗi triệu token, 200 triệu token đầu miễn phí cho mỗi tài khoản (không áp dụng cho Batch API). Lý do đổi từ Gemini `gemini-embedding-001` (gói Paid): khóa Google Cloud Paid chưa tạo được do lỗi thẻ (27/11). Đã đo top-1 và top-3 trên tập dev (B-06, mục 4). Chưa đo trên dữ liệu thật.
 
 ## 3. Prompt
 
@@ -62,7 +65,13 @@ Chưa có. Prompt sẽ nằm ở `backend/app/ai/prompts/` theo phiên bản (`g
 
 ## 4. Eval
 
-Bộ eval dev/test (100 mẫu) có từ B-05, xem mục 5. Benchmark ở B-06 chưa chạy. Không chạy tuning bằng tập test (chỉ dùng ở B-13).
+Bộ eval dev/test (100 mẫu) có từ B-05, xem mục 5. Benchmark B-06 chạy ngày 30/11/2026 trên tập dev: 70 mẫu sinh nội dung và 45 truy vấn embedding (các mẫu dev có văn bản và `expected_campaign_id`). Kết quả đầy đủ: `eval/results/benchmark_20261130.md`. Mã: `eval/benchmark.py`, `eval/metrics.py`, prompt `eval/prompts/bench_extract_v1.md`. Không chạy tuning bằng tập test (chỉ dùng ở B-13).
+
+- Sinh nội dung, lần chạy cuối: Gemini JSON hợp lệ 88,6%, Bedrock 54,3%. Lần chạy đầu (trước khi định dạng code): Gemini 90,0%, Bedrock 50,0%. Hai lần chạy chênh vài mẫu, nên đọc các con số này là xấp xỉ.
+- Embedding, lần cuối: voyage-4-lite top-1 91,1% và top-3 100%. voyage-4 top-1 93,3% và top-3 100%. Cả hai 1024 chiều.
+- Chẩn đoán lỗi 422 của Bedrock (script tạm, không lưu trong repo): gọi trực tiếp proxy cho 70 mẫu, lặp lại hai lần, cho 35 và 35 lượt 422. Mọi lượt 200 đều đúng schema, nên toàn bộ `ProviderBadOutput` của Bedrock là lỗi 422 chứ không phải JSON sai schema. Schema lồng nhau và enum không phải nguyên nhân: bốn biến thể schema đều PASS trên văn bản đơn giản. Mẫu nhiều ảnh lỗi 7/7. Mẫu lừa đảo văn bản lỗi khoảng một nửa. Mẫu không lừa đảo đều qua. Nguyên nhân khả dĩ nhất là Guardrail chặn nội dung lừa đảo, nhưng chưa xác nhận được, vì Lambda không trả lý do và không có log trong repo.
+- Hướng xử lý, để Bro chọn: (1) Xem log CloudWatch của `aegis-bedrock-proxy` và cấu hình `BEDROCK_GUARDRAIL_ID` trên Lambda để biết `stopReason`. Nếu Guardrail là nguyên nhân, cần rà bộ lọc. Kiro.md §12 chỉ cho bật bộ lọc prompt-attack đầu vào. Sửa Lambda là vùng chung, cần Teammate duyệt. (2) Nếu không sửa được: chọn một trong hai phương án CHỜ QUYẾT ĐỊNH của kiro.md §12 (tắt dự phòng Gemini cho nội dung thật, hoặc Gemini Paid cho generation).
+- Lượt gọi thật trong phiên này: Bedrock qua Lambda 228 lượt (3 chạy thử, 15 chẩn đoán, 70 probe, 70 và 70 cho hai lần benchmark). Gemini 143 lượt (3 chạy thử, 70 và 70 cho hai lần benchmark). Hạn mức `BEDROCK_DAILY_CALL_LIMIT` (200) chỉ đếm lượt của app qua bảng production, nên các lượt này không bị tính vào hạn mức đó.
 
 Smoke test provider (B-04, không phải bộ eval). Chạy tay bằng `eval/bedrock_smoke.py`, dữ liệu giả lập:
 - `--provider gemini`, 28/11/2026 19:09, exit 0: (b) chat PASS; (c) trích JSON từ ảnh giả lập PASS; (d) tool-use đúng schema PASS; (e) embedding Voyage PASS, `voyage-4-lite`, dim 1024; (g) độ trễ trung bình 3 lượt chat 730 ms. (a) SKIP vì chạy trong CloudShell. (f) SKIP vì Guardrail kiểm ở Lambda.
@@ -105,7 +114,10 @@ Hiện chưa có mã nguồn thực thi các quy tắc trên (B-07).
 
 ## 7. Giới hạn và sai số
 
-- Chưa có số liệu đo. Mọi chỉ số (JSON hợp lệ, độ chính xác, P/R, độ trễ) sẽ ghi sau khi chạy eval thật.
+- Số liệu B-06 dựa trên 70 mẫu dev giả lập và 45 truy vấn embedding. Mẫu nhỏ: một truy vấn đổi top-1 khoảng 2,2 điểm phần trăm. Không có số đo trên dữ liệu thật.
+- p50 và p95 đo từ máy phát triển, không phải dưới tải thật. Provider không trả số lần throttle, nên không có số throttle đầy đủ.
+- Chi phí Gemini là giá trả phí tham chiếu. Chi phí Bedrock chưa tính được vì chưa có đơn giá Nova Lite đã kiểm chứng. Chi phí embedding tính từ số ký tự, không phải số token từ API.
+- Không lưu đầu ra từng mẫu (tránh lưu nội dung). Chưa đo chất lượng trên riêng các lượt Bedrock trả về hợp lệ.
 - Blocklist `no_report_found` không đồng nghĩa an toàn. UI phải nói rõ điều này.
 - `novel_candidate` chỉ là ứng viên cần người xem xét, không phải campaign đã xác nhận.
 - AI hỗ trợ ra quyết định, không thay thế xác minh của con người.
@@ -129,3 +141,4 @@ Hiện chưa có mã nguồn thực thi các quy tắc trên (B-07).
 | B-03 | 28/11/2026 | `feature/ai-stub-pipeline` | #12 (merged, `9707ec2`) | `pytest -q -m "not bedrock and not integration"`: 77 passed, exit 0 (gồm 26 test B-03 trong `tests/ai/test_stub_pipeline.py`). `ruff check .`: All checks passed. `ruff format --check .`: 22 files already formatted. Quét khóa trên diff: 0 kết quả. | Đã merge, chờ T-05 gọi thật | Nhánh đã merge `origin/dev` (`15a3d40`) để cập nhật. Điểm còn mở: (1) Teammate gọi thật `build_pipeline` khi làm T-05. (2) `build_pipeline(mode="real")` ném `NotImplementedError` đến B-08, nên không đặt `AI_MODE=real` trước đó. (3) Fixture stub là bản sao của `docs/contracts/examples/analysis_*.json`, có test kiểm tra đồng bộ. |
 | B-04 | 28/11/2026 | `feature/ai-providers` (PR #18), `feature/ai-bedrock-lambda` (PR #17) | #18 (provider, router, smoke, merged `675dee0`), #17 (Lambda, vùng chung, merged `8573bcb`) | PR #18 (sau merge `origin/dev` 7810e18): `pytest -q -m "not bedrock and not integration"`: 264 passed, exit 0. `ruff check .`: All checks passed. `ruff format --check .`: sạch. PR #17 (sau merge `origin/dev` và sửa logger): suite đầy đủ 215 passed, gồm 29 test Lambda. CI PR #17 từng đỏ ở `test_middleware_logging` do root logger, đã sửa. `python eval/bedrock_smoke.py --provider gemini` (28/11 19:09): (b), (c), (d), (e), (g) PASS, exit 0. `--provider bedrock` qua Lambda, 30/11/2026 (người dùng chạy và báo lại, log không lưu trong repo): (b), (c), (d), (e), (g) PASS; (a), (f) SKIP. Quét `AKIA\|AIza\|sk-\|PRIVATE KEY` trên diff hai PR: 0 kết quả. | Xong | Điểm còn mở: (1) Lambda đã deploy, smoke Bedrock PASS (30/11/2026). (2) Smoke (d) PASS: tool-use ép tool chạy được trên Nova Lite. Chưa kiểm riêng schema có `$defs`. (3) Mục (a) và (f) SKIP. (a) được thay bằng danh sách model của B-01 (28/11/2026). (f) chưa xác nhận Guardrail trên Lambda. Dev vẫn `AI_PROVIDER=gemini` đến khi PR đổi `.env.example` được duyệt. (4) PR #18 khoảng 1.940 dòng, vượt guideline 400, và không có review nào ghi nhận trên GitHub. (5) PR #17 được Teammate duyệt (`thanhp297`, 29/11/2026). |
 | B-05 | 30/11/2026 | `feature/ai-data-factory` | #22 (code và dữ liệu, merged `ffafce5`), #23 (contract `requested_actions`, merged `52b8673`), #24 (tick và duyệt tay, merged `fb5725f`) | `python data/sample/eval/gen/validate_dataset.py --require-reviewed`: 0 lỗi, 0 cảnh báo, PASS (chạy lại trên `origin/dev` ngày 30/11/2026). `backend/tests/ai/test_data_factory.py`: 37 passed. 27 PNG trong `data/sample/images/`. 100 mẫu `reviewed=true`. | Xong | LLM không sinh mẫu, không gán nhãn. Validator sửa quy tắc `no_report_found` cho thực thể ngoài fixture (DATA_MAU §6.5), không nới lỏng. Mẫu insuff-007 và insuff-010 có text chủ ý chưa rõ là lừa đảo. Chi tiết ở mục 5. |
+| B-06 | 30/11/2026 | `feature/ai-benchmark` | chờ mở PR | `pytest -q -m "not bedrock and not integration"`: 430 passed, 6 deselected, exit 0 (gồm 40 test `test_metrics.py`). `ruff check .` và `ruff format --check .` sạch. `python eval/benchmark.py --candidates=gemini:gemini-3.5-flash-lite,bedrock --embed-models=voyage-4-lite,voyage-4`: exit 0, ghi `eval/results/benchmark_20261130.md`. Bedrock chẩn đoán lỗi 422 bằng probe (35 lượt 422 mỗi lần, hai lần). | Chờ quyết định | Đã làm: benchmark, số liệu, đề xuất embedding. Còn mở: (1) Bro chọn provider chính và xác nhận embedding (bước [HUMAN]). (2) Tìm nguyên nhân Bedrock HTTP 422 trong CloudWatch và cấu hình Guardrail của Lambda. (3) Đơn giá Nova Lite chưa kiểm được. (4) Lượt gọi Bedrock trong phiên (228) vượt trần 200 của production, trần này không áp dụng cho benchmark. Chi tiết ở mục 2, 4, 7. |
