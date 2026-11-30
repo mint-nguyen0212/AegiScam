@@ -60,7 +60,7 @@ Agent xác định đang làm cho ai dựa vào file task mà người dùng ch�
 | Frontend | React 18 + TypeScript (strict) + Vite, Tailwind CSS, shadcn/ui, React Router, TanStack Query, Leaflet + React-Leaflet (MapTiler tiles), Recharts, Vitest + React Testing Library + MSW, `openapi-typescript` |
 | Backend | Python 3.12, FastAPI, Pydantic v2, pydantic-settings, psycopg 3 (async) + `pgvector`, `supabase` (chỉ cho Storage), pytest + pytest-asyncio + httpx, ruff |
 | Dữ liệu | Supabase PostgreSQL + pgvector, Supabase Storage (private bucket) |
-| AI | **Amazon Bedrock (chính)**: model **Amazon Nova Lite** (inference profile `apac.amazon.nova-lite-v1:0`), gọi qua Lambda Function URL. Embedding: **Voyage AI `voyage-4-lite`** (1024 chiều, gọi qua API Voyage). **Gemini Free (dự phòng, dev, dữ liệu giả lập)**. `boto3` (trong Lambda), `httpx` (backend gọi Lambda), `google-genai`, Pillow, numpy |
+| AI | **OpenRouter (chính)**: `google/gemini-3.1-flash-lite`. **Dự phòng**: OpenRouter `mistralai/mistral-small-3.2-24b-instruct`. Bedrock Nova Lite (`apac.amazon.nova-lite-v1:0`, qua Lambda Function URL) là lựa chọn thay thế, không nằm trong chuỗi mặc định. Embedding: **Voyage AI `voyage-4-lite`** (1024 chiều, gọi qua API Voyage). `boto3` (trong Lambda), `httpx` (backend gọi Lambda), `google-genai`, Pillow, numpy |
 | Deploy | **Vercel Hobby** (frontend), **Render Free** (backend, chống ngủ bằng workflow `keepalive`), **Supabase Free** (DB, Storage), **AWS Lambda** `aegis-bedrock-proxy` (`ap-southeast-1`, role `hackathon-bedrock-lambda`, Function URL). Không dùng EC2, AgentCore, LangChain/LangGraph/Redis/Kafka/K8s. |
 
 Môi trường người dùng là **Windows + PowerShell**: nối lệnh bằng `;` (không dùng `&&`), dùng tham số `cwd` thay cho `cd`, venv: `.venv\Scripts\Activate.ps1`.
@@ -71,7 +71,7 @@ Môi trường người dùng là **Windows + PowerShell**: nối lệnh bằng 
 React (Vercel) --REST--> FastAPI trên Render (backend/app/api)
                             |-- services/repositories (Teammate) --> Supabase PG + Storage
                             |-- ai/ (Bro): pipeline.run(report)
-                                    |-- providers: Bedrock (qua Lambda proxy) | Gemini | Stub
+                                    |-- providers: OpenRouter (chính, dự phòng) | Bedrock (qua Lambda proxy) | Stub
                                                     |-- HTTPS + header x-aegis-key
                                                     Lambda aegis-bedrock-proxy --> Nova Lite / Titan
                                     |-- phụ thuộc vào Protocol do Teammate cài (EntityLookup, CampaignRepository, ...)
@@ -141,7 +141,7 @@ Quyết định (đổi chỉ qua PR `contract` có người kia duyệt):
 - **D1 Nội dung hợp lệ**: không có nhãn thứ 5. Trả `analysis_status=insufficient_evidence`, `risk_level=low`, `scenario_family=none_detected`, kèm giải thích "không thấy dấu hiệu lừa đảo rõ ràng" và `limitations`.
 - **D2 Entity**: LLM trích entity kèm `role` (`suspect` hoặc `other`). Chỉ entity `suspect` được đưa vào bảng entity/Blocklist workflow. Số điện thoại, email, CCCD/CMND, tài khoản `other` bị che trong `masked_text` và không lưu thô.
 - **D3 Embedding**: Voyage AI `voyage-4-lite`, số chiều 1024 (mặc định của model, không truyền `output_dimension`). B-06 đo lại độ chính xác top-1 và top-3 trên tập dev trước khi chốt cuối. Nếu chọn số khác 1024 thì mở PR `contract` để đổi `vector(N)`. Bảng `campaign_embeddings` do Bro tạo migration ở B-09.
-- **D4 Bedrock fallback**: nếu **12:00 ngày 28/11** Bedrock chưa ổn thì `AI_PROVIDER=gemini` và không chờ nữa. Provider router chuyển sang dự phòng khi gặp lỗi throttling, timeout, 5xx. Lỗi schema/validation thì retry cùng provider tối đa 2 lần rồi trả `insufficient_evidence`. **Ngoại lệ: `embed()` KHÔNG bao giờ chuyển sang provider dự phòng**, vì vector của hai model khác nhau không so sánh được với nhau. Mỗi dòng `campaign_embeddings` lưu `model` và `dim`; nếu model embedding đang cấu hình khác model đã lưu, hoặc `embed()` lỗi, pipeline bỏ bước so khớp vector, thêm cờ `matching_unavailable` vào `flags` và một dòng vào `limitations` ("Chưa đối chiếu được với chiến dịch đã biết"), rồi quyết định chỉ dựa trên entity trùng và chỉ báo. Khi đổi model embedding hoặc provider, phải sinh lại `campaigns_seed.json` và nạp lại.
+- **D4 Dự phòng provider**: chuỗi đã chốt ngày 30/11/2026 là OpenRouter `google/gemini-3.1-flash-lite` (chính) và OpenRouter `mistralai/mistral-small-3.2-24b-instruct` (dự phòng). Mốc cũ 12:00 28/11 chuyển sang Gemini không còn áp dụng. Provider router chuyển sang dự phòng khi gặp lỗi throttling, timeout, 5xx. Lỗi schema/validation thì retry cùng provider tối đa 2 lần rồi trả `insufficient_evidence`. **Ngoại lệ: `embed()` KHÔNG bao giờ chuyển sang provider dự phòng**, vì vector của hai model khác nhau không so sánh được với nhau. Mỗi dòng `campaign_embeddings` lưu `model` và `dim`; nếu model embedding đang cấu hình khác model đã lưu, hoặc `embed()` lỗi, pipeline bỏ bước so khớp vector, thêm cờ `matching_unavailable` vào `flags` và một dòng vào `limitations` ("Chưa đối chiếu được với chiến dịch đã biết"), rồi quyết định chỉ dựa trên entity trùng và chỉ báo. Khi đổi model embedding hoặc provider, phải sinh lại `campaigns_seed.json` và nạp lại.
 - **D5 Thời gian**: pipeline timeout 90s (quá hạn → `failed`, mã `analysis_timeout`). Frontend poll lần đầu sau 1.5s, tăng dần đến 4s, bỏ cuộc sau 120s.
 - **D6 Upload**: tối đa 6 ảnh, mỗi ảnh ≤ 5 MB, `image/jpeg|png|webp` (kiểm tra magic bytes, không tin đuôi file), text ≤ 5000 ký tự, cần ít nhất text hoặc 1 ảnh.
 - **D7 Truy cập report**: `report_id` là UUID4 (capability, không đoán được). Không có endpoint liệt kê report. Signed URL ảnh TTL 300 giây.
@@ -241,8 +241,8 @@ Hướng dẫn thao tác chi tiết (lệnh, xử lý sự cố, quy trình revi
 - **Guardrails**: chỉ bật bộ lọc prompt-attack cho đầu vào. KHÔNG bật mask PII ở đầu vào model (pipeline cần giữ entity của kẻ lừa đảo để tra Blocklist). PII của nạn nhân che bằng regex tiếng Việt ở bước tiền xử lý và lưu trữ.
 - **Không bật model invocation logging** với nội dung gốc (log lưu request chưa che).
 - Nội dung upload là dữ liệu không tin cậy: bọc trong thẻ phân tách, không bao giờ để nó điều khiển system prompt hay tool.
-- `GeminiProvider` gói Free dùng nội dung để cải thiện sản phẩm của Google: **chỉ dùng với dữ liệu giả lập**.
-- **CHỜ QUYẾT ĐỊNH (dự phòng Gemini trên bản deploy):** khi Bedrock lỗi và chuyển sang Gemini, nội dung người dùng thật sẽ đi tới Google. Có hai lựa chọn: (a) tắt dự phòng Gemini cho nội dung thật, trả `provider_unavailable`; (b) chi trả Gemini Paid cho generation, có hạn mức riêng. Cho đến khi chọn, bản deploy đặt `AI_FALLBACK_PROVIDER` rỗng. Gemini Paid hiện chưa được dùng trong bản deploy.
+- Gemini AI Studio không được dùng trong bản deploy (quyết định 30/11/2026). `GeminiProvider` còn trong code, chỉ dùng với dữ liệu giả lập.
+- **Đã chốt (30/11/2026):** bản deploy dùng OpenRouter làm provider chính (`google/gemini-3.1-flash-lite`) và dự phòng (`mistralai/mistral-small-3.2-24b-instruct`). Mỗi request bật `provider.zdr=true`, `data_collection=deny`, `require_parameters=true`, nên chỉ đi tới endpoint không lưu dữ liệu và không dùng để huấn luyện. Nếu không có endpoint ZDR nào khả dụng, request thất bại và không chuyển sang nơi khác. Endpoint ZDR của model chính hiện chỉ có qua Google, nên nội dung thật được xử lý trên hạ tầng Google theo chính sách ZDR. Gemini AI Studio không dùng. Bản deploy đặt `AI_FALLBACK_PROVIDER=openrouter`.
 - Test: `botocore.stub.Stubber`/fake provider cho unit test. Test gọi thật đánh dấu `@pytest.mark.bedrock` hoặc `@pytest.mark.integration`, KHÔNG chạy trong CI.
 - Prompt lưu thành file có phiên bản trong `backend/app/ai/prompts/` (ví dụ `extract_v1.md`).
 
@@ -271,7 +271,7 @@ Hướng dẫn thao tác chi tiết (lệnh, xử lý sự cố, quy trình revi
 
 ## 15. Biến môi trường (tên chuẩn)
 
-Backend (Render): `APP_ENV`, `AI_MODE` (`stub`|`real`), `AI_PROVIDER` (`bedrock`|`gemini`), `AI_FALLBACK_PROVIDER`, `BEDROCK_PROXY_URL` (Function URL của Lambda), `BEDROCK_PROXY_SECRET` (trùng `AEGIS_KEY` của Lambda), `BEDROCK_DAILY_CALL_LIMIT` (mặc định 200), `GEMINI_API_KEY` (Free, dev và dự phòng), `GEMINI_MODEL_ID`, `VOYAGE_API_KEY` (khóa Voyage AI, chỉ embedding), `VOYAGE_MODEL_ID` (`voyage-4-lite`), `DATABASE_URL`, `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, `SUPABASE_STORAGE_BUCKET` (mặc định `evidence`), `SIGNED_URL_TTL_SECONDS` (300), `CORS_ORIGINS`.
+Backend (Render): `APP_ENV`, `AI_MODE` (`stub`|`real`), `AI_PROVIDER` (`bedrock`|`gemini`|`openrouter`), `AI_FALLBACK_PROVIDER`, `BEDROCK_PROXY_URL` (Function URL của Lambda), `BEDROCK_PROXY_SECRET` (trùng `AEGIS_KEY` của Lambda), `BEDROCK_DAILY_CALL_LIMIT` (mặc định 200), `GEMINI_API_KEY` và `GEMINI_MODEL_ID` (không dùng trong bản deploy), `OPENROUTER_API_KEY`, `OPENROUTER_MODEL_ID` (`google/gemini-3.1-flash-lite`), `OPENROUTER_FALLBACK_MODEL_ID` (`mistralai/mistral-small-3.2-24b-instruct`), `VOYAGE_API_KEY` (khóa Voyage AI, chỉ embedding), `VOYAGE_MODEL_ID` (`voyage-4-lite`), `DATABASE_URL`, `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, `SUPABASE_STORAGE_BUCKET` (mặc định `evidence`), `SIGNED_URL_TTL_SECONDS` (300), `CORS_ORIGINS`.
 Lambda `aegis-bedrock-proxy` (đặt trong cấu hình Lambda, không có trong Render): `AEGIS_KEY`, `AWS_REGION` (`ap-southeast-1`), `BEDROCK_VISION_MODEL_ID` và `BEDROCK_TEXT_MODEL_ID` (`apac.amazon.nova-lite-v1:0`), `BEDROCK_GUARDRAIL_ID`, `BEDROCK_GUARDRAIL_VERSION`.
 Frontend: `VITE_API_BASE_URL`, `VITE_MAPTILER_KEY`, `VITE_ENABLE_MSW`.
 
@@ -296,7 +296,7 @@ Vòng lặp cho MỖI task (đọc file task của chủ sở hữu):
 
 | Cổng | Thời điểm | Điều kiện | Nếu trượt |
 |---|---|---|---|
-| G0 Bedrock | 12:00 28/11 | `eval/bedrock_smoke.py --provider bedrock` PASS qua Lambda proxy | `AI_PROVIDER=gemini`, tiếp tục (D4) |
+| G0 Bedrock | 12:00 28/11 | `eval/bedrock_smoke.py --provider bedrock` PASS qua Lambda proxy | `AI_PROVIDER=openrouter` (đã là chuỗi mặc định, D4) |
 | G1 Analysis e2e | cuối 29/11 | Text + ảnh thật → kết quả thật qua UI | Hủy T-13/B-12 (P1), dồn lực P0 |
 | G2 Feature freeze P0 | cuối 01/12 | P0 xong (T-12, B-10, B-11) | Cắt tính năng, chỉ sửa lỗi |
 | G3 Release | cuối 02/12 | Deploy chạy, ma trận test §9 đạt | Chỉ nhận `fix/*` |
