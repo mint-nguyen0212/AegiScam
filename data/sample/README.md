@@ -55,7 +55,38 @@ Validator thoát mã 0 khi PASS. Lỗi được báo kèm đường dẫn file, 
 
 ## Nguồn cảm hứng công khai
 
-[Data Owner điền: tên nguồn, đường dẫn và giấy phép nếu có dùng. Nếu không dùng, ghi "không có".]
+**1. Tổng quan thực trạng & xu hướng tại Việt Nam (2025–2026)**
+- Bộ Công an — Nâng cao cảnh giác trước 25 kịch bản lừa đảo trên không gian mạng năm 2026 (08/09/2026)
+- Báo Điện tử Chính phủ — Dự báo năm 2026, mức độ tinh vi của lừa đảo trực tuyến gia tăng (khảo sát NCA 2025) (07/01/2026)
+- VnEconomy — Tấn công mạng gây thiệt hại vượt xa nhiều loại hình tội phạm truyền thống (20/03/2026)
+
+**2. Theo từng nhóm kịch bản và mẫu tin nhắn thực tế**
+- Tuyển cộng tác viên đẩy đơn (fake_recruitment):
+    - Công an TP. Hải Phòng — Cảnh báo thủ đoạn lừa đảo bằng hình thức tuyển cộng tác viên xử lý đơn hàng cho các trang thương mại điện tử (21/05/2025)
+    - Công an tỉnh Khánh Hòa — Cảnh giác thủ đoạn lừa đảo tuyển "Cộng tác viên đóng gói quà Tết" cuối năm (19/11/2026)
+    - Giả danh ngân hàng, công an, sinh trắc học, VNeID (bank_or_authority_impersonation):
+    - Công an tỉnh Gia Lai — Cảnh báo thủ đoạn tấn công, bẻ khóa sinh trắc học tài khoản ngân hàng (22/11/2026)
+    - Cổng TTĐT quận Hồng Bàng (Hải Phòng) — Bộ Công an hướng dẫn cách phòng tránh thủ đoạn lừa đảo cài ứng dụng VNeID giả mạo (10/07/2025)
+- Đầu tư tài chính / nhóm kín đọc lệnh (investment_scam):
+    - Bộ Công an — Cảnh báo thủ đoạn dụ dỗ tham gia đầu tư tài chính, sàn chứng khoán, tiền ảo trên không gian mạng (02/05/2025)
+    - Công an tỉnh Phú Thọ — Tiếp tục cảnh báo thủ đoạn lừa đảo đầu tư tiền ảo, sàn giao dịch tài chính (06/11/2026)
+- Vay tiền online không thế chấp & "bẫy kép" (loan_scam):
+    - Công an tỉnh Lâm Đồng — Cảnh báo thủ đoạn lừa đảo vay tiền online trên mạng xã hội (14/04/2026)
+    - Công an TP. Cần Thơ — Cảnh giác "bẫy kép" lừa đảo vay tiền online và mạo danh chuyên gia hỗ trợ tài chính (16/11/2026)
+- Trúng thưởng, quà tri ân đóng phí trước (advance_fee):
+    - Báo Hải quan Việt Nam — Cảnh giác thủ đoạn lừa đảo "tri ân, tặng quà trung thu" (22/09/2026)
+    - Công an TP. Cần Thơ — Cảnh giác với tin nhắn "trúng thưởng giá trị cao" (07/10/2026)
+- SMS Brandname giả & liên kết giả mạo (phishing_link):
+    - Báo Gia Lai — Xuất hiện chiêu lừa đảo mới: Tin nhắn SMS giả chen ngang thông báo thật của ngân hàng (22/11/2026)
+    - Báo Tin tức (TTXVN) — Cảnh báo thủ đoạn giả mạo tin nhắn ngân hàng thông báo đổi điểm thưởng (20/08/2026)
+    - UBND xã Hải Hưng (Hải Phòng) — Thủ đoạn lừa đảo mới giả danh ngân hàng nhận điểm thưởng (31/07/2026)
+    - Báo Điện tử Chính phủ — Cảnh báo tin nhắn SMS mạo danh NAPAS để đánh cắp tài khoản ngân hàng (25/11/2026)
+    - Giả danh shipper / CSKH hoàn tiền thao túng trực tiếp qua hội thoại (other_scam):
+    - CafeF — Vừa chuyển khoản trả tiền hàng, shipper báo "chuyển nhầm": Công an cảnh báo cuộc gọi tiếp theo (10/11/2026)
+    - Công an tỉnh Lâm Đồng — Cảnh báo thủ đoạn giả danh shipper lừa đảo chiếm đoạt tài sản (29/08/2025)
+    - Shopee Trung tâm trợ giúp — Cảnh báo lừa đảo giả mạo nhân viên giao hàng (shipper)
+    
+_Giấy phép: các nguồn trên là báo chí và thông báo công khai của cơ quan nhà nước. Bản quyền thuộc đơn vị đăng tải. Dữ liệu mẫu chỉ tham khảo chủ đề và kịch bản, không sao chép nội dung nguyên văn. Không áp dụng giấy phép mở nào._
 
 ## Đã duyệt
 

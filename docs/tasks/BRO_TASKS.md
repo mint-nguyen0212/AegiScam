@@ -20,7 +20,7 @@ File này do Bro sở hữu. Chỉ sửa file này để tick tiến độ. Task
 | [x] | B-02 | Contract AI: enum, schema, Protocol, ví dụ JSON | 26–27/11 | T-01 |
 | [ ] | B-03 | StubPipeline và `build_pipeline` | 27/11 | B-02 |
 | [ ] | B-04 | Lớp provider: Gemini, Bedrock, router, smoke test | 27/11 | B-02 |
-| [ ] | B-05 | Nhà máy dữ liệu v1 (campaign, mẫu eval, ảnh) | 27–28/11 | B-02, B-04 |
+| [x] | B-05 | Nhà máy dữ liệu v1 (campaign, mẫu eval, ảnh) | 27–28/11 | B-02, B-04 |
 | [ ] | B-06 | Benchmark và chốt provider/embedding | 28/11 | B-04, B-05 |
 | [ ] | B-07 | Quyền riêng tư: che PII, chống prompt injection | 28/11 | B-02 |
 | [ ] | B-08 | Pipeline thật v1: vision, OCR, extraction | 29/11 | B-04, B-06, B-07 |
@@ -216,7 +216,7 @@ File này do Bro sở hữu. Chỉ sửa file này để tick tiến độ. Task
 - [x] Mọi ảnh được tham chiếu tồn tại và đúng quy tắc đặt tên (validator PASS). *Bằng chứng (30/11/2026, dev ffafce5): 27 PNG trong data/sample/images, validator PASS.*
 - [x] `python data/sample/eval/gen/validate_dataset.py` PASS trên dữ liệu thật. *Bằng chứng (30/11/2026, dev ffafce5): 0 lỗi, 0 cảnh báo, PASS.*
 - [x] Unit test pass (`test_data_factory.py`). *Bằng chứng (30/11/2026, dev ffafce5): 37 passed, exit 0.*
-- [ ] `data/sample/README.md` đủ nội dung theo DATA_MAU §11. Chưa đủ: mục 'Nguồn cảm hứng công khai' còn placeholder. Data Owner điền tên nguồn hoặc ghi 'không có'.
+- [x] `data/sample/README.md` đủ nội dung theo DATA_MAU §11. *Bằng chứng (30/11/2026): README có dữ liệu tự tạo, công cụ sinh, danh sách nguồn cảm hứng công khai kèm dòng giấy phép, cách tái tạo và giấy phép font OFL.*
 - [x] [HUMAN] Mọi mẫu đã được Data Owner duyệt tay. *Bằng chứng (30/11/2026): Data Owner xác nhận đã duyệt 100/100 mẫu; `python data/sample/eval/gen/validate_dataset.py --require-reviewed` → 0 lỗi, PASS.*
 - [x] PR B-05 merge vào `dev`. *Bằng chứng (30/11/2026, dev ffafce5): PR #22 MERGED, mergedAt 2026-11-30T07:22:23Z.*
 
