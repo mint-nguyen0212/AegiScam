@@ -240,11 +240,13 @@ def test_missing_model_id_is_config_error() -> None:
 
 
 def test_factory_builds_openrouter_from_settings() -> None:
-    settings = AIProviderSettings(_env_file=None, AI_PROVIDER="openrouter", OPENROUTER_API_KEY=KEY)
+    settings = AIProviderSettings(
+        _env_file=None, AI_PROVIDER="openrouter", OPENROUTER_API_KEY=KEY, OPENROUTER_MODEL_ID=MODEL
+    )
 
     provider = make_generation_provider("openrouter", settings)
 
-    assert provider.name == "openrouter"
+    assert provider.name == f"openrouter:{MODEL}"
 
 
 def test_factory_without_key_fails_at_build_time() -> None:
@@ -272,7 +274,26 @@ def test_router_rejects_same_primary_and_fallback() -> None:
         AI_PROVIDER="openrouter",
         AI_FALLBACK_PROVIDER="openrouter",
         OPENROUTER_API_KEY=KEY,
+        OPENROUTER_MODEL_ID=MODEL,
+        OPENROUTER_FALLBACK_MODEL_ID=MODEL,
     )
 
     with pytest.raises(ValueError):
         build_provider_router(settings)
+
+
+def test_router_allows_openrouter_primary_and_fallback_with_different_models() -> None:
+    settings = AIProviderSettings(
+        _env_file=None,
+        AI_PROVIDER="openrouter",
+        AI_FALLBACK_PROVIDER="openrouter",
+        OPENROUTER_API_KEY=KEY,
+        OPENROUTER_MODEL_ID="google/gemini-3.1-flash-lite",
+        OPENROUTER_FALLBACK_MODEL_ID=MODEL,
+    )
+
+    router = build_provider_router(settings)
+
+    assert router._primary.name == "openrouter:google/gemini-3.1-flash-lite"
+    assert router._fallback is not None
+    assert router._fallback.name == f"openrouter:{MODEL}"
