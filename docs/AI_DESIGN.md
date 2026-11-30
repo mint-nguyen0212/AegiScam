@@ -43,7 +43,7 @@ Quy tắc gốc: `.kiro/steering/kiro.md`. Chi tiết task: `docs/tasks/BRO_TASK
 
 Chưa chốt cuối. Quyết định provider chat và số chiều thuộc B-06 (28/11).
 
-Đã triển khai (B-04, PR #18 và #17, chưa merge):
+Đã triển khai (B-04, PR #18 và #17, đã merge):
 - Cấu trúc: `ProviderRouter` (triển khai `LLMProvider`) gọi `GenerationProvider` chính và dự phòng, và gọi `VoyageEmbedder` cho `embed()`.
 - Chuyển dự phòng chỉ khi lỗi là throttle, timeout hoặc unavailable (D4). Cấu hình sai (401, 403) và đầu ra sai schema không chuyển. Đầu ra sai schema được thử lại cùng provider tối đa 2 lần.
 - `embed()` không bao giờ dự phòng. Lỗi được ném ra để pipeline bỏ bước so khớp và đặt cờ `matching_unavailable`.
@@ -62,7 +62,7 @@ Chưa có. Prompt sẽ nằm ở `backend/app/ai/prompts/` theo phiên bản (`g
 
 ## 4. Eval
 
-Chưa có. Bộ eval dev/test sinh ở B-05. Benchmark ở B-06. Không chạy tuning bằng tập test (chỉ dùng ở B-13).
+Bộ eval dev/test (100 mẫu) có từ B-05, xem mục 5. Benchmark ở B-06 chưa chạy. Không chạy tuning bằng tập test (chỉ dùng ở B-13).
 
 Smoke test provider (B-04, không phải bộ eval). Chạy tay bằng `eval/bedrock_smoke.py`, dữ liệu giả lập:
 - `--provider gemini`, 28/11/2026 19:09, exit 0: (b) chat PASS; (c) trích JSON từ ảnh giả lập PASS; (d) tool-use đúng schema PASS; (e) embedding Voyage PASS, `voyage-4-lite`, dim 1024; (g) độ trễ trung bình 3 lượt chat 730 ms. (a) SKIP vì chạy trong CloudShell. (f) SKIP vì Guardrail kiểm ở Lambda.
@@ -70,7 +70,25 @@ Smoke test provider (B-04, không phải bộ eval). Chạy tay bằng `eval/bed
 
 ## 5. Dữ liệu
 
-Chưa có. Dữ liệu giả lập (campaign, thực thể, ảnh, mẫu eval) thuộc B-05. Mọi bản ghi giả lập có `is_sample=true`. Domain dùng TLD `.example`. Số điện thoại và tài khoản là mẫu giả rõ ràng.
+B-05 đã xong (ngày 30/11/2026, PR #22, #23, #24). Dữ liệu giả lập do người dùng tự viết. LLM không sinh mẫu và không gán nhãn. Mọi bản ghi giả lập có `is_sample=true`. Domain dùng TLD `.example`. Số điện thoại và tài khoản là mẫu giả rõ ràng.
+
+| Thành phần | Số lượng | Đường dẫn |
+|---|---|---|
+| Taxonomy (nhóm kịch bản) | 8 | `data/sample/campaigns/taxonomy.json` |
+| Campaign giả lập | 8 | `data/sample/campaigns/campaigns.sample.json` |
+| Thực thể Blocklist giả lập | 28 (domain 12, phone 8, bank_account 8; `reported` 20, `pending_verification` 8) | `data/sample/campaigns/blocklist_entities.sample.json` |
+| Mẫu eval | 100 (10 nhóm × 10), `reviewed=true` 100/100 | `data/sample/eval/dev/dev.jsonl` (70), `data/sample/eval/test/test.jsonl` (30) |
+| Ảnh chat giả lập | 27 (dev 18, test 9) | `data/sample/images/*.png` |
+
+Bằng chứng: `python data/sample/eval/gen/validate_dataset.py --require-reviewed` (chạy từ gốc repo) cho kết quả 0 lỗi, 0 cảnh báo, PASS. `backend/tests/ai/test_data_factory.py`: 37 passed.
+
+Quyết định dữ liệu chính:
+- `sample_id` dùng dạng gạch ngang (ví dụ `known-001`). Ảnh đặt tên `<sample_id>_<n>.png`, sinh bằng `data/sample/eval/gen/render_chat_image.py` theo `data/sample/eval/gen/image_specs.json`. Font Noto Sans (OFL) ở `eval/assets/fonts/`.
+- Mỗi kiểu ứng dụng (Zalo, Messenger, SMS, Telegram, Trình duyệt) có bố cục riêng. Ảnh không dùng logo hay màu thương hiệu thật.
+- `expected_blocklist` dùng `blocklist_status`. Domain dùng loại lookup `url`. Thực thể không có trong fixture phải có `no_report_found` (DATA_MAU §6.5). Validator được sửa theo quy tắc này, không nới lỏng.
+- `display_value` do loader của T-06 sinh. `requested_actions` nằm trong `campaigns` (contract PR #23).
+- Các mẫu `insufficient_evidence` như insuff-007 và insuff-010 có chủ ý: nội dung chưa đủ để xác định là lừa đảo.
+- `generate_samples.py` đã bỏ, không dùng.
 
 ## 6. Quyền riêng tư
 
@@ -91,7 +109,7 @@ Hiện chưa có mã nguồn thực thi các quy tắc trên (B-07).
 - Blocklist `no_report_found` không đồng nghĩa an toàn. UI phải nói rõ điều này.
 - `novel_candidate` chỉ là ứng viên cần người xem xét, không phải campaign đã xác nhận.
 - AI hỗ trợ ra quyết định, không thay thế xác minh của con người.
-- Chi phí Bedrock chưa có trần ở phía AWS vì không dùng reserved concurrency (K1). Trần nằm ở bộ đếm ngày trong backend (T-04, chưa làm) và cờ `bedrock_enabled`. Giới hạn đồng thời 2 chỉ đúng với một instance Render.
+- Chi phí Bedrock chưa có trần ở phía AWS vì không dùng reserved concurrency (K1). Trần nằm ở bộ đếm ngày trong backend và cờ `bedrock_enabled`. T-04 đã merge (PR #25) nhưng chưa nối `PgAiBudget` vào router, nên trần chưa có hiệu lực. Giới hạn đồng thời 2 chỉ đúng với một instance Render.
 
 ## 8. AWS
 
@@ -100,13 +118,14 @@ Hiện chưa có mã nguồn thực thi các quy tắc trên (B-07).
 - Kết quả các model: Gồm có amazon.nova-2-lite-v1:0 (Nova 2 Lite), amazon.nova-pro-v1:0 (Nova Pro), amazon.nova-lite-v1:0 (Nova Lite), amazon.nova-micro-v1:0 (Nova Micro)
 - Model cần dùng: Nova Lite. Chưa xác nhận trên console của sandbox.
 - Lambda `aegis-bedrock-proxy`: mã đã viết ở `aws/lambda_proxy/` (PR #17), **chưa deploy**. Deploy là `[HUMAN]`, xem `aws/lambda_proxy/README.md`. Bedrock: chưa kiểm được (28/11/2026 19:09).
-- Quyết định K1 (29/11/2026): không dùng reserved concurrency cho Lambda. Account sandbox có unreserved 10, AWS yêu cầu unreserved tối thiểu 100 khi có reserved, và sandbox không cho xin tăng quota. Thay bằng: bộ đếm ngày (`BEDROCK_DAILY_CALL_LIMIT`, tính theo GMT+7, bảng `ai_usage_daily`), cờ `bedrock_enabled` (bảng `ai_controls`), concurrency 2 trong backend, và khóa `x-aegis-key`. Kill switch: đặt `bedrock_enabled=false`, hoặc đổi `AEGIS_KEY` trên Lambda rồi đổi `BEDROCK_PROXY_SECRET` trên Render. Việc triển khai bảng đếm thuộc T-04 (TEAMMATE_TASKS.md).
+- Quyết định K1 (29/11/2026): không dùng reserved concurrency cho Lambda. Account sandbox có unreserved 10, AWS yêu cầu unreserved tối thiểu 100 khi có reserved, và sandbox không cho xin tăng quota. Thay bằng: bộ đếm ngày (`BEDROCK_DAILY_CALL_LIMIT`, tính theo GMT+7, bảng `ai_usage_daily`), cờ `bedrock_enabled` (bảng `ai_controls`), concurrency 2 trong backend, và khóa `x-aegis-key`. Kill switch: đặt `bedrock_enabled=false`, hoặc đổi `AEGIS_KEY` trên Lambda rồi đổi `BEDROCK_PROXY_SECRET` trên Render. Migration bảng đếm đã merge ở T-04 (PR #25). Chưa nối vào router và chưa migrate trên Supabase thật (`[HUMAN]`).
 
 ## 9. Nhật ký task
 
 | Task | Ngày | Nhánh | PR | Bằng chứng | Trạng thái | Ghi chú |
 |---|---|---|---|---|---|---|
 | B-01 | 27–28/11/2026 | `feature/ai-bootstrap` | #2 (squash merge, `23b86f2`) | `pytest -q -m "not bedrock and not integration"`: 11 passed, exit 0. `ruff check .`: All checks passed. `ruff format --check .`: 13 files already formatted. CI trên PR #2: backend, frontend, gitleaks đều pass. Danh sách model từ `list-foundation-models` do Bro xác nhận (28/11). | Xong | Còn mở, không chặn việc đóng B-01: (1) `BEDROCK_PROXY_URL` và `BEDROCK_PROXY_SECRET` điền khi Lambda B-04 có. (2) Embedding đổi sang Voyage, chờ PR #3. (3) Teammate thêm `asyncio_default_fixture_loop_scope` vào `pyproject.toml`. |
-| B-02 | 28/11/2026 | `feature/contract-ai-schemas` | #5 (label `contract`, chờ Teammate review) | `pytest -q -m "not bedrock and not integration"`: 51 passed, exit 0 (gồm 40 test contract). `ruff check .`: All checks passed. `ruff format --check .`: 19 files already formatted. `AnalysisResult.model_json_schema()['title']`: in `AnalysisResult`. CI trên PR #5: backend, frontend, gitleaks đều pass. Quét khóa trên diff: 0 kết quả. | Chờ merge | Điểm còn mở: (1) Teammate review và merge PR #5 vì đụng vùng chung. (2) PR 1113 dòng, vượt mức khoảng 400 dòng; gộp vì ví dụ JSON và test phụ thuộc schema. (3) Trễ so với lịch 26–27/11, B-03 và B-04 đang chờ. (4) Đã sửa ở PR #7: B-01, B-04, B-06, B-09 chuyển sang Voyage `voyage-4-lite`. (5) Đã sửa 4 điểm schema sau rà soát (embedding_model/dim, shared_points/different_points, Period, default_factory) trong commit `ff9abda`, đã merge `dev` vào nhánh. |
+| B-02 | 28/11/2026 | `feature/contract-ai-schemas` | #5 (label `contract`, merged `0934020`) | `pytest -q -m "not bedrock and not integration"`: 51 passed, exit 0 (gồm 40 test contract). `ruff check .`: All checks passed. `ruff format --check .`: 19 files already formatted. `AnalysisResult.model_json_schema()['title']`: in `AnalysisResult`. CI trên PR #5: backend, frontend, gitleaks đều pass. Quét khóa trên diff: 0 kết quả. | Đã merge | Điểm còn mở: (1) Đã merge PR #5 (`0934020`, 28/11/2026). (2) PR 1113 dòng, vượt mức khoảng 400 dòng; gộp vì ví dụ JSON và test phụ thuộc schema. (3) Trễ so với lịch 26–27/11, B-03 và B-04 đang chờ. (4) Đã sửa ở PR #7: B-01, B-04, B-06, B-09 chuyển sang Voyage `voyage-4-lite`. (5) Đã sửa 4 điểm schema sau rà soát (embedding_model/dim, shared_points/different_points, Period, default_factory) trong commit `ff9abda`, đã merge `dev` vào nhánh. |
 | B-03 | 28/11/2026 | `feature/ai-stub-pipeline` | #12 (merged, `9707ec2`) | `pytest -q -m "not bedrock and not integration"`: 77 passed, exit 0 (gồm 26 test B-03 trong `tests/ai/test_stub_pipeline.py`). `ruff check .`: All checks passed. `ruff format --check .`: 22 files already formatted. Quét khóa trên diff: 0 kết quả. | Đã merge, chờ T-05 gọi thật | Nhánh đã merge `origin/dev` (`15a3d40`) để cập nhật. Điểm còn mở: (1) Teammate gọi thật `build_pipeline` khi làm T-05. (2) `build_pipeline(mode="real")` ném `NotImplementedError` đến B-08, nên không đặt `AI_MODE=real` trước đó. (3) Fixture stub là bản sao của `docs/contracts/examples/analysis_*.json`, có test kiểm tra đồng bộ. |
-| B-04 | 28/11/2026 | `feature/ai-providers` (PR #18), `feature/ai-bedrock-lambda` (PR #17) | #18 (provider, router, smoke), #17 (Lambda, vùng chung) | PR #18 (sau merge `origin/dev` 7810e18): `pytest -q -m "not bedrock and not integration"`: 264 passed, exit 0. `ruff check .`: All checks passed. `ruff format --check .`: sạch. PR #17 (sau merge `origin/dev` và sửa logger): suite đầy đủ 215 passed, gồm 29 test Lambda. CI PR #17 từng đỏ ở `test_middleware_logging` do root logger, đã sửa. `python eval/bedrock_smoke.py --provider gemini` (28/11 19:09): (b), (c), (d), (e), (g) PASS, exit 0. `--provider bedrock`: chưa kiểm được. Quét `AKIA\|AIza\|sk-\|PRIVATE KEY` trên diff hai PR: 0 kết quả. | Chờ merge | Điểm còn mở: (1) Lambda chưa deploy, `[HUMAN]`. (2) Bedrock chờ xác minh tài khoản. Chưa kiểm được `toolChoice` ép tool và JSON schema có `$defs` trên Nova Lite. (3) Cổng G0 trượt, dev đặt `AI_PROVIDER=gemini` (PR #17). (4) PR #18 khoảng 1.940 dòng, vượt guideline 400. (5) Dòng B-02 và B-03 ở trên còn ghi "chờ merge", nhưng `origin/dev` đã có PR #5 và #12. |
+| B-04 | 28/11/2026 | `feature/ai-providers` (PR #18), `feature/ai-bedrock-lambda` (PR #17) | #18 (provider, router, smoke), #17 (Lambda, vùng chung) | PR #18 (sau merge `origin/dev` 7810e18): `pytest -q -m "not bedrock and not integration"`: 264 passed, exit 0. `ruff check .`: All checks passed. `ruff format --check .`: sạch. PR #17 (sau merge `origin/dev` và sửa logger): suite đầy đủ 215 passed, gồm 29 test Lambda. CI PR #17 từng đỏ ở `test_middleware_logging` do root logger, đã sửa. `python eval/bedrock_smoke.py --provider gemini` (28/11 19:09): (b), (c), (d), (e), (g) PASS, exit 0. `--provider bedrock`: chưa kiểm được. Quét `AKIA\|AIza\|sk-\|PRIVATE KEY` trên diff hai PR: 0 kết quả. | Đã merge (`8573bcb`, `675dee0`), Lambda chưa deploy | Điểm còn mở: (1) Lambda chưa deploy, `[HUMAN]`. (2) Bedrock chờ xác minh tài khoản. Chưa kiểm được `toolChoice` ép tool và JSON schema có `$defs` trên Nova Lite. (3) Cổng G0 trượt, dev đặt `AI_PROVIDER=gemini` (PR #17). (4) PR #18 khoảng 1.940 dòng, vượt guideline 400. (5) Đã merge: #17 (`8573bcb`), #18 (`675dee0`). |
+| B-05 | 30/11/2026 | `feature/ai-data-factory` | #22 (code và dữ liệu, merged `ffafce5`), #23 (contract `requested_actions`, merged `52b8673`), #24 (tick và duyệt tay, merged `fb5725f`) | `python data/sample/eval/gen/validate_dataset.py --require-reviewed`: 0 lỗi, 0 cảnh báo, PASS (chạy lại trên `origin/dev` ngày 30/11/2026). `backend/tests/ai/test_data_factory.py`: 37 passed. 27 PNG trong `data/sample/images/`. 100 mẫu `reviewed=true`. | Xong | LLM không sinh mẫu, không gán nhãn. Validator sửa quy tắc `no_report_found` cho thực thể ngoài fixture (DATA_MAU §6.5), không nới lỏng. Mẫu insuff-007 và insuff-010 có text chủ ý chưa rõ là lừa đảo. Chi tiết ở mục 5. |
