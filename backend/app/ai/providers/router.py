@@ -175,6 +175,8 @@ def make_generation_provider(
     name: str,
     settings: AIProviderSettings,
     budget: CallBudget | None = None,
+    *,
+    openrouter_model_id: str | None = None,
 ) -> GenerationProvider:
     """Dựng provider sinh nội dung theo tên: `bedrock`, `gemini` hoặc `openrouter`.
 
@@ -199,7 +201,10 @@ def make_generation_provider(
         api_key = _secret(settings.OPENROUTER_API_KEY)
         if not api_key:
             raise ProviderConfigError("Thiếu OPENROUTER_API_KEY")
-        return OpenRouterProvider(api_key=api_key, model_id=settings.OPENROUTER_MODEL_ID)
+        return OpenRouterProvider(
+            api_key=api_key,
+            model_id=openrouter_model_id or settings.OPENROUTER_MODEL_ID,
+        )
     raise ValueError(
         f"provider không hợp lệ: {name!r} (chỉ nhận 'bedrock', 'gemini' hoặc 'openrouter')"
     )
@@ -213,10 +218,21 @@ def build_provider_router(
     """Dựng router từ cấu hình. Lỗi cấu hình được ném ngay khi dựng, không đợi lúc gọi."""
     primary_name = settings.AI_PROVIDER
     fallback_name = settings.AI_FALLBACK_PROVIDER or None
-    if fallback_name == primary_name:
+    same_kind = fallback_name == primary_name
+    same_openrouter_model = settings.OPENROUTER_FALLBACK_MODEL_ID == settings.OPENROUTER_MODEL_ID
+    if same_kind and (primary_name != "openrouter" or same_openrouter_model):
         raise ValueError("AI_FALLBACK_PROVIDER không được trùng AI_PROVIDER")
     primary = make_generation_provider(primary_name, settings, budget)
-    fallback = make_generation_provider(fallback_name, settings, budget) if fallback_name else None
+    fallback = (
+        make_generation_provider(
+            fallback_name,
+            settings,
+            budget,
+            openrouter_model_id=settings.OPENROUTER_FALLBACK_MODEL_ID,
+        )
+        if fallback_name
+        else None
+    )
     embedder = VoyageEmbedder(
         api_key=_secret(settings.VOYAGE_API_KEY),
         model_id=settings.VOYAGE_MODEL_ID,
