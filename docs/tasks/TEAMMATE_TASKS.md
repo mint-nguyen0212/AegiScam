@@ -172,10 +172,10 @@ File này do Teammate sở hữu. Chỉ sửa file này để tick tiến độ.
 
 **Tiêu chí hoàn thành**
 - [ ] `python backend/scripts/migrate.py --dry-run` liệt kê migration; chạy thật thành công trên Supabase (`[HUMAN]` xác nhận và dán kết quả).
-- [ ] Bucket `evidence` ở chế độ private (xác nhận bằng cách thử truy cập URL công khai và bị từ chối).
+- [x] Bucket `evidence` ở chế độ private (xác nhận bằng cách thử truy cập URL công khai và bị từ chối). *Bằng chứng (30/11/2026): Storage API trả `public: false` cho bucket `evidence`; URL public ẩn danh trả 400 `Bucket not found`; `backend/scripts/ensure_bucket.py` in `exists (private)`.*
 - [ ] Test integration chạy tay xanh. Test unit xanh trong CI.
 - [ ] Bảng `ai_usage_daily` và `ai_controls` tồn tại; `allow_call` trả `False` khi vượt hạn mức hoặc khi `bedrock_enabled=false` (test integration chạy tay, dán kết quả vào PR).
-- [ ] PR có migration được Bro review rồi merge vào `dev`.
+- [ ] PR có migration được Bro review rồi merge vào `dev`. *(PR #25, chờ duyệt)*
 
 **Bàn giao:** schema DB cho T-05, T-06, T-10; `ReportReader` cho B-10, B-11.
 
@@ -500,3 +500,4 @@ File này do Teammate sở hữu. Chỉ sửa file này để tick tiến độ.
 |---|---|---|---|---|---|---|
 | T-02 | 28/11/2026 | `feature/contract-platform-schemas` | PR #13 (base `dev`, label `contract`) | `pytest` 110 passed, exit 0; `ruff` check và format exit 0; `openapi.json` có 11 path | Chờ Bro duyệt. CI PR #13 backend pass (3.12) | Thiếu 2 endpoint của Bro trong `openapi.json`. Chưa thêm 409/501/503 vào D11 (cần PR `contract` riêng). PR khoảng 3.500 dòng, trong đó `openapi.json` sinh tự động 2.071 dòng. |
 | T-03 | 28/11/2026 | `feature/be-foundation` | PR #15 (base `dev`, label `contract`) | `pytest` 186 passed; `ruff check` và `format --check` sạch; `python -c` in `9`; `export_openapi.py` 11 path; uvicorn thật: `/health` 503 (chưa có `DATABASE_URL`), `/api/outbreaks` 501 | Đã merge vào `dev` (PR #15). CI backend 3.12 pass | Chưa kiểm: Postgres thật (T-04). psycopg bị Windows Application Control chặn trên máy này, nên `/health` chưa ping DB thật. Mã 405 đang dùng `not_found`, chờ Bro quyết định mã riêng. PR khoảng 1.200 dòng, vượt 400. |
+| T-04 | 30/11/2026 | `feature/be-db-storage` | PR #25 (base `dev`, có vùng chung: migration) | `pytest -q -m "not bedrock and not integration"` 390 passed, 6 deselected; `ruff check` và `format --check` sạch; `pglast` parse 16 + 3 câu lệnh; `migrate.py --dry-run` liệt kê 2 migration, không ghi DB; `ensure_bucket.py`: `exists (private)` | Chờ Bro duyệt PR #25. Chưa merge | Chưa áp dụng migration lên Supabase (`[HUMAN]`). Test integration (6 ca) chưa chạy. CI chưa chạy trên PR. PR khoảng 1.840 dòng, vượt 400, có thể tách. Việc Bro: duyệt 2 file migration, xác nhận tên hàm `get_report`. |

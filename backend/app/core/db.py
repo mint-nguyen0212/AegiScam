@@ -8,6 +8,8 @@ import được khi driver chưa dùng được (ví dụ máy bị chính sách
 
 import asyncio
 import logging
+from functools import lru_cache
+from typing import Any
 
 logger = logging.getLogger("app.db")
 
@@ -20,6 +22,23 @@ def _select_one(database_url: str) -> bool:
     with psycopg.connect(database_url, connect_timeout=PING_TIMEOUT_SECONDS) as conn:
         row = conn.execute("SELECT 1").fetchone()
     return row is not None and row[0] == 1
+
+
+@lru_cache(maxsize=4)
+def get_sync_pool(database_url: str) -> Any:
+    """Pool kết nối đồng bộ dùng chung cho repository. Tạo lần đầu khi được gọi (lazy).
+
+    Trả Any để module này không import psycopg ở mức đầu file (xem docstring đầu file).
+    """
+    from psycopg_pool import ConnectionPool
+
+    return ConnectionPool(
+        database_url,
+        min_size=1,
+        max_size=5,
+        kwargs={"connect_timeout": 10},
+        open=True,
+    )
 
 
 async def ping_database(database_url: str | None) -> bool:
