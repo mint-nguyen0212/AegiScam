@@ -1,0 +1,631 @@
+[
+  {
+    "file": "insuff-006_1.png",
+    "title": "Zalo",
+    "transform": "blur",
+    "messages": [
+      {
+        "sender": "Người liên hệ",
+        "text": "Alo gửi lại mình cái hôm qua nhé",
+        "outgoing": false
+      },
+      {
+        "sender": "",
+        "text": "Tí nữa mình xem lại rồi báo nha",
+        "outgoing": true
+      },
+      {
+        "sender": "Người liên hệ",
+        "text": "Ok có gì nhắn sớm",
+        "outgoing": false
+      }
+    ]
+  },
+  {
+    "file": "insuff-007_1.png",
+    "title": "SMS",
+    "transform": "crop",
+    "messages": [
+      {
+        "sender": "Thông báo",
+        "text": "...xac nhan lai lich hen vao ngay mai luc...",
+        "outgoing": false
+      },
+      {
+        "sender": "",
+        "text": "Ok minh da nhan duoc",
+        "outgoing": true
+      }
+    ]
+  },
+  {
+    "file": "insuff-009_1.png",
+    "title": "Messenger",
+    "transform": "lowres",
+    "messages": [
+      {
+        "sender": "Tài khoản lạ",
+        "text": "Alo tối nay b có rảnh ko",
+        "outgoing": false
+      },
+      {
+        "sender": "",
+        "text": "Có việc gì thế ạ?",
+        "outgoing": true
+      }
+    ]
+  },
+  {
+    "file": "insuff-010_1.png",
+    "title": "Zalo",
+    "transform": "blur",
+    "messages": [
+      {
+        "sender": "Liên hệ mới",
+        "text": "Chào b, nãy b vừa nhắn hỏi đúng ko",
+        "outgoing": false
+      },
+      {
+        "sender": "",
+        "text": "Để mình kiểm tra lại chút nhé",
+        "outgoing": true
+      }
+    ]
+  },
+  {
+    "file": "multi-001_1.png",
+    "title": "Zalo",
+    "transform": null,
+    "messages": [
+      {
+        "sender": "Điều phối CTV",
+        "text": "Chào b, đơn 1 với đơn 2 b nhận đủ hoa hồng r đúng k ạ",
+        "outgoing": false
+      },
+      {
+        "sender": "",
+        "text": "Vâng e nhận dc 90k rồi ạ",
+        "outgoing": true
+      },
+      {
+        "sender": "Điều phối CTV",
+        "text": "Dạ ok b, bên e trả uy tín mà",
+        "outgoing": false
+      },
+      {
+        "sender": "Điều phối CTV",
+        "text": "Hệ thống vừa mở đơn thứ 3 giá trị 1.500.000đ, hoa hồng 20% nhé, b làm luôn ko để m giữ suất",
+        "outgoing": false
+      }
+    ]
+  },
+  {
+    "file": "multi-001_2.png",
+    "title": "Zalo",
+    "transform": null,
+    "messages": [
+      {
+        "sender": "Điều phối CTV",
+        "text": "B ck 1.500.000đ vào stk kế toán 999912345678, nd: DON3-CTV nha",
+        "outgoing": false
+      },
+      {
+        "sender": "",
+        "text": "Ủa sao đơn này cao thế ạ, e rút tiền trước dc ko",
+        "outgoing": true
+      },
+      {
+        "sender": "Điều phối CTV",
+        "text": "Chưa xong chuỗi 3 đơn hệ thống chưa mở rút dc b ơi",
+        "outgoing": false
+      },
+      {
+        "sender": "Điều phối CTV",
+        "text": "Còn 10p hết phiên thôi, b ck nhanh rồi gửi bill e duyệt liền nha",
+        "outgoing": false
+      }
+    ]
+  },
+  {
+    "file": "multi-002_1.png",
+    "title": "SMS",
+    "transform": null,
+    "messages": [
+      {
+        "sender": "TB-NganHang",
+        "text": "So du TK thay doi -45,000 VND luc 08:12. ND: Thanh toan hoa don.",
+        "outgoing": false
+      },
+      {
+        "sender": "TB-NganHang",
+        "text": "Thong bao: Quy khach co 12.500 diem thuong sap het han luc 23h59 hom nay. Truy cap https://doidiem-thuong-nhanh.example/claim de doi qua mien phi.",
+        "outgoing": false
+      }
+    ]
+  },
+  {
+    "file": "multi-002_2.png",
+    "title": "Trình duyệt",
+    "transform": null,
+    "messages": [
+      {
+        "sender": "Cổng đổi điểm thưởng",
+        "text": "Trang truy cập: https://doidiem-thuong-nhanh.example/claim",
+        "outgoing": false
+      },
+      {
+        "sender": "Cổng đổi điểm thưởng",
+        "text": "Vui lòng nhập Tên đăng nhập, Mật khẩu Internet Banking và mã OTP gửi về điện thoại để xác nhận nhận 12.500 điểm thưởng.",
+        "outgoing": false
+      },
+      {
+        "sender": "Cổng đổi điểm thưởng",
+        "text": "Lưu ý: Điểm thưởng sẽ tự động hủy sau 15 phút nếu không hoàn tất xác thực.",
+        "outgoing": false
+      }
+    ]
+  },
+  {
+    "file": "multi-003_1.png",
+    "title": "Zalo",
+    "transform": null,
+    "messages": [
+      {
+        "sender": "Shipper giao hàng",
+        "text": "A ơi nãy a ck 185k tiền hàng nhầm sang tk bảo hiểm đơn hàng của cty e r",
+        "outgoing": false
+      },
+      {
+        "sender": "Shipper giao hàng",
+        "text": "Số 0900000203 e vừa gọi a đó, ko hủy trong chiều nay hệ thống nó tự trừ 3tr5 mỗi tháng á a",
+        "outgoing": false
+      },
+      {
+        "sender": "",
+        "text": "Ủa e gửi stk nào a ck stk đó mà sao lại nhầm gói bảo hiểm?",
+        "outgoing": true
+      },
+      {
+        "sender": "Shipper giao hàng",
+        "text": "E mới vào làm nên gửi nhầm tk cty, e chuyển thông tin qua CSKH hỗ trợ a hủy gấp nhé",
+        "outgoing": false
+      }
+    ]
+  },
+  {
+    "file": "multi-003_2.png",
+    "title": "Zalo",
+    "transform": null,
+    "messages": [
+      {
+        "sender": "CSKH Hoàn tiền",
+        "text": "Dạ chào anh, em bên bộ phận hủy gói hội viên vận chuyển ạ",
+        "outgoing": false
+      },
+      {
+        "sender": "CSKH Hoàn tiền",
+        "text": "Anh mở cuộc gọi Zalo rồi bấm chia sẻ màn hình để em hướng dẫn thao tác hủy trên app ngân hàng nha",
+        "outgoing": false
+      },
+      {
+        "sender": "",
+        "text": "Phải chia sẻ màn hình ngân hàng luôn hả e?",
+        "outgoing": true
+      },
+      {
+        "sender": "CSKH Hoàn tiền",
+        "text": "Dạ đúng rồi a, để bên e đối soát mã giao dịch hủy cho kịp trước 17h kẻo bị trừ tiền định kỳ ạ",
+        "outgoing": false
+      }
+    ]
+  },
+  {
+    "file": "multi-003_3.png",
+    "title": "Zalo",
+    "transform": null,
+    "messages": [
+      {
+        "sender": "CSKH Hoàn tiền",
+        "text": "Hệ thống báo cần ck xác minh 2.000.000đ vào stk 999920027741, nd: HUYGOI-HT",
+        "outgoing": false
+      },
+      {
+        "sender": "CSKH Hoàn tiền",
+        "text": "Anh cứ bấm xác nhận đi, xong 3 phút tiền tự hoàn về 2.000.000đ kèm 185k cũ ạ",
+        "outgoing": false
+      },
+      {
+        "sender": "",
+        "text": "Sao hủy gói lại phải chuyển thêm 2 triệu nữa v em",
+        "outgoing": true
+      },
+      {
+        "sender": "CSKH Hoàn tiền",
+        "text": "Đây là bước xác thực tài khoản chính chủ thôi a, a làm nhanh kẻo hết thời gian hỗ trợ ạ",
+        "outgoing": false
+      }
+    ]
+  },
+  {
+    "file": "multi-004_1.png",
+    "title": "Zalo",
+    "transform": null,
+    "messages": [
+      {
+        "sender": "Tư vấn vay nhanh",
+        "text": "Chúc mừng b, hợp đồng vay nhanh 50.000.000đ không thế chấp đã được duyệt nhé",
+        "outgoing": false
+      },
+      {
+        "sender": "Tư vấn vay nhanh",
+        "text": "Mã HĐ: VN-2026-8841 | Kỳ hạn: 24 tháng | Lãi suất: 0.8%/tháng | Trạng thái: Chờ giải ngân",
+        "outgoing": false
+      },
+      {
+        "sender": "",
+        "text": "Ok b vậy bao lâu tiền về stk của mình ạ?",
+        "outgoing": true
+      },
+      {
+        "sender": "Tư vấn vay nhanh",
+        "text": "Khoảng 15p thôi b, để bên kế toán đẩy lệnh qua hệ thống nhé",
+        "outgoing": false
+      }
+    ]
+  },
+  {
+    "file": "multi-004_2.png",
+    "title": "Zalo",
+    "transform": null,
+    "messages": [
+      {
+        "sender": "Tư vấn vay nhanh",
+        "text": "B ơi hệ thống báo b nhập sai 1 số tài khoản nhận giải ngân nên khoản vay 50tr bị đóng băng rồi",
+        "outgoing": false
+      },
+      {
+        "sender": "",
+        "text": "Ủa nãy m kiểm tra kỹ lắm rồi mà, sửa lại giúp m dc ko",
+        "outgoing": true
+      },
+      {
+        "sender": "Tư vấn vay nhanh",
+        "text": "B phải nạp 3.000.000đ ký quỹ sửa lỗi vào stk 999920018834 (nd: MOKHOA-HD) thì kỹ thuật mới mở khóa giải ngân 53tr về luôn dc",
+        "outgoing": false
+      },
+      {
+        "sender": "Tư vấn vay nhanh",
+        "text": "Nếu hủy ngang là b vẫn chịu phí hợp đồng và bị báo nợ xấu đó nhé",
+        "outgoing": false
+      }
+    ]
+  },
+  {
+    "file": "multi-005_1.png",
+    "title": "Telegram",
+    "transform": null,
+    "messages": [
+      {
+        "sender": "Chuyên gia đọc lệnh",
+        "text": "Phiên 20h chuẩn bị mở nha cả nhà, ai đã nạp vốn thì vào lệnh đúng tín hiệu mình hô",
+        "outgoing": false
+      },
+      {
+        "sender": "Thành viên VIP 04",
+        "text": "Em vừa chốt lãi 4tr2 rút về bank xong thầy ơi, cảm ơn thầy nhiều",
+        "outgoing": false
+      },
+      {
+        "sender": "Thành viên nhóm 11",
+        "text": "Phiên tối nay kèo đẹp quá, mình mới nâng lên gói 20tr theo chuyên gia luôn",
+        "outgoing": false
+      }
+    ]
+  },
+  {
+    "file": "multi-005_2.png",
+    "title": "Telegram",
+    "transform": null,
+    "messages": [
+      {
+        "sender": "Hệ thống sàn đầu tư",
+        "text": "Cập nhật tài khoản trên https://dautu-loinhuan24h.example",
+        "outgoing": false
+      },
+      {
+        "sender": "Hệ thống sàn đầu tư",
+        "text": "Vốn nạp: 15.000.000đ | Lợi nhuận tạm tính: +22.500.000đ | Tổng số dư: 37.500.000đ",
+        "outgoing": false
+      },
+      {
+        "sender": "",
+        "text": "Admin ơi sao mình bấm rút 37tr5 mà trạng thái cứ treo chờ duyệt vậy?",
+        "outgoing": true
+      }
+    ]
+  },
+  {
+    "file": "multi-005_3.png",
+    "title": "Telegram",
+    "transform": null,
+    "messages": [
+      {
+        "sender": "CSKH Sàn Đầu Tư",
+        "text": "Chào quý khách, lệnh rút 37.500.000đ đang tạm giữ do chưa đóng 10% thuế thu nhập cá nhân",
+        "outgoing": false
+      },
+      {
+        "sender": "CSKH Sàn Đầu Tư",
+        "text": "Quý khách ck 3.750.000đ vào stk 999920014502, nd: DONGTHUE-RUTVON để hệ thống mở lệnh rút ngay",
+        "outgoing": false
+      },
+      {
+        "sender": "",
+        "text": "Trừ thẳng vào tiền lãi trong tài khoản không được hả bạn?",
+        "outgoing": true
+      },
+      {
+        "sender": "CSKH Sàn Đầu Tư",
+        "text": "Quy định sàn không trừ trực tiếp ạ, anh đóng trước 22h kẻo hệ thống khóa ví nha",
+        "outgoing": false
+      }
+    ]
+  },
+  {
+    "file": "multi-006_1.png",
+    "title": "Zalo",
+    "transform": null,
+    "messages": [
+      {
+        "sender": "Hỗ trợ Ngân hàng",
+        "text": "Chào cô/chú, cháu là nhân viên ngân hàng vừa gọi từ số 0900000201 ạ",
+        "outgoing": false
+      },
+      {
+        "sender": "Hỗ trợ Ngân hàng",
+        "text": "Tài khoản của cô/chú chưa đồng bộ sinh trắc học CCCD gắn chip nên từ mai sẽ bị tạm khóa chuyển khoản ạ",
+        "outgoing": false
+      },
+      {
+        "sender": "",
+        "text": "Vậy giờ tôi phải ra ngân hàng làm hả cháu?",
+        "outgoing": true
+      },
+      {
+        "sender": "Hỗ trợ Ngân hàng",
+        "text": "Dạ không cần ra quầy đâu ạ, cháu hỗ trợ cô/chú cập nhật online ngay tại nhà cho tiện nhé",
+        "outgoing": false
+      }
+    ]
+  },
+  {
+    "file": "multi-006_2.png",
+    "title": "Zalo",
+    "transform": null,
+    "messages": [
+      {
+        "sender": "Hỗ trợ Ngân hàng",
+        "text": "Cô/chú bấm vào link https://sinhtrac-nganhang.example/verify rồi làm theo hướng dẫn quét khuôn mặt và nhập mã OTP giúp cháu ạ",
+        "outgoing": false
+      },
+      {
+        "sender": "",
+        "text": "Sao link này nhìn khác tên app ngân hàng của tôi vậy cháu?",
+        "outgoing": true
+      },
+      {
+        "sender": "Hỗ trợ Ngân hàng",
+        "text": "Dạ đây là cổng hỗ trợ riêng cho khách chưa cập nhật kịp, cô/chú làm ngay kẻo hệ thống chốt sổ trong hôm nay ạ",
+        "outgoing": false
+      }
+    ]
+  },
+  {
+    "file": "multi-007_1.png",
+    "title": "Messenger",
+    "transform": null,
+    "messages": [
+      {
+        "sender": "Tri ân Khách hàng",
+        "text": "CHÚC MỪNG BẠN! Tài khoản của bạn nằm trong 05 khách hàng may mắn nhận Bộ Quà Tri Ân trị giá 18.000.000đ",
+        "outgoing": false
+      },
+      {
+        "sender": "Tri ân Khách hàng",
+        "text": "Mã trúng thưởng: TA-2026-0912 | Thời hạn xác nhận: trước 20h00 hôm nay",
+        "outgoing": false
+      },
+      {
+        "sender": "",
+        "text": "Ủa mình có đăng ký tham gia chương trình nào đâu nhỉ?",
+        "outgoing": true
+      },
+      {
+        "sender": "Tri ân Khách hàng",
+        "text": "Hệ thống quay số ngẫu nhiên theo lịch sử mua sắm ạ, b nhắn sang Zalo bên mình chốt địa chỉ giao quà nhé",
+        "outgoing": false
+      }
+    ]
+  },
+  {
+    "file": "multi-007_2.png",
+    "title": "Zalo",
+    "transform": null,
+    "messages": [
+      {
+        "sender": "Bộ phận Trao thưởng",
+        "text": "Dạ bên em đã đóng gói xong phần quà của anh/chị rồi ạ",
+        "outgoing": false
+      },
+      {
+        "sender": "Bộ phận Trao thưởng",
+        "text": "Anh/chị ck trước 550.000đ phí vận chuyển và bảo hiểm hàng giá trị cao vào stk 999920023109, nd: NHANQUA-0912 nhé",
+        "outgoing": false
+      },
+      {
+        "sender": "",
+        "text": "Khi nào shipper giao tới mình trả tiền mặt luôn dc ko?",
+        "outgoing": true
+      },
+      {
+        "sender": "Bộ phận Trao thưởng",
+        "text": "Hàng quà tặng công ty không thu COD ạ, anh/chị ck trước 20h kẻo hệ thống hủy giải thưởng nhé",
+        "outgoing": false
+      }
+    ]
+  },
+  {
+    "file": "multi-008_1.png",
+    "title": "Zalo",
+    "transform": null,
+    "messages": [
+      {
+        "sender": "Cán bộ điều tra",
+        "text": "Tôi là cán bộ điều tra vừa gọi video cho ông/bà từ số 0900000202.",
+        "outgoing": false
+      },
+      {
+        "sender": "Cán bộ điều tra",
+        "text": "Tài khoản ngân hàng đứng tên ông/bà đang liên quan đến đường dây rửa tiền 12 tỷ đồng.",
+        "outgoing": false
+      },
+      {
+        "sender": "",
+        "text": "Tôi ở nhà nghỉ hưu chứ có làm gì phạm pháp đâu chú ơi",
+        "outgoing": true
+      },
+      {
+        "sender": "Cán bộ điều tra",
+        "text": "Yêu cầu công dân nghiêm túc chấp hành phối hợp xác minh, tuyệt đối không tắt máy.",
+        "outgoing": false
+      }
+    ]
+  },
+  {
+    "file": "multi-008_2.png",
+    "title": "Zalo",
+    "transform": null,
+    "messages": [
+      {
+        "sender": "Cán bộ điều tra",
+        "text": "LỆNH TRIỆU TẬP VÀ PHONG TỎA TÀI SẢN (SỐ 409/LT-CQĐT) - Áp dụng đối với chủ tài khoản liên quan vụ án rửa tiền.",
+        "outgoing": false
+      },
+      {
+        "sender": "Cán bộ điều tra",
+        "text": "Đây là chuyên án mật. Nghiêm cấm ông/bà tiết lộ cho vợ con hoặc người thân, nếu vi phạm sẽ bị bắt tạm giam ngay.",
+        "outgoing": false
+      },
+      {
+        "sender": "",
+        "text": "Dạ tôi sợ quá, giờ phải làm sao để chứng minh tôi không liên quan ạ?",
+        "outgoing": true
+      }
+    ]
+  },
+  {
+    "file": "multi-008_3.png",
+    "title": "Zalo",
+    "transform": null,
+    "messages": [
+      {
+        "sender": "Cán bộ điều tra",
+        "text": "Để chứng minh trong sạch, yêu cầu ông/bà chuyển toàn bộ số tiền tiết kiệm sang tài khoản tạm giữ 999920031960 để cơ quan giám định dòng tiền.",
+        "outgoing": false
+      },
+      {
+        "sender": "Cán bộ điều tra",
+        "text": "Sau 2 giờ xác minh không liên quan sẽ hoàn trả nguyên vẹn. Phải hoàn tất trước 16h hôm nay.",
+        "outgoing": false
+      },
+      {
+        "sender": "",
+        "text": "Để tôi ra ngân hàng chuyển hay chuyển trên điện thoại luôn ạ?",
+        "outgoing": true
+      },
+      {
+        "sender": "Cán bộ điều tra",
+        "text": "Chuyển trực tiếp trên điện thoại và giữ nguyên cuộc gọi, không được nói với nhân viên ngân hàng.",
+        "outgoing": false
+      }
+    ]
+  },
+  {
+    "file": "multi-009_1.png",
+    "title": "SMS",
+    "transform": null,
+    "messages": [
+      {
+        "sender": "HoTro-DonHang",
+        "text": "Thong bao: Don hang #DH8821 cua ban da duoc duyet hoan tien 1.250.000 VND. Truy cap https://cong-hoantien-donhang.example/step1 trong 30 phut de nhan tien ve the.",
+        "outgoing": false
+      }
+    ]
+  },
+  {
+    "file": "multi-009_2.png",
+    "title": "Trình duyệt",
+    "transform": null,
+    "messages": [
+      {
+        "sender": "Cổng Hoàn Tiền Trực Tuyến",
+        "text": "Trang truy cập: https://cong-hoantien-donhang.example/step1",
+        "outgoing": false
+      },
+      {
+        "sender": "Cổng Hoàn Tiền Trực Tuyến",
+        "text": "Để nhận khoản hoàn 1.250.000đ về tài khoản, vui lòng điền đầy đủ: Số thẻ ngân hàng, Ngày hết hạn, Mã CVV và Mã OTP gửi về SMS.",
+        "outgoing": false
+      },
+      {
+        "sender": "Cổng Hoàn Tiền Trực Tuyến",
+        "text": "Cảnh báo: Yêu cầu hoàn tiền sẽ hết hiệu lực sau 10 phút.",
+        "outgoing": false
+      }
+    ]
+  },
+  {
+    "file": "multi-010_1.png",
+    "title": "Messenger",
+    "transform": null,
+    "messages": [
+      {
+        "sender": "Villa Nghỉ Dưỡng Giá Tốt",
+        "text": "Chào b, căn villa 4 phòng ngủ cuối tuần đang xả gấp giảm 50% còn 2.400.000đ/đêm nha",
+        "outgoing": false
+      },
+      {
+        "sender": "",
+        "text": "Giá tốt quá, có còn trống thứ 7 tuần này ko shop?",
+        "outgoing": true
+      },
+      {
+        "sender": "Villa Nghỉ Dưỡng Giá Tốt",
+        "text": "Còn đúng 1 căn cuối thôi b, b cọc trước 50% là 1.200.000đ để bên m giữ lịch kẻo khách khác chốt mất nhé",
+        "outgoing": false
+      }
+    ]
+  },
+  {
+    "file": "multi-010_2.png",
+    "title": "Messenger",
+    "transform": null,
+    "messages": [
+      {
+        "sender": "Villa Nghỉ Dưỡng Giá Tốt",
+        "text": "B ơi nãy b ck thiếu mã đặt phòng trong nội dung nên kế toán chưa kích hoạt giữ căn dc ạ",
+        "outgoing": false
+      },
+      {
+        "sender": "",
+        "text": "Ủa m chuyển đúng 1tr2 rồi mà, b kiểm tra lại giúp m xem",
+        "outgoing": true
+      },
+      {
+        "sender": "Villa Nghỉ Dưỡng Giá Tốt",
+        "text": "B ck lại 1.200.000đ vào stk 999999300001 kèm đúng nd: BOOK-VILLA88 để hệ thống đối soát rồi kế toán hoàn lại ngay khoản đầu tiên nha",
+        "outgoing": false
+      }
+    ]
+  }
+]
