@@ -19,7 +19,7 @@ File này do Bro sở hữu. Chỉ sửa file này để tick tiến độ. Task
 | [x] | B-01 | AI workspace, môi trường, truy cập AWS | 26/11 | T-01 |
 | [x] | B-02 | Contract AI: enum, schema, Protocol, ví dụ JSON | 26–27/11 | T-01 |
 | [ ] | B-03 | StubPipeline và `build_pipeline` | 27/11 | B-02 |
-| [ ] | B-04 | Lớp provider: Gemini, Bedrock, router, smoke test | 27/11 | B-02 |
+| [x] | B-04 | Lớp provider: Gemini, Bedrock, router, smoke test | 27/11 | B-02 |
 | [x] | B-05 | Nhà máy dữ liệu v1 (campaign, mẫu eval, ảnh) | 27–28/11 | B-02, B-04 |
 | [ ] | B-06 | Benchmark và chốt provider/embedding | 28/11 | B-04, B-05 |
 | [ ] | B-07 | Quyền riêng tư: che PII, chống prompt injection | 28/11 | B-02 |
@@ -158,8 +158,8 @@ File này do Bro sở hữu. Chỉ sửa file này để tick tiến độ. Task
 **Tiêu chí hoàn thành**
 - [x] Test provider xanh, `ruff check .` sạch. (28/11/2026, sau khi merge `origin/dev` 7810e18: PR #18 `pytest -q -m "not bedrock and not integration"` 264 passed, exit 0; PR #17 `pytest` cùng lệnh 215 passed, exit 0, gồm 29 test Lambda; `ruff check .` All checks passed; `ruff format --check .` sạch. PR #17 từng đỏ ở CI do root logger, đã sửa và có test hồi quy)
 - [x] `python eval/bedrock_smoke.py --help` chạy được. Chạy thật với Gemini (`--provider gemini`), exit 0, bước (c) trích JSON từ ảnh giả lập PASS. (28/11/2026 19:09: (b), (c), (d), (e), (g) PASS; (a) SKIP vì chạy trong CloudShell; (f) SKIP vì kiểm ở cấu hình Lambda)
-- [ ] Nếu Bedrock đã sửa: `python eval/bedrock_smoke.py --provider bedrock` cho PASS ở mục (a) đến (e), ghi kết quả vào `docs/AI_DESIGN.md`. Nếu chưa: ghi "chưa kiểm được" kèm thời điểm. (chưa kiểm được, 28/11/2026 19:09: Lambda `aegis-bedrock-proxy` chưa deploy, Bedrock còn chờ xác minh tài khoản. Deploy là `[HUMAN]`, xem `aws/lambda_proxy/README.md`)
-- [ ] PR merge vào `dev`. (PR #17 và #18, chờ duyệt. PR #17 đụng vùng chung nên cần Teammate review)
+- [x] Nếu Bedrock đã sửa: `python eval/bedrock_smoke.py --provider bedrock` cho PASS ở mục (a) đến (e), ghi kết quả vào `docs/AI_DESIGN.md`. Nếu chưa: ghi "chưa kiểm được" kèm thời điểm. (30/11/2026, người dùng chạy và báo lại: (b), (c), (d), (e), (g) PASS; (a) SKIP, chạy tay trong CloudShell, thay bằng danh sách model của B-01 (28/11/2026); (f) SKIP, kiểm trong cấu hình Lambda. Chi tiết ở `docs/AI_DESIGN.md` mục 4.)
+- [x] PR merge vào `dev`. (PR #18 merged `675dee0`. PR #17 merged `8573bcb`, được Teammate duyệt (`thanhp297`). PR #18 không có review ghi nhận trên GitHub.)
 
 **Bàn giao:** `get_provider_router()` cho B-06, B-08.
 **Cổng G0 (12:00 28/11):** nếu `bedrock_smoke.py` chưa PASS thì đặt `AI_PROVIDER=gemini` trong `.env.example` (mặc định cho dev) và ghi quyết định vào `docs/AI_DESIGN.md`. Báo Bro. (Đã áp dụng trong PR #17, 28/11/2026 19:09 vì cổng trượt.)
