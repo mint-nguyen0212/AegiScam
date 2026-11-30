@@ -20,7 +20,7 @@ File này do Teammate sở hữu. Chỉ sửa file này để tick tiến độ.
 | [x] | T-01 | Repo, Git workflow, CI, khung thư mục | 26/11 | (không) |
 | [ ] | T-02 | Contract nền tảng: schema, OpenAPI, ví dụ JSON | 26–27/11 | T-01, B-02 |
 | [x] | T-03 | Backend nền tảng FastAPI + DI | 27/11 | T-01, T-02, B-02 |
-| [ ] | T-04 | DB, migration, Storage, repository báo cáo | 27/11 | T-03 |
+| [x] | T-04 | DB, migration, Storage, repository báo cáo | 27/11 | T-03 |
 | [ ] | T-07 | Frontend nền tảng, MSW, API client | 27/11 | T-01, T-02 |
 | [ ] | T-05 | API phân tích: upload nhiều ảnh, chạy nền, kết quả | 28/11 | T-04, B-03 |
 | [ ] | T-06 | Blocklist backend: chuẩn hóa, tra cứu, `EntityLookup`, seed | 28/11 | T-04 |
@@ -175,7 +175,7 @@ File này do Teammate sở hữu. Chỉ sửa file này để tick tiến độ.
 - [x] Bucket `evidence` ở chế độ private (xác nhận bằng cách thử truy cập URL công khai và bị từ chối). *Bằng chứng (30/11/2026): Storage API trả `public: false` cho bucket `evidence`; URL public ẩn danh trả 400 `Bucket not found`; `backend/scripts/ensure_bucket.py` in `exists (private)`.*
 - [x] Test integration chạy tay xanh. Test unit xanh trong CI. *Bằng chứng (30/11/2026): `pytest -m integration tests/db` 6 passed; CI trên PR #25: job `backend` SUCCESS, `gitleaks` SUCCESS.*
 - [x] Bảng `ai_usage_daily` và `ai_controls` tồn tại; `allow_call` trả `False` khi vượt hạn mức hoặc khi `bedrock_enabled=false` (test integration chạy tay, dán kết quả vào PR). *Bằng chứng (30/11/2026): hai bảng có trên DB, `ai_controls` có `bedrock_enabled = true`; test `test_ai_controls_seeded_and_budget_tables_exist` và `test_allow_call_enforces_limit_on_today_counter` PASSED. Nhánh `false` của cờ và trường hợp vượt hạn mức chỉ có test unit (`test_ai_budget.py`), chưa có test integration riêng cho cờ tắt.*
-- [ ] PR có migration được Bro review rồi merge vào `dev`. *(PR #25 đã merge vào `dev` lúc 08:29 UTC ngày 30/11. GitHub chưa ghi nhận review của Bro, cần xác nhận)*
+- [x] PR có migration được Bro review rồi merge vào `dev`. *Bằng chứng: PR #25 được Bro (`mint-nguyen0212`) APPROVED lúc 08:29:20 UTC ngày 30/11 trên commit `d5cb0d8`, merge vào `dev` lúc 08:29:31 UTC (commit `0ed8c58`).*
 
 **Bàn giao:** schema DB cho T-05, T-06, T-10; `ReportReader` cho B-10, B-11.
 
@@ -500,4 +500,4 @@ File này do Teammate sở hữu. Chỉ sửa file này để tick tiến độ.
 |---|---|---|---|---|---|---|
 | T-02 | 28/11/2026 | `feature/contract-platform-schemas` | PR #13 (base `dev`, label `contract`) | `pytest` 110 passed, exit 0; `ruff` check và format exit 0; `openapi.json` có 11 path | Chờ Bro duyệt. CI PR #13 backend pass (3.12) | Thiếu 2 endpoint của Bro trong `openapi.json`. Chưa thêm 409/501/503 vào D11 (cần PR `contract` riêng). PR khoảng 3.500 dòng, trong đó `openapi.json` sinh tự động 2.071 dòng. |
 | T-03 | 28/11/2026 | `feature/be-foundation` | PR #15 (base `dev`, label `contract`) | `pytest` 186 passed; `ruff check` và `format --check` sạch; `python -c` in `9`; `export_openapi.py` 11 path; uvicorn thật: `/health` 503 (chưa có `DATABASE_URL`), `/api/outbreaks` 501 | Đã merge vào `dev` (PR #15). CI backend 3.12 pass | Chưa kiểm: Postgres thật (T-04). psycopg bị Windows Application Control chặn trên máy này, nên `/health` chưa ping DB thật. Mã 405 đang dùng `not_found`, chờ Bro quyết định mã riêng. PR khoảng 1.200 dòng, vượt 400. |
-| T-04 | 30/11/2026 | `feature/be-db-storage` | PR #25 (base `dev`, có vùng chung: migration) | `pytest -q -m "not bedrock and not integration"` 390 passed, 6 deselected; `ruff check` và `format --check` sạch; `pglast` parse 16 + 3 câu lệnh; `migrate.py --dry-run` liệt kê 2 migration, không ghi DB; `ensure_bucket.py`: `exists (private)` | Đã merge vào `dev` lúc 08:29 UTC 30/11. Migration thật đã áp dụng, 6 test integration pass, CI backend pass. Chưa có review của Bro trên GitHub | PR khoảng 1.840 dòng, vượt 400. Cần Bro xác nhận review hai file migration và tên hàm `get_report` theo contract. |
+| T-04 | 30/11/2026 | `feature/be-db-storage` | PR #25 (base `dev`, có vùng chung: migration) | `pytest -q -m "not bedrock and not integration"` 390 passed, 6 deselected; `ruff check` và `format --check` sạch; `pglast` parse 16 + 3 câu lệnh; `migrate.py --dry-run` liệt kê 2 migration, không ghi DB; `ensure_bucket.py`: `exists (private)` | Hoàn thành. Đã merge vào `dev` (PR #25, Bro APPROVED). Migration thật đã áp dụng, 6 test integration pass, CI backend pass | PR khoảng 1.840 dòng, vượt 400. Tên hàm `get_report` theo contract. Cập nhật tiến độ ở PR #26 và PR này. |
