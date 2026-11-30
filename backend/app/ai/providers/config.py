@@ -23,7 +23,8 @@ class AIProviderSettings(BaseSettings):
     GEMINI_API_KEY: SecretStr | None = None
     GEMINI_MODEL_ID: str = "gemini-3.5-flash-lite"
     OPENROUTER_API_KEY: SecretStr | None = None
-    OPENROUTER_MODEL_ID: str = "mistralai/mistral-small-3.2-24b-instruct"
+    OPENROUTER_MODEL_ID: str = "google/gemini-3.1-flash-lite"
+    OPENROUTER_FALLBACK_MODEL_ID: str = "mistralai/mistral-small-3.2-24b-instruct"
 
     VOYAGE_API_KEY: SecretStr | None = None
     VOYAGE_MODEL_ID: str = "voyage-4-lite"

@@ -81,8 +81,6 @@ def _content_of(response: httpx.Response) -> str:
 
 
 class OpenRouterProvider:
-    name = "openrouter"
-
     def __init__(
         self,
         *,
@@ -99,6 +97,8 @@ class OpenRouterProvider:
             raise ProviderConfigError("Thiếu OPENROUTER_MODEL_ID")
         self._api_key = api_key
         self._model_id = model_id
+        # Tên gồm model id, để router phân biệt hai model OpenRouter (chính và dự phòng).
+        self.name = f"openrouter:{model_id}"
         self._retry_base = retry_base_seconds
         self._limiter = ConcurrencyLimiter(max_concurrency)
         self._client = httpx.AsyncClient(
