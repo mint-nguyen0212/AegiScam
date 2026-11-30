@@ -250,7 +250,7 @@ File này do Bro sở hữu. Chỉ sửa file này để tick tiến độ. Task
 - [x] File `eval/results/benchmark_<yyyymmdd>.md` tồn tại, có ít nhất Gemini và (nếu khả dụng) một model Bedrock, kèm embedding. *Bằng chứng (30/11/2026 16:59): `eval/results/benchmark_20261130.md` tồn tại; có 1 dòng Gemini (`gemini:gemini-3.5-flash-lite`), 1 dòng Bedrock, 2 dòng Voyage (`voyage-4-lite`, `voyage-4`, cả hai 1024 chiều). Lệnh benchmark cuối exit 0.*
 - [ ] `docs/AI_DESIGN.md` ghi quyết định, số chiều embedding, lý do. *Chờ: số liệu, đề xuất embedding `voyage-4-lite` 1024 và lý do đã ghi ở mục 2 và 4. Quyết định cuối (provider chính và embedding) là bước [HUMAN], Bro chưa xác nhận.*
 - [ ] Nếu đổi số chiều: PR `contract` đã mở và Teammate đã biết. *Chưa áp dụng: số chiều giữ 1024. Tiêu chí này giữ [ ] đến khi Bro xác nhận không đổi chiều.*
-- [ ] PR merge vào `dev`. *(PR chờ mở, chờ duyệt.)*
+- [ ] PR merge vào `dev`. *(PR #30, chờ duyệt. CI lúc 17:01 30/11/2026: backend, frontend, gitleaks đều pass. Chưa merge vì quyết định provider và embedding chờ Bro xác nhận.)*
 
 **Bàn giao:** quyết định provider + số chiều cho B-08, B-09, T-04.
 
