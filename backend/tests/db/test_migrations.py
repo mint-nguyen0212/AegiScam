@@ -82,9 +82,12 @@ def test_discover_rejects_duplicate_timestamp(tmp_path: Path) -> None:
         discover_migrations(tmp_path)
 
 
-def test_repo_migration_directory_is_valid_and_contains_init() -> None:
+def test_repo_migration_directory_is_valid_and_ordered() -> None:
     files = discover_migrations(REPO_MIGRATIONS)
-    assert [p.name for p in files] == ["202611301200_init.sql"]
+    assert [p.name for p in files] == [
+        "202611301200_init.sql",
+        "202611301230_ai_controls.sql",
+    ]
 
 
 def test_dry_run_reads_only_and_lists_pending(tmp_path: Path) -> None:
