@@ -50,6 +50,16 @@ class ExpiredReport(BaseModel):
     storage_paths: list[str]
 
 
+class ReportDetail(BaseModel):
+    """Toàn bộ trạng thái một báo cáo để API trả GET. Khác StoredReport ở chỗ có cả `error`."""
+
+    report_id: str
+    status: ReportStatus
+    created_at: datetime
+    result: AnalysisResult | None = None
+    error: ErrorBody | None = None
+
+
 def _parse_uuid(value: str) -> str | None:
     """Trả về UUID chuẩn hóa, hoặc None nếu không phải UUID. Không đưa chuỗi sai xuống DB."""
     try:
@@ -91,22 +101,29 @@ class PgReportRepository:
         mime: str | None = None,
         text_content: str | None = None,
         quality: str | None = None,
+        evidence_id: str | None = None,
     ) -> str:
+        """Thêm bằng chứng. `evidence_id` (tùy chọn) đặt id dòng để khớp đường dẫn Storage."""
         rid = _parse_uuid(report_id)
         if rid is None:
             raise ValueError("report_id không phải UUID")
         if kind == EvidenceKind.IMAGE and not storage_path:
             raise ValueError("bằng chứng ảnh cần storage_path")
+        eid: str | None = None
+        if evidence_id is not None:
+            eid = _parse_uuid(evidence_id)
+            if eid is None:
+                raise ValueError("evidence_id không phải UUID")
 
         def job(conn: _Connection) -> str:
             row = conn.execute(
                 """
                 INSERT INTO evidences
-                    (report_id, kind, position, storage_path, mime, text_content, quality)
-                VALUES (%s, %s, %s, %s, %s, %s, %s)
+                    (report_id, kind, position, storage_path, mime, text_content, quality, id)
+                VALUES (%s, %s, %s, %s, %s, %s, %s, COALESCE(%s::uuid, gen_random_uuid()))
                 RETURNING id::text
                 """,
-                (rid, kind.value, position, storage_path, mime, text_content, quality),
+                (rid, kind.value, position, storage_path, mime, text_content, quality, eid),
             ).fetchone()
             return str(row[0])
 
@@ -157,6 +174,45 @@ class PgReportRepository:
         payload = Jsonb(error.model_dump(mode="json"))
         await self._update_status(report_id, ReportStatus.FAILED, None, payload)
 
+    async def complete_report(self, report_id: str, result: AnalysisResult) -> None:
+        """Ghi kết quả thành công trong MỘT transaction: báo cáo, thực thể và liên kết campaign.
+
+        Chỉ thực thể `role="suspect"` được lưu (D2). Liên kết campaign chỉ ghi cho campaign có
+        thật trong bảng `campaigns`, nên kết quả không kéo theo lỗi khóa ngoại.
+        """
+        rid = _parse_uuid(report_id)
+        if rid is None:
+            raise ValueError("report_id không phải UUID")
+        if result.report_id != report_id:
+            raise ValueError("result.report_id phải trùng report_id")
+        payload = Jsonb(result.model_dump(mode="json"))
+        suspects = [e for e in result.entities if e.role == "suspect"]
+
+        def job(conn: _Connection) -> None:
+            conn.execute(
+                "UPDATE reports SET status = %s, analysis_result = %s, error = NULL WHERE id = %s",
+                (ReportStatus.COMPLETED.value, payload, rid),
+            )
+            for entity in suspects:
+                conn.execute(
+                    """
+                    INSERT INTO extracted_entities (report_id, entity_type, normalized_value, role)
+                    VALUES (%s, %s, %s, 'suspect')
+                    """,
+                    (rid, entity.type.value, entity.normalized_value),
+                )
+            for match in result.matched_campaigns:
+                conn.execute(
+                    """
+                    INSERT INTO campaign_reports (campaign_id, report_id, similarity, basis)
+                    SELECT c.id, %s, %s, %s FROM campaigns c WHERE c.id = %s
+                    ON CONFLICT (campaign_id, report_id) DO NOTHING
+                    """,
+                    (rid, match.similarity, Jsonb(match.match_basis), match.campaign_id),
+                )
+
+        await self._run(job)
+
     async def _update_status(
         self,
         report_id: str,
@@ -202,6 +258,33 @@ class PgReportRepository:
             status=ReportStatus(status),
             result=result,
             created_at=_as_datetime(created_at),
+        )
+
+    async def get_report_detail(self, report_id: str) -> ReportDetail | None:
+        """Trả trạng thái đầy đủ (kèm lỗi) cho GET. UUID sai hoặc không có báo cáo đều trả None."""
+        rid = _parse_uuid(report_id)
+        if rid is None:
+            return None
+
+        def job(conn: _Connection) -> tuple[Any, ...] | None:
+            return conn.execute(
+                """
+                SELECT id::text, status, analysis_result, error, created_at
+                FROM reports WHERE id = %s
+                """,
+                (rid,),
+            ).fetchone()
+
+        row = await self._run(job)
+        if row is None:
+            return None
+        report_id_value, status, result_json, error_json, created_at = row
+        return ReportDetail(
+            report_id=report_id_value,
+            status=ReportStatus(status),
+            created_at=_as_datetime(created_at),
+            result=AnalysisResult.model_validate(result_json) if result_json else None,
+            error=ErrorBody.model_validate(error_json) if error_json else None,
         )
 
     async def list_expired(self, now: datetime, limit: int) -> list[ExpiredReport]:
