@@ -116,8 +116,13 @@ class FakeProvider:
 class FakeBlocklist:
     """Blocklist giả: thực thể trả về kèm campaign_id nếu có. Không có thực thể nào thì rỗng."""
 
-    def __init__(self, records: dict[tuple[EntityType, str], str | None]) -> None:
+    def __init__(
+        self,
+        records: dict[tuple[EntityType, str], str | None],
+        status: BlocklistStatus = BlocklistStatus.REPORTED,
+    ) -> None:
         self._records = records
+        self._status = status
 
     async def find_many(self, keys: list[tuple[EntityType, str]]) -> dict[Any, Any]:
         result: dict[Any, Any] = {}
@@ -125,7 +130,7 @@ class FakeBlocklist:
             if key in self._records:
                 campaign_id = self._records[key]
                 result[key] = SimpleNamespace(
-                    status=BlocklistStatus.REPORTED,
+                    status=self._status,
                     campaign_id=campaign_id,
                 )
         return result
@@ -170,12 +175,13 @@ def _pipeline(
     repo: InMemoryCampaignRepository | None,
     blocklist: dict[tuple[EntityType, str], str | None] | None = None,
     thresholds: Thresholds = THRESHOLDS,
+    status: BlocklistStatus = BlocklistStatus.REPORTED,
 ) -> RealPipeline:
     if blocklist is None:
         blocklist = {(EntityType.BANK_ACCOUNT, SUSPECT_ACCOUNT): CV_ID}
     return RealPipeline(
         provider=provider,  # type: ignore[arg-type]
-        entity_lookup=PgEntityLookup(FakeBlocklist(blocklist)),  # type: ignore[arg-type]
+        entity_lookup=PgEntityLookup(FakeBlocklist(blocklist, status)),  # type: ignore[arg-type]
         model_info=ModelInfo(provider="fake", model_id="test", mode="real", is_stub=False),
         campaigns=repo,
         thresholds=thresholds,
@@ -203,7 +209,7 @@ async def test_known_campaign_with_entity_and_similarity_returns_basis() -> None
 
 async def test_variant_states_shared_and_different_points() -> None:
     # Ngưỡng có khoảng [variant, known) để kiểm nhánh variant trong pipeline.
-    variant_thresholds = Thresholds(known=0.9, strong=0.95, variant=0.6)
+    variant_thresholds = Thresholds(known=0.9, strong=0.95, variant=0.6, variant_enabled=True)
     target = (variant_thresholds.variant + variant_thresholds.known) / 2
     similarity = (target - W_SCENARIO) / W_SIMILARITY
     output = _output(
@@ -451,3 +457,18 @@ def _seed_row(campaign_id: str, status: str) -> dict[str, Any]:
         "distinct_reporters": 0,
         "is_sample": True,
     }
+
+
+async def test_pending_blocklist_entity_does_not_make_known_campaign() -> None:
+    # Thực thể trùng campaign đã duyệt nhưng chỉ pending_verification: không được coi là known.
+    # Similarity 0.7 dưới T_strong, nên nếu thực thể pending được tính thì điểm vẫn đạt known.
+    provider = FakeProvider(_output(), query=_unit(0.7))
+    result = await _pipeline(
+        provider,
+        _repo(),
+        blocklist={(EntityType.BANK_ACCOUNT, SUSPECT_ACCOUNT): CV_ID},
+        status=BlocklistStatus.PENDING_VERIFICATION,
+    ).run(_report())
+
+    assert result.analysis_status == AnalysisStatus.NOVEL_CANDIDATE
+    assert result.matched_campaigns == []

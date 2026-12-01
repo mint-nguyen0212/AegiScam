@@ -18,7 +18,7 @@ from app.ai.decision.rules import Candidate, DecisionInput, Indicators, decide
 from app.schemas.ai_enums import AnalysisStatus, RiskLevel, ScenarioFamily
 
 T = DEFAULT_THRESHOLDS
-VT = Thresholds(known=0.9, strong=0.95, variant=0.6)
+VT = Thresholds(known=0.9, strong=0.95, variant=0.6, variant_enabled=True)
 
 
 def _indicators(count: int) -> Indicators:
@@ -312,3 +312,32 @@ def test_unavailable_matching_ignores_candidates() -> None:
 
     assert decision.status == AnalysisStatus.NOVEL_CANDIDATE
     assert decision.matched is None
+
+
+def test_variant_stays_off_by_default_even_inside_variant_band() -> None:
+    # Mặc định variant_enabled=False (quyết định 4B): điểm trong [variant, known) không gắn variant.
+    thresholds = Thresholds(known=0.9, strong=0.95, variant=0.6)
+    candidate = Candidate(
+        campaign_id="c1",
+        title="Chiến dịch",
+        score=0.75,
+        similarity=0.75,
+        entity_overlap=False,
+        scenario_match=True,
+        shared_tactic=True,
+        has_difference=True,
+    )
+    inp = DecisionInput(
+        skipped=False,
+        extraction_ok=True,
+        scenario=ScenarioFamily.FAKE_RECRUITMENT,
+        confidence=0.9,
+        indicators=Indicators(True, True, False, True),
+        reported_entity=False,
+        matching_available=True,
+        candidates=(candidate,),
+    )
+
+    decision = decide(inp, thresholds)
+
+    assert decision.status == AnalysisStatus.NOVEL_CANDIDATE

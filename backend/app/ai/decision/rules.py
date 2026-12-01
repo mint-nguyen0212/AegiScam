@@ -171,7 +171,8 @@ def decide(
                 matched=best,
             )
         if (
-            thresholds.variant <= best.score < thresholds.known
+            thresholds.variant_enabled
+            and thresholds.variant <= best.score < thresholds.known
             and (best.scenario_match or best.shared_tactic)
             and best.has_difference
         ):

@@ -30,11 +30,16 @@ HIGH_RISK_INDICATORS: Final = 3
 
 @dataclass(frozen=True)
 class Thresholds:
-    """Ngưỡng đối chiếu. `known` và `variant` áp dụng cho điểm tổng hợp của ứng viên."""
+    """Ngưỡng đối chiếu. `known` và `variant` áp dụng cho điểm tổng hợp của ứng viên.
+
+    `variant_enabled` mặc định False: nhánh variant tạm tắt (quyết định 4B). Khi tắt, mọi ứng
+    viên trong khoảng [variant, known) không được gắn nhãn variant.
+    """
 
     known: float
     strong: float
     variant: float
+    variant_enabled: bool = False
 
 
 # Trọng số điểm tổng hợp: score = W_SIMILARITY*sim + W_ENTITY*trùng_thực_thể + W_SCENARIO*cùng_nhóm.

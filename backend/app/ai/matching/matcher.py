@@ -29,8 +29,8 @@ from app.ai.decision.config import (
 from app.ai.decision.rules import Candidate
 from app.ai.interfaces import CampaignCandidate, CampaignRepository, LLMProvider
 from app.ai.matching.embedding_text import ReportProfile, report_embedding_text, scenario_label
-from app.ai.matching.repository_memory import CampaignRecord
 from app.ai.providers.errors import ProviderError
+from app.schemas.ai_enums import BlocklistStatus
 from app.schemas.analysis import ResolvedEntity
 
 SEARCH_LIMIT: Final = 50
@@ -52,19 +52,6 @@ class MatchResult:
     candidates: tuple[Candidate, ...] = ()
 
 
-def declared_embedding_spec(campaigns: object) -> tuple[str, int] | None:
-    """(model, dim) mà repository khai báo. None nếu repository không khai báo.
-
-    `CampaignRepository` trong Protocol chưa có hai trường này (xem câu hỏi contract trong báo
-    cáo B-09). Khi thiếu, matcher coi như không khớp và không so sánh vector (fail closed).
-    """
-    model = getattr(campaigns, "embedding_model", None)
-    dim = getattr(campaigns, "embedding_dim", None)
-    if isinstance(model, str) and isinstance(dim, int) and not isinstance(dim, bool):
-        return model, dim
-    return None
-
-
 def _tokens(text: str) -> set[str]:
     return {word for word in _TOKEN.findall(text.lower()) if len(word) >= _MIN_TOKEN_LEN}
 
@@ -80,11 +67,8 @@ def similar_phrase(a: str, b: str) -> bool:
 
 
 def _campaign_items(campaign: CampaignCandidate) -> tuple[str, ...]:
-    # Chỉ bản bộ nhớ có thủ thuật và hành động. Repository khác trả về rỗng, nên không so
-    # điểm khác theo từng cụm (điểm khác khi đó chỉ dựa vào nhóm và thực thể).
-    if isinstance(campaign, CampaignRecord):
-        return tuple(campaign.psychological_tactics) + tuple(campaign.requested_actions)
-    return ()
+    # Thủ thuật và hành động của campaign (contract, mục 2A). Rỗng thì không so cụm nào.
+    return tuple(campaign.psychological_tactics) + tuple(campaign.requested_actions)
 
 
 def _compare(
@@ -190,7 +174,7 @@ class CampaignMatcher:
         suspects: Sequence[ResolvedEntity],
     ) -> MatchResult:
         """Đối chiếu `profile` với campaign đã duyệt. `suspects` là thực thể `suspect` đã tra."""
-        spec = declared_embedding_spec(self._campaigns)
+        spec = (self._campaigns.embedding_model, self._campaigns.embedding_dim)
         if spec != (self._provider.embedding_model, self._provider.embedding_dim):
             logger.warning("matching_unavailable ly_do=%s", REASON_MODEL_MISMATCH)
             return MatchResult(available=False, reason=REASON_MODEL_MISMATCH)
@@ -210,10 +194,14 @@ class CampaignMatcher:
             vectors[0], profile.scenario.value, SEARCH_LIMIT
         )
         by_id: dict[str, CampaignCandidate] = {hit.campaign_id: hit for hit in hits}
+        # Chỉ thực thể đã `reported` mới coi là trùng để kết luận known (quyết định 6A).
+        # `pending_verification` chưa được xác nhận là lừa đảo.
         entity_ids = frozenset(
             campaign_id
             for entity in suspects
-            if entity.valid and entity.role == "suspect"
+            if entity.valid
+            and entity.role == "suspect"
+            and entity.blocklist_status == BlocklistStatus.REPORTED
             for campaign_id in entity.campaign_ids
         )
         missing = sorted(entity_ids - by_id.keys())
