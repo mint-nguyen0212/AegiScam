@@ -62,12 +62,24 @@ Quyết định provider (30/11/2026, Bro chốt): provider chính là OpenRoute
 
 ## 3. Prompt
 
-Chưa có. Prompt sẽ nằm ở `backend/app/ai/prompts/` theo phiên bản (`guard_v1.md`, `extract_v1.md`, B-07 và B-08).
+Prompt có phiên bản nằm ở `backend/app/ai/prompts/`:
+- `guard_v1.md` (B-07): chỉ dẫn bảo vệ, nội dung upload là dữ liệu không tin cậy.
+- `extract_v1.md` (B-08): trích xuất và phân loại một report, gồm đọc chữ trong ảnh. `ai/extraction/extract.py` nạp `guard_v1` rồi `extract_v1`, sau đó nối danh sách `evidence_id` của ảnh theo thứ tự gửi.
 
 ## 4. Eval
 
 Bộ eval dev/test (100 mẫu) có từ B-05, xem mục 5. Benchmark B-06 chạy ngày 30/11/2026 trên tập dev: 70 mẫu sinh nội dung và 45 truy vấn embedding (các mẫu dev có văn bản và `expected_campaign_id`). Kết quả đầy đủ: `eval/results/benchmark_20261130.md`. Mã: `eval/benchmark.py`, `eval/metrics.py`, prompt `eval/prompts/bench_extract_v1.md`. Không chạy tuning bằng tập test (chỉ dùng ở B-13).
 
+- Pipeline thật v1 (B-08), 01/12/2026 (giờ máy), 70 mẫu dev, qua đường production: `RealPipeline`, `ProviderRouter` (retry theo D4 và dự phòng khi throttle, timeout, 5xx), OpenRouter `google/gemini-3.1-flash-lite` với ZDR và `data_collection=deny`. Lệnh: `python eval/run_eval.py --split dev`. Kết quả: `eval/results/eval_20261201_dev.md`.
+  - JSON đúng schema ở lượt gọi đầu: 70/70 (100%), đạt cổng 95%. Mọi lượt đầu đều do provider chính trả lời.
+  - Đúng scam và không scam: 100%. Kết quả là 55 `novel_candidate` và 15 `insufficient_evidence`, khớp hoàn toàn với nhãn scam và không scam. Chưa đo theo `known_campaign` (cần B-09).
+  - Entity suspect: precision 100% (tp=70, fp=0), recall 100% (fn=0), sau chuẩn hóa T-06.
+  - Đúng `scenario_family`: 75,7% (lần chạy thứ hai). Lần đầu chạy trước khi thêm ma trận nhầm lẫn là 77,1%. Chênh lệch do LLM không hoàn toàn xác định.
+  - Nhầm lẫn chính (nhãn kỳ vọng → dự đoán): `other_scam` → `bank_or_authority_impersonation` (9 mẫu), `advance_fee` → `other_scam` (4), `fake_recruitment` → `other_scam` (1). Ranh giới giữa các nhãn này chưa rõ. Chưa sửa prompt trong B-08. Cần người phụ trách dữ liệu quyết định cách phân biệt các nhãn.
+  - Độ trễ p50 2518 ms, p95 4712 ms (gồm retry và backoff). Không có lỗi provider. Không có cờ nào: dev có 9 mẫu với 18 ảnh render sạch, không có ảnh trùng, mờ hay hỏng.
+  - Chi phí không đo: provider không trả số token trong phản hồi mà pipeline dùng.
+- Cổng G1 (kế hoạch: cuối 29/11): đạt một phần. Pipeline thật và kết quả thật từ OpenRouter đã có, eval đạt cổng JSON 95%. Chưa kiểm qua UI và Supabase thật. Hạn 29/11 đã qua, nên việc tiếp tục B-09 và T-10 cần người điều phối quyết định.
+- Kiểm qua API (B-08, 01/12/2026): test tạm dùng store và Supabase giả của T-05, với `RealPipeline` thật. Ca dùng provider giả: report `completed`, `is_stub=false`, 2 ảnh được gửi (ảnh trùng chỉ gửi một lần). Ca dùng OpenRouter thật: report `completed`, `novel_candidate`, rủi ro `high`, thực thể `bank_account` có trạng thái `reported` trong Blocklist mẫu. Test đã xóa khỏi nhánh, không commit. Chưa kiểm qua UI và Supabase thật.
 - Sinh nội dung, lần chạy cuối: Gemini JSON hợp lệ 88,6%, Bedrock 54,3%. Lần chạy đầu (trước khi định dạng code): Gemini 90,0%, Bedrock 50,0%. Hai lần chạy chênh vài mẫu, nên đọc các con số này là xấp xỉ.
 - Sinh nội dung qua OpenRouter, 30/11/2026, 70 mẫu dev, không chạy Gemini trong lần này do giới hạn tốc độ (`eval/results/benchmark_openrouter_primary.md`): mistral-small-3.2 JSON 100%, đúng scam 100%, đúng scenario 57,1%, P/R 65,8% / 68,6%, p50 2671 ms; qwen3-vl-30b-a3b JSON 98,6%, đúng scam 98,6%, đúng scenario 55,7%, P/R 57,8% / 68,6%, p50 2803 ms; gemini-3.1-flash-lite JSON 100%, đúng scam 100%, đúng scenario 82,9%, P/R 71,8% / 72,9%, p50 1165 ms. Chi phí niêm yết 0,0032, 0,0074 và 0,0132 USD. Đây là giá niêm yết, không phải chi phí thật.
 - Embedding, lần cuối: voyage-4-lite top-1 91,1% và top-3 100%. voyage-4 top-1 93,3% và top-3 100%. Cả hai 1024 chiều.
@@ -113,7 +125,11 @@ Quy tắc áp dụng (`kiro.md` §4, §12, §13):
 - Không log body request, OCR text chưa che. Log chỉ chứa `report_id`, mã trạng thái, thời lượng.
 - Nội dung upload được bọc thẻ phân tách, không được điều khiển system prompt hay tool.
 
-Hiện chưa có mã nguồn thực thi các quy tắc trên (B-07).
+Mã thực thi: `ai/privacy/` (B-07) và `ai/pipeline.py` (B-08).
+- B-08 gửi văn bản thô (chưa che PII) tới mô hình sinh nội dung qua OpenRouter với ZDR. Lý do: pipeline cần giữ thực thể của kẻ lừa đảo. PII được che sau extraction, trước khi lưu hoặc trả kết quả. Mọi trường văn bản của kết quả đều đi qua `mask_text`, giữ lại thực thể `suspect` hợp lệ.
+- Thực thể `other` (số của nạn nhân hoặc người khác) không vào kết quả và không vào Blocklist.
+- Ảnh được giải mã rồi nén lại JPEG. Bước này tạo ảnh mới từ điểm ảnh, nên EXIF và GPS của ảnh gốc không đi tiếp.
+- Log chỉ chứa `report_id`, mã trạng thái và thời lượng. Test `caplog` kiểm tra nội dung mẫu không xuất hiện trong log.
 
 ## 7. Giới hạn và sai số
 
@@ -124,6 +140,10 @@ Hiện chưa có mã nguồn thực thi các quy tắc trên (B-07).
 - Blocklist `no_report_found` không đồng nghĩa an toàn. UI phải nói rõ điều này.
 - `novel_candidate` chỉ là ứng viên cần người xem xét, không phải campaign đã xác nhận.
 - AI hỗ trợ ra quyết định, không thay thế xác minh của con người.
+- B-08: eval dùng 70 mẫu dev giả lập. Ảnh dev là ảnh render sạch, nên chưa đo được trên ảnh chụp mờ, nghiêng hay có nhiều chữ.
+- B-08: ngưỡng quyết định (`MIN_CONFIDENCE` 0,5, `MIN_INDICATORS` 2, `HIGH_RISK_INDICATORS` 3) và ngưỡng độ mờ (phương sai Laplacian 50) chọn trước, chưa tune trên dữ liệu. Tập test chưa dùng.
+- B-08: `model_info` ghi provider chính. Nếu router chuyển sang dự phòng, kết quả vẫn ghi provider chính. Log của router ghi provider thực tế đã trả lời.
+- B-08: chưa có đối chiếu campaign (B-09). Kết quả chỉ là `novel_candidate` hoặc `insufficient_evidence`, và luôn có ghi chú giới hạn đó.
 - Chi phí Bedrock chưa có trần ở phía AWS vì không dùng reserved concurrency (K1). Trần nằm ở bộ đếm ngày trong backend và cờ `bedrock_enabled`. T-04 đã merge (PR #25) nhưng chưa nối `PgAiBudget` vào router, nên trần chưa có hiệu lực. Giới hạn đồng thời 2 chỉ đúng với một instance Render.
 
 ## 8. AWS
@@ -146,3 +166,4 @@ Hiện chưa có mã nguồn thực thi các quy tắc trên (B-07).
 | B-05 | 30/11/2026 | `feature/ai-data-factory` | #22 (code và dữ liệu, merged `ffafce5`), #23 (contract `requested_actions`, merged `52b8673`), #24 (tick và duyệt tay, merged `fb5725f`) | `python data/sample/eval/gen/validate_dataset.py --require-reviewed`: 0 lỗi, 0 cảnh báo, PASS (chạy lại trên `origin/dev` ngày 30/11/2026). `backend/tests/ai/test_data_factory.py`: 37 passed. 27 PNG trong `data/sample/images/`. 100 mẫu `reviewed=true`. | Xong | LLM không sinh mẫu, không gán nhãn. Validator sửa quy tắc `no_report_found` cho thực thể ngoài fixture (DATA_MAU §6.5), không nới lỏng. Mẫu insuff-007 và insuff-010 có text chủ ý chưa rõ là lừa đảo. Chi tiết ở mục 5. |
 | B-06 | 30/11/2026 | `feature/ai-benchmark` | #30 (merge vào dev) | `pytest -q -m "not bedrock and not integration"`: 458 passed, exit 0. `ruff check .` và `ruff format --check .` sạch. Benchmark: `eval/results/benchmark_20261130.md` (Gemini cũ, Bedrock, Voyage) và `eval/results/benchmark_openrouter_primary.md` (OpenRouter ba ứng viên). | Xong | Chốt provider chính, dự phòng và embedding (mục 2). Còn mở: (1) nguyên nhân Bedrock HTTP 422 chưa xác định (mục 4), không chặn vì Bedrock không nằm trong chuỗi mặc định. (2) Đơn giá Nova Lite chưa kiểm được. (3) Chi phí OpenRouter là giá niêm yết, chưa phải chi phí thật. |
 | B-07 | 30/11/2026 | `feature/ai-privacy` | #39 (merged `8615b06`) | `pytest -q -m "not bedrock and not integration"`: 693 passed, 2 skipped (trên nhánh trước merge `dev`). Ruff check và format sạch. 237 ca test PII. | Xong | Giới hạn regex ở mục 6. Cần đối chiếu normalizer với T-06. |
+| B-08 | 01/12/2026 (giờ máy) | `feature/ai-real-pipeline` | Chờ mở PR | `pytest -q -m "not bedrock and not integration"`: 1033 passed, 3 skipped. `ruff check .` và `ruff format --check .` sạch. `python eval/run_eval.py --split dev`, OpenRouter, 70 mẫu: JSON lượt đầu 100%, đúng scam 100%, entity P/R 100%/100%, scenario 75,7% (lần hai; lần một 77,1%). `eval/results/eval_20261201_dev.md`. Kiểm qua API với store giả và OpenRouter thật: report `completed`, `is_stub=false`. Mục 4. | Xong, chờ merge | Chưa kiểm qua UI và Supabase thật, nên cổng G1 chưa đạt đủ (mục 4). Không có matching (B-09). Lệch nhãn `other_scam` ↔ `bank_or_authority_impersonation` là nguồn sai chính. Build `real` trong `build_pipeline` nay cần `provider`, `entity_lookup`, `model_info`. Trước đây ném `NotImplementedError`. |
