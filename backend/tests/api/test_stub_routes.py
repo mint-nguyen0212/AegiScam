@@ -24,6 +24,7 @@ EXPECTED_PATHS = {
     "/health",
     "/api/reports/analyze",
     "/api/reports/{report_id}",
+    "/api/reports/{report_id}/contribute",
     "/api/blocklist/lookup",
     "/api/outbreaks",
     "/api/outbreaks/map",
