@@ -26,6 +26,7 @@ ERROR_HTTP_STATUS: dict[str, int | None] = {
     "service_not_configured": 503,
     "already_contributed": 409,
     "report_not_ready": 409,
+    "session_scope_mismatch": 409,
     "not_found": 404,
     "not_implemented": 501,
     "internal_error": 500,
