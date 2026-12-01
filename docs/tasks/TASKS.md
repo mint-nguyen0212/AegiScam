@@ -27,20 +27,20 @@ Quyết định dưới đây ghi đè các mục cũ khi có mâu thuẫn.
 | B-04 | Đã xong | Lớp provider: Gemini, Bedrock, router, smoke test | 27/11 | B-02 | Xong | PR #17, #18, #29 | — | — |
 | B-05 | Đã xong | Nhà máy dữ liệu v1 (campaign, mẫu eval, ảnh) | 27–28/11 | B-02, B-04 | Xong | PR #22, #23, #24, #28 | — | — |
 | B-06 | Đã xong | Benchmark và chốt provider/embedding | 28/11 | B-04, B-05 | Xong | PR #30 | — | — |
-| B-07 | AI (sub-agent) | Quyền riêng tư: che PII, chống prompt injection | 28/11 | B-02 | Chưa | — | W1 | Sub-agent |
+| B-07 | AI (sub-agent) | Quyền riêng tư: che PII, chống prompt injection | 28/11 | B-02 | Xong | PR #39 (`8615b06`) | W1 | Sub-agent |
 | B-08 | AI (sub-agent) | Pipeline thật v1: vision, OCR, extraction | 29/11 | B-04, B-06, B-07 | Chưa | — | W2 | Sub-agent |
 | B-09 | AI (sub-agent) | Matching, decision rules, seed campaign | 30/11 | B-05, B-08 | Chưa | — | W3 | Sub-agent |
 | B-10 | AI (sub-agent) | Assistant có grounding + `api/assistant.py` | 01/12 | B-08, B-09, T-03 | Chưa | — | W4 | Sub-agent |
 | B-11 | AI (sub-agent) | Đóng góp MVP (consent, tiếp nhận `received`, k≥5 cho thống kê khu vực) + `api/contribution.py` | 01/12 | B-02, T-03, B-07, PR contract `received` | Chưa | — | W1 | Sub-agent |
-| B-12 | AI (sub-agent) | [P1, cổng G1] Nội dung kiến thức + thống kê khu vực giả lập | 02/12 | B-05 | Chưa | — | W1 | Sub-agent |
+| B-12 | AI (sub-agent) | [P1, cổng G1] Nội dung kiến thức + thống kê khu vực giả lập | 02/12 | B-05 | Đang mở | PR #38, chờ `[HUMAN]` duyệt | W1 | Sub-agent |
 | B-13 | AI (sub-agent) | Hardening AI, eval cuối, rà bảo mật AI | 02/12 | B-08..B-11 | Chưa | — | W5 | Sub-agent |
 | B-14 | AI (sub-agent) | Tài liệu nộp phần AI/Data/AWS | 02–03/12 | B-13 | Chưa | — | W6 | Sub-agent |
 | T-01 | Đã xong | Repo, Git workflow, CI, khung thư mục | 26/11 | (không) | Xong (chưa tick) | repo, CI, dev | — | — |
 | T-02 | Đã xong | Contract nền tảng: schema, OpenAPI, ví dụ JSON | 26–27/11 | T-01, B-02 | Xong (chưa tick) | PR #13 | — | — |
 | T-03 | Đã xong | Backend nền tảng FastAPI + DI | 27/11 | T-01, T-02, B-02 | Xong | PR #15, #16 | — | — |
 | T-04 | Đã xong | DB, migration, Storage, repository báo cáo | 27/11 | T-03 | Xong | PR #25, #26, #27 | — | — |
-| T-05 | Backend (sub-agent) | API phân tích: upload nhiều ảnh, chạy nền, kết quả | 28/11 | T-04, B-03 | Chưa | — | W1 | Sub-agent |
-| T-06 | Backend (sub-agent) | Blocklist backend: chuẩn hóa, tra cứu, `EntityLookup`, seed | 28/11 | T-04 | Chưa | — | W1 | Sub-agent |
+| T-05 | Backend (sub-agent) | API phân tích: upload nhiều ảnh, chạy nền, kết quả | 28/11 | T-04, B-03 | Xong | PR #40 (`d6f7372`) | W1 | Sub-agent |
+| T-06 | Backend (sub-agent) | Blocklist backend: chuẩn hóa, tra cứu, `EntityLookup`, seed | 28/11 | T-04 | Xong | PR #41 (`64c6a2a`) | W1 | Sub-agent |
 | T-07 | Frontend (thảo luận) | Frontend nền tảng, MSW, API client | 27/11 | T-01, T-02 | Chưa | — | W1 (thảo luận) | Thảo luận (bạn và tôi) |
 | T-08 | Frontend (thảo luận) | Frontend: Phân tích và Kết quả | 28–29/11 | T-07, T-05 (để chạy thật) | Chưa | — | W3 (thảo luận) | Thảo luận (bạn và tôi) |
 | T-09 | Frontend (thảo luận) | Frontend: Tra cứu Blocklist | 29/11 | T-07, T-06 | Chưa | — | W2 (thảo luận) | Thảo luận (bạn và tôi) |
@@ -344,6 +344,7 @@ Các task T-07, T-08, T-09, T-11 và phần giao diện của T-12, T-13 chưa �
 
 - **Branch:** `feature/ai-privacy`
 - **Phụ thuộc:** B-02.
+- **Ghi chú hoàn thành (30/11/2026):** `normalize_phone` và `normalize_account` của B-07 cần được đối chiếu với chuẩn hóa của T-06 (`services/normalizers.py`), để entity `suspect` không bị che nhầm. Giới hạn regex: CCCD có dấu cách không được che, số 9 chữ số liền bị coi là CMND, email không có trong `EntityType` nên không được giữ. `guard_v1.md` chưa có loader, B-08 cần đọc file này.
 - **File sở hữu:** `backend/app/ai/privacy/{pii,injection,__init__}.py`, `backend/tests/ai/test_privacy_*.py`, `backend/app/ai/prompts/guard_v1.md`.
 
 **Việc cần làm**
@@ -359,9 +360,9 @@ Các task T-07, T-08, T-09, T-11 và phần giao diện của T-12, T-13 chưa �
 - Không có test nào để PII thô lọt vào đầu ra của `safe_log_fields`.
 
 **Tiêu chí hoàn thành**
-- [ ] Test xanh. Ít nhất 30 ca trong bảng test PII.
-- [ ] Chạy `mask_text` trên toàn bộ bộ `dev` (script nhỏ) không để lại chuỗi khớp regex PII (trừ entity được giữ).
-- [ ] PR merge vào `dev`.
+- [x] Test xanh. Ít nhất 30 ca trong bảng test PII. *Bằng chứng: 237 ca thu thập, pytest xanh trên nhánh trước merge (693 passed).*
+- [ ] Chạy `mask_text` trên toàn bộ bộ `dev` (script nhỏ) không để lại chuỗi khớp regex PII (trừ entity được giữ). *Chưa xác nhận: test corpus chạy trên `dev.jsonl` và `test.jsonl`, nhưng chưa có script báo cáo số chuỗi PII còn lại.*
+- [x] PR merge vào `dev`. *PR #39 đã merge (`8615b06`).*
 
 **Bàn giao:** `mask_text`, `wrap_untrusted`, `detect_injection` cho B-08, B-10, B-11.
 
@@ -503,6 +504,7 @@ Các task T-07, T-08, T-09, T-11 và phần giao diện của T-12, T-13 chưa �
 
 - **Branch:** `feature/ai-knowledge-content`
 - **Phụ thuộc:** B-05, B-11 (`apply_min_reporters`). Bỏ qua nếu G1 trượt.
+- **Trạng thái (30/11/2026):** PR #38 mở, chờ `[HUMAN]` duyệt 6 bài kiến thức. Phần thống kê bị chặn, xem tiêu chí.
 - **File sở hữu:** `data/sample/knowledge/**`, `data/sample/outbreaks/**`, `eval/gen/generate_region_stats.py`.
 
 **Việc cần làm**
@@ -515,9 +517,9 @@ Các task T-07, T-08, T-09, T-11 và phần giao diện của T-12, T-13 chưa �
 - Kiểm tra `region_stats` đúng schema, có ô < 5, mọi dòng `is_sample=true`.
 
 **Tiêu chí hoàn thành**
-- [ ] 6 bài kiến thức, test xanh.
-- [ ] File thống kê tồn tại, có cả ô dưới ngưỡng.
-- [ ] PR merge vào `dev`.
+- [ ] 6 bài kiến thức, test xanh. *Đã có 6 bài và test xanh (PR #38). Chờ `[HUMAN]` duyệt tay trước khi tick.*
+- [ ] File thống kê tồn tại, có cả ô dưới ngưỡng. *Bị chặn: thiếu `data/sample/geo/regions.json` (T-13 bước 1) và phụ thuộc `apply_min_reporters` của B-11.*
+- [ ] PR merge vào `dev`. *Chờ duyệt PR #38.*
 
 **Bàn giao:** nội dung và thống kê cho T-13.
 
@@ -573,6 +575,7 @@ Các task T-07, T-08, T-09, T-11 và phần giao diện của T-12, T-13 chưa �
 
 - **Branch:** `feature/be-analyze-api`
 - **Phụ thuộc:** T-04; B-03 (`build_pipeline`, `StubPipeline`). Kiểm tra: `backend/app/ai/pipeline.py` có `build_pipeline` trên `dev`.
+- **Ghi chú hoàn thành (30/11/2026):** văn bản chưa được che và chưa lưu vào DB. Cần nối `mask_text` của B-07 vào luồng lưu evidence. Cổng hạn mức chỉ áp dụng khi `AI_MODE=real`. Mode `real` chưa có pipeline (B-08). Rate limit ở bộ nhớ, đúng với một instance. Report có thể kẹt ở `processing` nếu tiến trình khởi động lại, chưa có bộ quét. PR #40 khoảng 1.835 dòng, vượt ngưỡng 400.
 - **File sở hữu:** `backend/app/api/reports.py`, `backend/app/services/{analysis_runner,upload_validation}.py`, `backend/tests/api/test_reports_*.py`.
 
 **Việc cần làm**
@@ -590,10 +593,10 @@ Các task T-07, T-08, T-09, T-11 và phần giao diện của T-12, T-13 chưa �
 - Không có PII/nội dung trong log (kiểm tra `caplog`).
 
 **Tiêu chí hoàn thành**
-- [ ] Test xanh, `ruff` sạch.
-- [ ] Với `AI_MODE=stub`: gửi text có `#known` qua `curl` hoặc UI, poll `GET`, nhận `completed` với `model_info.is_stub=true` (dán bằng chứng vào PR).
-- [ ] Ảnh trong bucket private, URL công khai không truy cập được.
-- [ ] PR merge vào `dev`.
+- [x] Test xanh, `ruff` sạch. *758 passed, 2 skipped sau khi merge `dev`.*
+- [ ] Với `AI_MODE=stub`: gửi text có `#known` qua `curl` hoặc UI, poll `GET`, nhận `completed` với `model_info.is_stub=true`. *Chưa kiểm chứng: cần ứng dụng chạy với Supabase thật.*
+- [ ] Ảnh trong bucket private, URL công khai không truy cập được. *Chưa kiểm chứng: cần bucket Supabase thật.*
+- [x] PR merge vào `dev`. *PR #40 đã merge (`d6f7372`).*
 
 **Bàn giao:** API phân tích cho T-08, B-08 (kiểm thử e2e).
 
@@ -603,6 +606,7 @@ Các task T-07, T-08, T-09, T-11 và phần giao diện của T-12, T-13 chưa �
 
 - **Branch:** `feature/be-blocklist-lookup`
 - **Phụ thuộc:** T-04. Seed đầy đủ cần `data/sample/campaigns/blocklist_entities.sample.json` của B-05; nếu chưa có thì dùng `data/sample/blocklist/min_seed.json` do chính task này tạo.
+- **Ghi chú hoàn thành (30/11/2026):** cần đối chiếu normalizer với B-07 (xem B-07). Seed và tra cứu thật cần DB Supabase, chạy integration chưa thực hiện.
 - **File sở hữu:** `backend/app/services/{normalizers,entity_lookup}.py`, `backend/app/repositories/blocklist.py`, `backend/app/api/blocklist.py`, `backend/scripts/seed_blocklist.py`, `data/sample/blocklist/min_seed.json`, `backend/tests/api/test_blocklist_*.py`, `test_normalizers.py`.
 
 **Việc cần làm**
@@ -622,9 +626,9 @@ Các task T-07, T-08, T-09, T-11 và phần giao diện của T-12, T-13 chưa �
 - `PgEntityLookup`: entity không hợp lệ → `valid=False`; `role` được giữ nguyên.
 
 **Tiêu chí hoàn thành**
-- [ ] Test xanh, `ruff` sạch (≥ 40 ca trong bảng test).
-- [ ] Sau seed: tra một giá trị `reported`, một `pending_verification`, một chưa có → đủ 3 trạng thái (dán bằng chứng `curl`).
-- [ ] PR merge vào `dev`.
+- [x] Test xanh, `ruff` sạch (≥ 40 ca trong bảng test). *184 ca thu thập, ruff sạch.*
+- [ ] Sau seed: tra một giá trị `reported`, một `pending_verification`, một chưa có → đủ 3 trạng thái (dán bằng chứng `curl`). *Chưa kiểm chứng: cần DB Supabase thật để seed và gọi `curl`.*
+- [x] PR merge vào `dev`. *PR #41 đã merge (`64c6a2a`).*
 
 **Bàn giao:** `EntityLookup` cho B-08; API Blocklist cho T-09.
 
