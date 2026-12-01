@@ -28,7 +28,7 @@ Quyết định dưới đây ghi đè các mục cũ khi có mâu thuẫn.
 | B-05 | Đã xong | Nhà máy dữ liệu v1 (campaign, mẫu eval, ảnh) | 27–28/11 | B-02, B-04 | Xong | PR #22, #23, #24, #28 | — | — |
 | B-06 | Đã xong | Benchmark và chốt provider/embedding | 28/11 | B-04, B-05 | Xong | PR #30 | — | — |
 | B-07 | AI (sub-agent) | Quyền riêng tư: che PII, chống prompt injection | 28/11 | B-02 | Xong | PR #39 (`8615b06`) | W1 | Sub-agent |
-| B-08 | AI (sub-agent) | Pipeline thật v1: vision, OCR, extraction | 29/11 | B-04, B-06, B-07 | Chưa | — | W2 | Sub-agent |
+| B-08 | AI (sub-agent) | Pipeline thật v1: vision, OCR, extraction | 29/11 | B-04, B-06, B-07 | Chờ merge | Eval 70 mẫu dev, `eval/results/eval_20261201_dev.md` | W2 | Sub-agent |
 | B-09 | AI (sub-agent) | Matching, decision rules, seed campaign | 30/11 | B-05, B-08 | Chưa | — | W3 | Sub-agent |
 | B-10 | AI (sub-agent) | Assistant có grounding + `api/assistant.py` | 01/12 | B-08, B-09, T-03 | Chưa | — | W4 | Sub-agent |
 | B-11 | AI (sub-agent) | Đóng góp MVP (consent, tiếp nhận `received`, k≥5 cho thống kê khu vực) + `api/contribution.py` | 01/12 | B-02, T-03, B-07, PR contract `received` | Chưa | — | W1 | Sub-agent |
@@ -390,9 +390,9 @@ Các task T-07, T-08, T-09, T-11 và phần giao diện của T-12, T-13 chưa �
 - Không log nội dung (kiểm tra `caplog` không chứa text mẫu).
 
 **Tiêu chí hoàn thành**
-- [ ] Test xanh, `ruff check .` sạch.
-- [ ] `run_eval.py --split dev` chạy thật, JSON hợp lệ ≥ 95%. Kết quả lưu ở `eval/results/`.
-- [ ] Nếu T-05 đã merge: gửi text + 2–3 ảnh mẫu qua UI hoặc `curl` thì nhận kết quả thật (không có `is_stub`). Đính kèm bằng chứng vào PR.
+- [x] Test xanh, `ruff check .` sạch. (01/12/2026: `pytest -q -m "not bedrock and not integration"` 1033 passed, 3 skipped; ruff check và format sạch)
+- [x] `run_eval.py --split dev` chạy thật, JSON hợp lệ ≥ 95%. Kết quả lưu ở `eval/results/`. (01/12/2026: JSON lượt đầu 70/70 = 100%; `eval/results/eval_20261201_dev.md`)
+- [ ] Nếu T-05 đã merge: gửi text + 2–3 ảnh mẫu qua UI hoặc `curl` thì nhận kết quả thật (không có `is_stub`). Đính kèm bằng chứng vào PR. (Chưa đạt đủ: đã kiểm qua API với store giả và OpenRouter thật, chưa qua UI và Supabase thật. Xem `docs/AI_DESIGN.md` mục 4.)
 - [ ] PR merge vào `dev`.
 - [ ] **Cổng G1** (cuối 29/11): ghi kết quả đạt/trượt vào `docs/AI_DESIGN.md` và báo Bro.
 
