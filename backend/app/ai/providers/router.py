@@ -240,6 +240,19 @@ def build_provider_router(
     return ProviderRouter(primary=primary, fallback=fallback, embedder=embedder)
 
 
+def primary_model_label(settings: AIProviderSettings) -> tuple[str, str]:
+    """(provider, model_id) của provider chính, dùng để ghi vào `model_info`. Không chứa khóa.
+
+    Khi chuyển sang dự phòng, kết quả vẫn ghi nhãn provider chính. Log của router ghi provider
+    thực tế đã trả lời.
+    """
+    if settings.AI_PROVIDER == "openrouter":
+        return "openrouter", settings.OPENROUTER_MODEL_ID
+    if settings.AI_PROVIDER == "gemini":
+        return "gemini", settings.GEMINI_MODEL_ID
+    return "bedrock", "lambda-proxy"
+
+
 @functools.cache
 def get_provider_router() -> ProviderRouter:
     """Router dùng chung, đọc cấu hình từ `backend/.env` và biến môi trường.
@@ -256,4 +269,5 @@ __all__ = [
     "build_provider_router",
     "get_provider_router",
     "make_generation_provider",
+    "primary_model_label",
 ]

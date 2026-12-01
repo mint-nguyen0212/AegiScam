@@ -18,10 +18,14 @@ from app.ai.interfaces import (
     ReportReader,
 )
 from app.ai.pipeline import build_pipeline
+from app.ai.providers.config import AIProviderSettings
+from app.ai.providers.errors import ProviderError
+from app.ai.providers.router import get_provider_router, primary_model_label
 from app.core.config import Settings
 from app.core.db import ping_database
 from app.core.errors import AppError
 from app.repositories.blocklist import PgBlocklistRepository
+from app.schemas.analysis import ModelInfo
 from app.services.analysis_runner import AllowCall, ReportStore
 from app.services.entity_lookup import PgEntityLookup
 from app.services.storage import EvidenceStorage
@@ -41,10 +45,21 @@ def _not_configured() -> AppError:
 
 
 def get_pipeline(settings: Annotated[Settings, Depends(get_settings)]) -> AnalysisPipeline:
+    if settings.AI_MODE == "stub":
+        return build_pipeline(mode="stub")
+    # Chế độ real cần provider router và Blocklist (DB). Thiếu cấu hình thì trả 503,
+    # không bao giờ trả StubPipeline thay thế (kiro.md §4 mục 13).
     try:
-        return build_pipeline(mode=settings.AI_MODE)
-    except NotImplementedError as exc:
-        # Chế độ real chưa có pipeline thật (B-08). Không trả StubPipeline thay thế.
+        provider_name, model_id = primary_model_label(AIProviderSettings())
+        return build_pipeline(
+            mode="real",
+            entity_lookup=get_entity_lookup(settings),
+            provider=get_provider_router(),
+            model_info=ModelInfo(
+                provider=provider_name, model_id=model_id, mode="real", is_stub=False
+            ),
+        )
+    except (ProviderError, ValueError) as exc:
         raise _not_configured() from exc
 
 
