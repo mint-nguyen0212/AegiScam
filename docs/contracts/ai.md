@@ -99,7 +99,7 @@ Các bất biến khác (số ảnh tối đa, kích thước, định dạng fi
 | `AnalysisPipeline.run` | Bro | Trả `AnalysisResult`. |
 | `LLMProvider` | Bro | `extract_json`, `embed`, `chat`, và hai thuộc tính `embedding_model`, `embedding_dim` (bắt buộc để so khớp vector, D4). Không định nghĩa model cụ thể ở đây. |
 | `EntityLookup.resolve` | Teammate cài | Không gọi LLM, không gọi mạng. |
-| `CampaignRepository` | Teammate cài | Chỉ trả campaign `approved`. |
+| `CampaignRepository` | Teammate cài | Chỉ trả campaign `approved`. Khai báo `embedding_model` và `embedding_dim` của vector đã lưu (`voyage-4-lite`, 1024), để pipeline so khớp với cấu hình hiện tại (D4). |
 | `ReportReader.get_report` | Teammate cài | Trả `StoredReport` hoặc `None`. |
 | `ChatStore` | Teammate cài | Lịch sử và tin nhắn theo `session_id`. |
 | `ContributionStore` | Teammate cài | Lưu đóng góp và đếm người báo cáo khác nhau. |
