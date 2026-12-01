@@ -11,7 +11,6 @@ from fastapi import Depends
 
 from app.ai.interfaces import (
     AnalysisPipeline,
-    CampaignRepository,
     ChatStore,
     ContributionStore,
     EntityLookup,
@@ -25,6 +24,7 @@ from app.core.config import Settings
 from app.core.db import ping_database
 from app.core.errors import AppError
 from app.repositories.blocklist import PgBlocklistRepository
+from app.repositories.campaigns import PgCampaignRepository, read_stored_embedding_spec
 from app.schemas.analysis import ModelInfo
 from app.services.analysis_runner import AllowCall, ReportStore
 from app.services.entity_lookup import PgEntityLookup
@@ -79,8 +79,17 @@ def get_entity_lookup(
     return PgEntityLookup(get_blocklist_repository(settings))
 
 
-def get_campaign_repository() -> CampaignRepository:
-    raise _not_configured()
+def get_campaign_repository(
+    settings: Annotated[Settings, Depends(get_settings)],
+) -> PgCampaignRepository:
+    """Repository Ổ dịch. Đọc model và số chiều embedding đã lưu để matcher kiểm tra (D4)."""
+    if settings.DATABASE_URL is None:
+        raise _not_configured()
+    from app.core.db import get_sync_pool
+
+    pool = get_sync_pool(settings.DATABASE_URL.get_secret_value())
+    model, dim = read_stored_embedding_spec(pool)
+    return PgCampaignRepository(pool, embedding_model=model, embedding_dim=dim)
 
 
 def _report_repository(settings: Settings) -> "PgReportRepository":
