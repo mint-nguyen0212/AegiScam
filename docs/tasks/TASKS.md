@@ -4,6 +4,19 @@ File này thay thế `BRO_TASKS.md` và `TEAMMATE_TASKS.md`. Hai file cũ giữ 
 
 Trạng thái trong bảng dưới đây đối chiếu với PR đã merge trên `dev` (30/11/2026), không chỉ dựa vào tick trong file. Tick trong các mục chi tiết giữ nguyên như bản gốc. Chỉ người điều phối (không phải sub-agent) cập nhật bảng trạng thái, để tránh xung đột khi nhiều sub-agent cùng sửa.
 
+## 0. Phạm vi MVP và Post-MVP (cập nhật 30/11/2026)
+
+Quyết định dưới đây ghi đè các mục cũ khi có mâu thuẫn.
+
+- **MVP:** phân tích scam (giữ nguyên pipeline), tra cứu Blocklist, Ổ dịch (danh sách, chi tiết, bản đồ cấp tỉnh/thành, kiến thức), trợ lý có grounding, đóng góp dữ liệu ẩn danh.
+- **Đóng góp (MVP):** người dùng đồng ý → kiểm tra dữ liệu (PII, B-07) → ẩn danh → lưu với trạng thái `received` → thông báo đã tiếp nhận. Không cần Operator. Từ chối trả `declined`, không ghi gì.
+- **`received`** nghĩa là hệ thống đã tiếp nhận. Không có nghĩa là đã xác minh hoặc công khai.
+- **Đóng góp độc lập với pipeline và campaign.** MVP không tự động tạo campaign hoặc dữ liệu blocklist đã xác minh, và không cập nhật `campaigns.report_count`, `campaigns.distinct_reporters` hay `blocklist_entities.report_count`. Các trường này chỉ nạp từ seed.
+- **D8 (MVP):** chỉ cấp tỉnh/thành. Người dùng tự chọn. Không GPS, không phường/xã, không tự lấy vị trí thiết bị. Thống kê khu vực chỉ hiện khi có ít nhất 5 người báo cáo độc lập (k ≥ 5).
+- **Post-MVP (không triển khai trong MVP):** Operator Dashboard; hàng chờ duyệt (`pending_review`); API approve/reject (`approved`, `rejected`); quy trình kiểm duyệt thủ công campaign và đóng góp; theo dõi cảnh báo (bảng `alerts` giữ nguyên, chưa có API); phân cụm đóng góp; bộ lọc Ổ dịch theo trạng thái cho người dùng.
+- **Chưa quyết định (không tự triển khai):** giữ bản ghi `contributions` sau khi report bị purge. Xem `docs/DATA_SCHEMA.md` mục 7.
+- Pipeline phân tích scam, API phân tích và Blocklist không thay đổi.
+
 ## 1. Bảng trạng thái
 
 | ID | Nhóm | Tên | Hạn | Phụ thuộc | Trạng thái | Bằng chứng | Đợt | Người làm |
@@ -18,7 +31,7 @@ Trạng thái trong bảng dưới đây đối chiếu với PR đã merge trê
 | B-08 | AI (sub-agent) | Pipeline thật v1: vision, OCR, extraction | 29/11 | B-04, B-06, B-07 | Chưa | — | W2 | Sub-agent |
 | B-09 | AI (sub-agent) | Matching, decision rules, seed campaign | 30/11 | B-05, B-08 | Chưa | — | W3 | Sub-agent |
 | B-10 | AI (sub-agent) | Assistant có grounding + `api/assistant.py` | 01/12 | B-08, B-09, T-03 | Chưa | — | W4 | Sub-agent |
-| B-11 | AI (sub-agent) | Đóng góp, consent, ngưỡng k≥5 + `api/contribution.py` | 01/12 | B-02, T-03 | Chưa | — | W1 | Sub-agent |
+| B-11 | AI (sub-agent) | Đóng góp MVP (consent, tiếp nhận `received`, k≥5 cho thống kê khu vực) + `api/contribution.py` | 01/12 | B-02, T-03, B-07, PR contract `received` | Chưa | — | W1 | Sub-agent |
 | B-12 | AI (sub-agent) | [P1, cổng G1] Nội dung kiến thức + thống kê khu vực giả lập | 02/12 | B-05 | Chưa | — | W1 | Sub-agent |
 | B-13 | AI (sub-agent) | Hardening AI, eval cuối, rà bảo mật AI | 02/12 | B-08..B-11 | Chưa | — | W5 | Sub-agent |
 | B-14 | AI (sub-agent) | Tài liệu nộp phần AI/Data/AWS | 02–03/12 | B-13 | Chưa | — | W6 | Sub-agent |
@@ -137,6 +150,7 @@ Các task T-07, T-08, T-09, T-11 và phần giao diện của T-12, T-13 chưa �
 
 - **Branch:** `feature/contract-ai-schemas` (label PR: `contract`)
 - **Phụ thuộc:** B-01 (khung `ai/`). Không cần chờ Teammate để bắt đầu.
+- **Cập nhật MVP (30/11/2026):** `ContributionStatus` thêm `received` (PR contract `feature/contract-contribution-received`). Ví dụ `contribute_response_pending_review.json` đổi thành `contribute_response_received.json`. Test enum cập nhật. Không xóa giá trị nào.
 - **File sở hữu:** `backend/app/schemas/{ai_enums,analysis,assistant,contribution}.py`, `backend/app/ai/interfaces.py`, `docs/contracts/ai.md`, `docs/contracts/examples/{analysis,assistant,contribute}_*.json`, `backend/tests/ai/test_contract_examples.py`.
 
 **Việc cần làm**
@@ -459,18 +473,18 @@ Các task T-07, T-08, T-09, T-11 và phần giao diện của T-12, T-13 chưa �
 ## B-11 — Đóng góp, consent, ngưỡng k≥5 + `api/contribution.py` (01/12)
 
 - **Branch:** `feature/ai-contribution`
-- **Phụ thuộc:** B-02, B-07. T-03 (khung `deps.py`). `ContributionStore` bản thật do T-12 cài; trước đó dùng bản trong bộ nhớ để test.
+- **Phụ thuộc:** B-02, B-07, T-03 (khung `deps.py`), PR contract `received` đã merge. `region_code` cần `data/sample/geo/regions.json` (T-13 bước 1, `[HUMAN]`). `ContributionStore` bản thật do T-12 cài; trước đó dùng bản trong bộ nhớ để test.
 - **File sở hữu:** `backend/app/ai/privacy/{contribution,thresholds}.py`, `backend/app/api/contribution.py`, `backend/tests/ai/test_contribution_*.py`.
 
 **Việc cần làm**
-1. `privacy/contribution.py`: `build_contribution(report, request) -> ContributionRecord`: chỉ giữ tóm tắt đã che (`mask_for_contribution`), `scenario_family`, entity `suspect` đã chuẩn hóa, `region_code` và `audience_group` (nếu có). Không có GPS, địa chỉ, tên trường, phường/xã. `consent=false` → không tạo bản ghi cộng đồng.
+1. `privacy/contribution.py`: `build_contribution(report, request) -> ContributionRecord`: chỉ giữ tóm tắt đã che (`mask_for_contribution`), `scenario_family`, entity `suspect` đã chuẩn hóa, `region_code` và `audience_group` (nếu có). Không có GPS, địa chỉ, tên trường, phường/xã. `consent=false` → không tạo bản ghi cộng đồng. Không ghi vào `campaigns` hoặc `blocklist_entities`, không cập nhật `report_count` hay `distinct_reporters`.
 2. `privacy/thresholds.py`: `apply_min_reporters(counts: dict[Key,int], k: int = 5) -> dict[Key,int|None]`: khóa dưới ngưỡng trả `None` (ẩn); gợi ý hàm `coarsen(key)` để gộp cấp (bỏ `audience_group`, rồi bỏ `region_code`).
-3. `api/contribution.py`: `POST /api/reports/{report_id}/contribute`. Báo cáo phải `completed`. Từ chối đóng góp trả `status=declined` và **không** ghi gì vào dữ liệu cộng đồng. Đồng ý: ghi `pending_review` (không công khai). Chỉ chấp nhận một lần cho mỗi report (lần hai trả 409).
-4. Chấp nhận `region_code` như chuỗi tùy chọn, kiểm tra độ dài/ký tự; việc kiểm tra danh sách hợp lệ do Teammate (T-13) bổ sung sau.
+3. `api/contribution.py`: `POST /api/reports/{report_id}/contribute`. Báo cáo phải `completed`. Từ chối đóng góp trả `status=declined` và **không** ghi gì vào dữ liệu cộng đồng. Đồng ý: ghi `received` (không công khai, không dùng cho thống kê, không tạo campaign). Chỉ chấp nhận một lần cho mỗi report (lần hai trả 409).
+4. `region_code` là mã tỉnh/thành theo D8, tùy chọn. Kiểm tra thuộc `data/sample/geo/regions.json`. Nếu file chưa có, chỉ kiểm tra độ dài và ký tự, và ghi rõ việc kiểm tra danh sách còn thiếu.
 
 **Test (viết trước)**
 - Từ chối: vẫn lấy được kết quả phân tích cá nhân, không có bản ghi đóng góp.
-- Đồng ý: bản ghi `pending_review`, không chứa PII (kiểm tra bằng regex ở B-07).
+- Đồng ý: bản ghi `received`, không chứa PII (kiểm tra bằng regex ở B-07). Đồng ý không làm thay đổi `campaigns`, `blocklist_entities`, `report_count`, `distinct_reporters`.
 - `apply_min_reporters`: dưới 5 trả `None`, đúng 5 trả số, nhiều khóa; `coarsen` đúng thứ tự.
 - Gọi hai lần → 409. Report chưa `completed` → 409.
 
@@ -478,7 +492,7 @@ Các task T-07, T-08, T-09, T-11 và phần giao diện của T-12, T-13 chưa �
 - [ ] Test xanh, `ruff check .` sạch.
 - [ ] Router export biến `router`; `GET /openapi.json` của app (`TestClient`) có `/api/reports/{report_id}/contribute`.
 - [ ] Nếu T-12 đã merge (store thật): đồng ý và từ chối đóng góp qua UI hoặc `curl`, đúng hành vi.
-- [ ] PR merge vào `dev`. Đây là vùng bảo mật nên cần Teammate review.
+- [ ] PR merge vào `dev`. Vùng bảo mật và vùng chung cần Code Owner duyệt (`kiro.md` §10).
 - [ ] **Cổng G2** (cuối 01/12): ghi tình trạng P0 vào `docs/AI_DESIGN.md` và báo Bro.
 
 **Bàn giao:** `apply_min_reporters` cho T-13, router đóng góp cho T-12.
@@ -522,6 +536,7 @@ Các task T-07, T-08, T-09, T-11 và phần giao diện của T-12, T-13 chưa �
 4. Rà bảo mật AI: không có nội dung chưa che trong log (tìm bằng `Select-String` trên log chạy thử), không bật model invocation logging, Lambda chỉ có quyền của role `hackathon-bedrock-lambda`, reserved concurrency và khóa Function URL đúng, `.env`/khóa không nằm trong git (`git log -p` tìm mẫu khóa), prompt injection mẫu không đổi hành vi.
 5. Viết mục "Giới hạn và sai số của AI" trong `docs/AI_DESIGN.md` bằng số liệu thật từ bước 1.
 6. Xác nhận `AI_MODE=real` trong cấu hình deploy; test chặn stub (B-03) vẫn xanh.
+7. Kiểm thử MVP đóng góp: đồng ý tạo `received`; từ chối không ghi gì; đóng góp không ghi vào `campaigns`, `blocklist_entities`, không đổi `report_count` hay `distinct_reporters`; đóng góp không đổi kết quả phân tích.
 
 **Test:** toàn bộ `pytest -q -m "not bedrock and not integration"` xanh; chạy tay `-m bedrock` nếu Bedrock dùng được.
 
@@ -537,6 +552,7 @@ Các task T-07, T-08, T-09, T-11 và phần giao diện của T-12, T-13 chưa �
 
 - **Branch:** `feature/ai-submission-docs`
 - **Phụ thuộc:** B-13.
+- **Cập nhật MVP (30/11/2026):** mô tả đúng phạm vi MVP và Post-MVP (mục 0 của file này), không quảng bá Operator Dashboard hay hàng chờ duyệt là đã có.
 - **File sở hữu:** `docs/submission/README_AI_SECTION.md`, `docs/submission/SLIDES_TECH_OUTLINE.md`, `docs/submission/QA_PREP.md`.
 
 **Việc cần làm**
@@ -758,24 +774,24 @@ Các task T-07, T-08, T-09, T-11 và phần giao diện của T-12, T-13 chưa �
 - **File sở hữu:** `backend/app/repositories/{chat,contributions}.py`, `backend/app/core/deps.py` (nối getter), `frontend/src/components/{assistant,contribute}/**`, chỉnh `frontend/src/pages/AnalysisResult*`.
 
 **Việc cần làm (backend)**
-1. `repositories/chat.py`: `PgChatStore` cài `ChatStore` (tạo `chat_sessions` khi cần, lưu `chat_messages`, `load_history` giới hạn). `repositories/contributions.py`: `PgContributionStore` cài `ContributionStore` (`save_contribution`, `count_distinct_reporters`; mỗi report chỉ một bản ghi — ràng buộc unique, vi phạm → đóng góp đã tồn tại).
+1. `repositories/chat.py`: `PgChatStore` cài `ChatStore` (tạo `chat_sessions` khi cần, lưu `chat_messages`, `load_history` giới hạn). `repositories/contributions.py`: `PgContributionStore` cài `ContributionStore`. MVP chỉ cần `save_contribution`; `count_distinct_reporters` không được gọi trong MVP. Mỗi report chỉ một bản ghi, ràng buộc unique. Vi phạm → đóng góp đã tồn tại (409).
 2. Nối `get_chat_store`, `get_contribution_store` trong `deps.py`. Xác nhận `main.py` đã tự include router của Bro nhờ `_include_optional_routers` (T-03); kiểm tra `GET /openapi.json` có `/api/assistant/chat` và `/api/reports/{report_id}/contribute`.
 3. Chạy lại `export_openapi.py` và `npm run gen:api`.
 
 **Việc cần làm (frontend)**
 4. Trên trang kết quả (`completed`): nút "Hỏi trợ lý" mở khung chat (lịch sử trong phiên, loading, lỗi, trả lời kèm trích dẫn `citations` bấm vào được để cuộn tới đoạn bằng chứng, hiển thị cảnh báo khi `is_grounded=false`).
-5. Khối "Đóng góp ẩn danh" (không bắt buộc): giải thích rõ dữ liệu nào được dùng, rằng từ chối **không** ảnh hưởng kết quả; hai lựa chọn "Đồng ý đóng góp" và "Không, cảm ơn"; chọn tỉnh/thành (tùy chọn, không hỏi GPS hay vị trí hiện tại) và nhóm đối tượng (tùy chọn). Hiển thị kết quả `pending_review` ("đang chờ kiểm duyệt, chưa công khai") hoặc `declined`; xử lý 409 `already_contributed`.
+5. Khối "Đóng góp ẩn danh" (không bắt buộc): giải thích rõ dữ liệu nào được dùng, rằng từ chối **không** ảnh hưởng kết quả; hai lựa chọn "Đồng ý đóng góp" và "Không, cảm ơn"; chọn tỉnh/thành (tùy chọn, không hỏi GPS hay vị trí hiện tại) và nhóm đối tượng (tùy chọn). Hiển thị kết quả `received` ("Đã tiếp nhận đóng góp. Dữ liệu chưa được xác minh và chưa dùng cho thống kê công khai") hoặc `declined`; xử lý 409 `already_contributed`.
 6. Chỉ hiển thị hai khối này khi `status=completed` và kết quả không phải stub.
 
 **Test (viết trước)**
-- Backend: `PgChatStore` lưu và đọc thứ tự đúng; `count_distinct_reporters`; đóng góp lần hai bị từ chối.
+- Backend: `PgChatStore` lưu và đọc thứ tự đúng; đóng góp lần hai bị từ chối; đồng ý tạo `received` và không ghi vào campaign hay blocklist.
 - Frontend (MSW): gửi tin nhắn và nhận trả lời có trích dẫn; `is_grounded=false` hiển thị cảnh báo; luồng đồng ý/từ chối; 409; ẩn khi stub.
 - Tích hợp (chạy tay, `integration`): gọi thật qua `curl` đến hai endpoint của Bro.
 
 **Tiêu chí hoàn thành**
 - [ ] Test backend và frontend xanh.
 - [ ] Hỏi Assistant về một report thật và nhận trả lời có trích dẫn (ảnh chụp/`curl`).
-- [ ] Từ chối đóng góp vẫn xem được kết quả; đồng ý tạo bản ghi `pending_review`, chưa xuất hiện trong `GET /api/outbreaks`.
+- [ ] Từ chối đóng góp vẫn xem được kết quả; đồng ý tạo bản ghi `received`, chưa xuất hiện trong `GET /api/outbreaks`.
 - [ ] PR merge vào `dev`.
 - [ ] **Cổng G2** (cuối 01/12): ghi tình trạng P0 và báo Teammate; đóng băng tính năng.
 
@@ -785,6 +801,7 @@ Các task T-07, T-08, T-09, T-11 và phần giao diện của T-12, T-13 chưa �
 
 - **Branch:** `feature/be-fe-knowledge-map`
 - **Phụ thuộc:** B-12 và B-11 đã merge (kiểm tra: `data/sample/knowledge/*.md`, `data/sample/outbreaks/region_stats.sample.json`, `backend/app/ai/privacy/thresholds.py`). Bỏ qua toàn bộ task nếu G1 trượt.
+- **Cập nhật MVP (30/11/2026):** D8 đã chốt (`kiro.md` §7): chỉ cấp tỉnh/thành, không GPS. Bước 1 vẫn là `[HUMAN]` chọn GeoJSON, vì file `regions.json` là đầu vào của B-11. Không mở rộng phạm vi T-13.
 - **File sở hữu:** `backend/app/services/{knowledge,regions}.py`, `backend/app/api/{knowledge,outbreaks_map}.py` (hoặc thêm vào `outbreaks.py`), `data/sample/geo/**`, `frontend/src/pages/{Knowledge*,Map*}`, `frontend/src/components/{knowledge,map}/**`.
 
 **Việc cần làm**
@@ -844,6 +861,7 @@ Các task T-07, T-08, T-09, T-11 và phần giao diện của T-12, T-13 chưa �
 
 - **Branch:** `feature/contract-platform-schemas` (label PR: `contract`)
 - **Phụ thuộc:** T-01. Phần `reports.py` cần B-02 đã merge (kiểm tra: `backend/app/schemas/analysis.py` và `ai_enums.py` có trên `dev`). Làm các file khác trước, `reports.py` sau.
+- **Cập nhật MVP (30/11/2026):** ví dụ đóng góp đổi thành `received`. `docs/API_CONTRACT.md` không liệt kê giá trị enum nên không đổi. `openapi.json` không chứa schema đóng góp, không cần tái sinh cho thay đổi này.
 - **File sở hữu:** `backend/app/schemas/{common,errors,reports,blocklist,outbreaks,knowledge}.py`, `docs/API_CONTRACT.md`, `docs/contracts/platform.md`, `docs/contracts/examples/{report,blocklist,outbreak,knowledge,error}_*.json`, `backend/scripts/export_openapi.py`, `backend/tests/api/test_contract_examples.py`.
 
 **Việc cần làm**
@@ -906,6 +924,7 @@ Các task T-07, T-08, T-09, T-11 và phần giao diện của T-12, T-13 chưa �
 
 - **Branch:** `feature/be-db-storage`
 - **Phụ thuộc:** T-03. `[HUMAN]` cần Supabase project và khóa.
+- **Cập nhật MVP (30/11/2026):** thêm migration `202611302345_contributions_received.sql` để mở rộng CHECK `contributions.status`. Không sửa migration `init`. Vấn đề giữ bản ghi đóng góp sau purge chưa quyết, xem `docs/DATA_SCHEMA.md` mục 7.
 - **File sở hữu:** `backend/sql/migrations/**` (migration của Teammate), `backend/sql/seeds/**` (loader), `backend/app/{models,repositories,services}/**`, `backend/scripts/{migrate,purge_expired}.py`.
 
 **Việc cần làm**
@@ -958,6 +977,7 @@ Các task T-07, T-08, T-09, T-11 và phần giao diện của T-12, T-13 chưa �
 
 - **Branch:** `feature/be-fe-release-hardening`
 - **Phụ thuộc:** T-05 đến T-12 đã merge; B-13 đang chạy song song.
+- **Cập nhật MVP (30/11/2026):** trước deploy, chạy `migrate.py --dry-run` rồi áp migration `202611302345_contributions_received.sql` trên Supabase (`[HUMAN]`). Bản deploy không có Operator. Smoke test không kiểm tra hàng chờ duyệt.
 - **File sở hữu:** `backend/scripts/smoke.py`, cấu hình deploy, `docs/DEPLOY.md`.
 
 **Việc cần làm**
@@ -997,6 +1017,7 @@ Các task T-07, T-08, T-09, T-11 và phần giao diện của T-12, T-13 chưa �
 
 - **Branch:** `feature/docs-submission`
 - **Phụ thuộc:** T-14; B-14 (`docs/submission/README_AI_SECTION.md`, `SLIDES_TECH_OUTLINE.md`, `QA_PREP.md`).
+- **Cập nhật MVP (30/11/2026):** README và `DEMO_SCRIPT.md` ghi rõ phạm vi MVP và Post-MVP. Không có Operator Dashboard, hàng chờ, duyệt thủ công. Không mô tả đóng góp là dữ liệu đã xác minh.
 - **File sở hữu:** `README.md`, `docs/DEMO_SCRIPT.md`, `docs/submission/**` (phần sản phẩm).
 
 **Việc cần làm**
