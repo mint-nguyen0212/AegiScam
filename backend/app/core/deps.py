@@ -15,6 +15,7 @@ from app.ai.interfaces import (
     ChatStore,
     ContributionStore,
     EntityLookup,
+    LLMProvider,
     ReportReader,
 )
 from app.ai.pipeline import build_pipeline
@@ -151,3 +152,20 @@ def get_contribution_store() -> ContributionStore:
 async def get_database_ok(settings: Annotated[Settings, Depends(get_settings)]) -> bool:
     database_url = settings.DATABASE_URL.get_secret_value() if settings.DATABASE_URL else None
     return await ping_database(database_url)
+
+
+def get_chat_provider(settings: Annotated[Settings, Depends(get_settings)]) -> LLMProvider:
+    """LLM cho trợ lý hỏi đáp (B-10). Dùng chung router provider với pipeline (kiro.md D4).
+
+    Chế độ stub không gọi mô hình, nên trả 503 thay vì một câu trả lời giả.
+    """
+    if settings.AI_MODE == "stub":
+        raise AppError(
+            "service_not_configured",
+            "Trợ lý hỏi đáp chưa bật ở chế độ giả lập.",
+            503,
+        )
+    try:
+        return get_provider_router()
+    except (ProviderError, ValueError) as exc:
+        raise _not_configured() from exc
