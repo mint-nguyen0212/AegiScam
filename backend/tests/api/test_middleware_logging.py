@@ -29,9 +29,9 @@ def test_log_has_method_path_status_and_no_query_value(
     request_log: pytest.LogCaptureFixture,
 ) -> None:
     client = TestClient(create_app())
-    client.get("/api/blocklist/lookup", params={"type": "phone", "value": "0912345678"})
+    client.get("/api/knowledge/topics", params={"q": "0912345678"})
 
-    assert "method=GET path=/api/blocklist/lookup status=501" in request_log.text
+    assert "method=GET path=/api/knowledge/topics status=501" in request_log.text
     assert "duration_ms=" in request_log.text
     assert "0912345678" not in request_log.text
 

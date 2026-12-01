@@ -11,7 +11,6 @@ from app.schemas.errors import ErrorResponse
 _UUID = "3f1c6a2e-8d4b-4e7a-9a5e-2b7f1d9c0a11"
 
 STUB_REQUESTS: list[tuple[str, str, dict[str, Any]]] = [
-    ("get", "/api/blocklist/lookup", {"params": {"type": "phone", "value": "0912345678"}}),
     ("get", "/api/outbreaks", {}),
     ("get", "/api/outbreaks/map", {}),
     ("get", "/api/outbreaks/campaigns/cmp-001", {}),
