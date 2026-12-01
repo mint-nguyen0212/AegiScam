@@ -36,7 +36,9 @@ Giá trị chuỗi khớp `kiro.md` §7. Test `test_enum_values_match_steering` 
 | `EvidenceKind` | `text`, `image` |
 | `ScenarioFamily` | `fake_recruitment`, `bank_or_authority_impersonation`, `investment_scam`, `loan_scam`, `advance_fee`, `phishing_link`, `other_scam`, `none_detected` |
 | `CampaignStatus` | `draft`, `approved`, `retired` |
-| `ContributionStatus` | `declined`, `pending_review`, `approved`, `rejected` |
+| `ContributionStatus` | `declined`, `received`, `pending_review`, `approved`, `rejected` |
+
+`received` (MVP): hệ thống đã tiếp nhận đóng góp. Không đồng nghĩa dữ liệu đã xác minh hoặc công khai. `pending_review`, `approved`, `rejected` là trạng thái của quy trình Operator, thuộc Post-MVP.
 | `AudienceGroup` | `student`, `office_worker`, `elderly`, `jobseeker`, `small_business`, `other` |
 
 `EntityType` không có giá trị `email`. Email là PII và bị che trong `masked_text`, không đi vào bảng thực thể.
@@ -139,7 +141,7 @@ Kết quả nào cũng hiển thị `limitations`: AI hỗ trợ ra quyết đ�
 | `assistant_chat_response.json` | Trả lời có trích dẫn |
 | `contribute_request_accept.json` | Đồng ý đóng góp |
 | `contribute_request_decline.json` | Từ chối đóng góp |
-| `contribute_response_pending_review.json` | Đóng góp chờ người duyệt |
+| `contribute_response_received.json` | Đóng góp đã được tiếp nhận (MVP) |
 
 Test `test_contract_examples.py` validate từng file với đúng model và kiểm tra đủ bốn trạng thái phân tích cùng trường hợp hợp lệ.
 

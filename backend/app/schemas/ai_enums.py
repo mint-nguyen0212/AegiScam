@@ -62,6 +62,9 @@ class CampaignStatus(StrEnum):
 
 class ContributionStatus(StrEnum):
     DECLINED = "declined"
+    # MVP: hệ thống đã tiếp nhận đóng góp. Không có nghĩa là đã xác minh hoặc công khai.
+    RECEIVED = "received"
+    # Post-MVP (quy trình Operator). Chưa dùng trong MVP.
     PENDING_REVIEW = "pending_review"
     APPROVED = "approved"
     REJECTED = "rejected"

@@ -29,7 +29,7 @@ Nguồn chuẩn: `.kiro/steering/kiro.md` (§7 từ vựng, §8 API, §10 vùng 
 | `EvidenceKind` | `text`, `image` | |
 | `ScenarioFamily` | `fake_recruitment`, `bank_or_authority_impersonation`, `investment_scam`, `loan_scam`, `advance_fee`, `phishing_link`, `other_scam`, `none_detected` | Phiên bản v0 |
 | `CampaignStatus` | `draft`, `approved`, `retired` | Chỉ `approved` được công khai |
-| `ContributionStatus` | `declined`, `pending_review`, `approved`, `rejected` | |
+| `ContributionStatus` | `declined`, `received`, `pending_review`, `approved`, `rejected` | MVP dùng `declined` và `received`. Ba giá trị còn lại thuộc Post-MVP (Operator). |
 | `AudienceGroup` | `student`, `office_worker`, `elderly`, `jobseeker`, `small_business`, `other` | |
 
 ## 3. Schema AI (đã merge)
@@ -276,7 +276,7 @@ Database là Supabase PostgreSQL có pgvector. Khóa chính là `uuid` với `ge
 ## 7. Vấn đề còn mở (phát hiện khi viết tài liệu)
 
 1. **`AnalysisResult.entities` cho phép `role = "other"`.** Schema không ép chỉ có `suspect`. Pipeline phải lọc theo D2 trước khi trả kết quả. Nếu muốn schema tự chặn thì phải mở PR contract.
-2. **`ContributionRecord` không có field `status`, nhưng bảng `contributions` có.** Cần quyết định trạng thái lưu ở đâu, rồi đồng bộ hai bên.
+2. ~~`ContributionRecord` không có field `status`~~ **Đã giải quyết (MVP):** trạng thái nằm trong bảng `contributions.status`. `ContributionRecord` là bản ghi nội bộ, không mang trạng thái.
 3. **Đặc tả `campaign_embeddings` chưa có khóa chính.** Cần chốt trước khi viết migration B-09.
 4. **`BRO_TASKS.md` trên `dev` còn ghi embedding là Gemini** (bước 0 của B-06 và các chỗ liên quan). Đây là bản cũ. Quyết định hiện tại là Voyage `voyage-4-lite`, 1024 chiều (D3). PR #7 sửa phần này, nhưng chưa merge. Tài liệu này dùng Voyage.
 5. **`flags` và `limitations` là danh sách chuỗi tự do.** Nên chốt danh sách giá trị hợp lệ, ít nhất cho `matching_unavailable`, để UI xử lý đúng.
