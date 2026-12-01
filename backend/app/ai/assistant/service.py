@@ -21,6 +21,7 @@ from app.ai.assistant.context import ChatContext
 from app.ai.assistant.grounding import ground_reply
 from app.ai.interfaces import ChatStore, LLMProvider
 from app.ai.privacy.injection import wrap_untrusted
+from app.ai.privacy.pii import mask_for_contribution
 from app.schemas.assistant import ChatMessage, ChatResponse
 
 HISTORY_TURNS = 10
@@ -87,14 +88,19 @@ class AssistantService:
 
         report_id = context.scope_id if context.scope == "report" else None
         campaign_id = context.scope_id if context.scope == "campaign" else None
+        # Tin nhắn người dùng có thể chứa số điện thoại hay tài khoản của nạn nhân. Lưu bản đã
+        # che toàn bộ PII (kiro.md §13). Phần trả lời cũng che vì có thể trích lại thông tin đó.
         await self._store.save_message(
-            key, report_id, campaign_id, ChatMessage(role="user", content=message)
+            key,
+            report_id,
+            campaign_id,
+            ChatMessage(role="user", content=mask_for_contribution(message).text),
         )
         await self._store.save_message(
             key,
             report_id,
             campaign_id,
-            ChatMessage(role="assistant", content=grounded.reply),
+            ChatMessage(role="assistant", content=mask_for_contribution(grounded.reply).text),
         )
         return ChatResponse(
             session_id=session,

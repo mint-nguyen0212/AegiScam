@@ -155,6 +155,21 @@ async def test_user_and_assistant_messages_are_saved_under_scope() -> None:
     assert msg2.content == response.reply
 
 
+async def test_saved_messages_mask_pii_from_user_turn_and_reply() -> None:
+    # Quyết định của B-10 theo kiro.md §13: tin nhắn lưu xuống DB đã che PII, kể cả số của nạn nhân.
+    store = FakeChatStore()
+    ctx = _ctx()
+    provider = FakeChatProvider(reply=f"Liên hệ 0912 345 678 là rủi ro [{_ref_for_span(ctx)}].")
+    message = "Mình gọi 0912 345 678 nhưng không rõ, có nên chuyển tiền không?"
+
+    await _service(provider, store).answer(context=ctx, session_id=SESSION, message=message)
+
+    saved = " ".join(row[3].content for row in store.rows)
+    assert "0912" not in saved
+    assert "345 678" not in saved
+    assert "[PHONE]" in saved
+
+
 async def test_campaign_scope_saves_campaign_id_and_no_report_id() -> None:
     store = FakeChatStore()
     ctx = build_campaign_context(make_campaign())

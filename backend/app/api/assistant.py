@@ -38,6 +38,7 @@ from app.core.deps import (
     get_settings,
 )
 from app.core.errors import AppError, error_responses
+from app.repositories.chat import ChatSessionScopeError
 from app.schemas.ai_enums import CampaignStatus, ReportStatus
 from app.schemas.assistant import ChatRequest, ChatResponse
 from app.services.analysis_runner import AllowCall
@@ -152,6 +153,12 @@ async def chat(
             session_id=session_id,
             message=body.message,
         )
+    except ChatSessionScopeError as exc:
+        raise AppError(
+            "session_scope_mismatch",
+            "Phiên trò chuyện này thuộc báo cáo hoặc chiến dịch khác.",
+            409,
+        ) from exc
     except ProviderConfigError as exc:
         raise AppError(
             "service_not_configured",

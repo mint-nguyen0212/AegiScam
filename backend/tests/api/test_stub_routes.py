@@ -33,6 +33,7 @@ EXPECTED_PATHS = {
     "/api/outbreaks/campaigns/{campaign_id}",
     "/api/outbreaks/regions/{code}",
     "/api/outbreaks/regions/{code}/campaigns",
+    "/api/assistant/chat",
     "/api/knowledge/topics",
     "/api/knowledge/topics/{slug}",
 }

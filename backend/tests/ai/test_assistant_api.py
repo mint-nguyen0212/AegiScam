@@ -112,6 +112,24 @@ def test_router_is_exported_and_listed_in_openapi() -> None:
     assert "post" in paths["/api/assistant/chat"]
 
 
+def test_session_bound_to_another_scope_returns_409(harness: _Harness, client: TestClient) -> None:
+    # Store từ chối ghi khi session_id đã gắn với báo cáo hoặc campaign khác (T-12).
+    # Router phải trả 409 session_scope_mismatch, không được 500.
+    from app.repositories.chat import ChatSessionScopeError
+
+    class _RefusingStore(FakeChatStore):
+        async def save_message(self, *args: Any, **kwargs: Any) -> None:
+            raise ChatSessionScopeError("session gắn với phạm vi khác")
+
+    _add_completed_report(harness)
+    harness.store = _RefusingStore()
+
+    response = client.post("/api/assistant/chat", json=_body())
+
+    assert response.status_code == 409
+    assert response.json()["error"]["code"] == "session_scope_mismatch"
+
+
 def test_both_report_and_campaign_ids_is_422(client: TestClient) -> None:
     response = client.post("/api/assistant/chat", json=_body(campaign_id=CAMPAIGN_ID))
 
