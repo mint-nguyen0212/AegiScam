@@ -47,7 +47,7 @@ def _clean(raw: str) -> str:
 
 
 def normalize_phone(raw: str) -> str:
-    """Trả số điện thoại dạng `0xxxxxxxxx`. Chấp nhận di động (03, 05, 07, 08, 09) và cố định (02)."""
+    """Trả số điện thoại dạng `0xxxxxxxxx`. Chấp nhận di động (03,05,07,08,09) và cố định (02)."""
     text = _PHONE_SEPARATORS.sub("", _clean(raw))
     national: str | None = None
     if text.startswith("+"):
@@ -99,8 +99,10 @@ def normalize_url_or_domain(raw: str) -> str:
     try:
         parts = urlsplit(candidate)
         host = parts.hostname
-        # Truy cập `.port` để kiểm tra cổng hợp lệ (0-65535). Giá trị cổng không dùng.
-        parts.port
+        # Đọc `.port` để kiểm tra cổng. Python ném ValueError nếu cổng sai định dạng.
+        port = parts.port
+        if port is not None and not 0 <= port <= 65535:
+            raise EntityFormatError("invalid_url")
     except ValueError as exc:
         raise EntityFormatError("invalid_url") from exc
     if not host or "%" in host:

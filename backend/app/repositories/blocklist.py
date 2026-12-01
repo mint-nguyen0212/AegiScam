@@ -74,7 +74,7 @@ class BlocklistRecord(BaseModel):
 
 
 class SeedBlocklistRow(BaseModel):
-    """Dòng nạp từ dữ liệu mẫu. Chỉ hai trạng thái có bản ghi; `no_report_found` là suy ra khi thiếu dòng."""
+    """Dòng nạp từ dữ liệu mẫu. Chỉ có hai trạng thái; `no_report_found` suy ra khi thiếu dòng."""
 
     model_config = ConfigDict(extra="forbid")
 
@@ -92,7 +92,9 @@ class SeedBlocklistRow(BaseModel):
 class BlocklistReader(Protocol):
     """Tập con repository mà `PgEntityLookup` cần. Dễ thay bằng fake trong test."""
 
-    async def find_many(self, keys: Iterable[BlocklistKey]) -> dict[BlocklistKey, BlocklistRecord]: ...
+    async def find_many(
+        self, keys: Iterable[BlocklistKey]
+    ) -> dict[BlocklistKey, BlocklistRecord]: ...
 
 
 def _record_from_row(row: tuple[Any, ...]) -> BlocklistRecord:
@@ -124,7 +126,7 @@ class PgBlocklistRepository:
         return await asyncio.to_thread(_in_thread)
 
     async def find_many(self, keys: Iterable[BlocklistKey]) -> dict[BlocklistKey, BlocklistRecord]:
-        """Tra nhiều khóa trong một truy vấn. Khóa không có dòng thì không xuất hiện trong kết quả."""
+        """Tra nhiều khóa trong một truy vấn. Khóa không có dòng thì không có trong kết quả."""
         unique = sorted({(entity_type.value, value) for entity_type, value in keys})
         if not unique:
             return {}
@@ -154,7 +156,7 @@ class PgBlocklistRepository:
         return {str(row[0]) for row in rows}
 
     async def upsert_entities(self, rows: Sequence[SeedBlocklistRow]) -> int:
-        """Ghi dữ liệu mẫu theo khóa (entity_type, normalized_value). Chạy lại không tạo dòng trùng."""
+        """Ghi dữ liệu mẫu theo khóa (entity_type, normalized_value). Chạy lại không trùng dòng."""
         if not rows:
             return 0
 

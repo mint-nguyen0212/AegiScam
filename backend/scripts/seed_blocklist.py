@@ -5,7 +5,7 @@ Cách dùng (cwd là thư mục repo):
     backend\\.venv\\Scripts\\python.exe backend\\scripts\\seed_blocklist.py
 
 Nguồn: data/sample/campaigns/blocklist_entities.sample.json. Nếu không có thì dùng
-data/sample/blocklist/min_seed.json. Mỗi dòng phải có is_sample=true và được chuẩn hóa trước khi ghi.
+data/sample/blocklist/min_seed.json. Mỗi dòng có is_sample=true, được chuẩn hóa trước khi ghi.
 Campaign chưa có trong bảng campaigns thì campaign_id đặt NULL và có cảnh báo. Chạy lại sau khi
 nạp campaign để nối lại liên kết. Chạy có ghi DB cần `DATABASE_URL` trong backend/.env.
 """
@@ -94,7 +94,9 @@ def _row_from_item(item: Any, index: int) -> SeedBlocklistRow:
             display_value=normalized,
             status=status,
             report_count=item.get("report_count", 0),
-            first_reported_at=_parse_time(item.get("first_reported_at"), index, "first_reported_at"),
+            first_reported_at=_parse_time(
+                item.get("first_reported_at"), index, "first_reported_at"
+            ),
             last_reported_at=_parse_time(item.get("last_reported_at"), index, "last_reported_at"),
             campaign_id=campaign_id,
             is_sample=True,

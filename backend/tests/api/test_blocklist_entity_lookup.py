@@ -1,4 +1,4 @@
-"""PgEntityLookup: cài Protocol EntityLookup. Không gọi LLM, không gọi mạng (kiro.md §4 mục 9, D2)."""
+"""PgEntityLookup cài Protocol EntityLookup. Không gọi LLM, không gọi mạng (kiro §4 mục 9)."""
 
 from __future__ import annotations
 
@@ -51,9 +51,15 @@ def _entity(entity_type: EntityType, value: str, role: str = "suspect") -> Extra
 
 async def test_suspect_phone_reported_returns_status_and_campaign() -> None:
     reader = FakeReader(
-        [_record(EntityType.PHONE, "0900000201", BlocklistStatus.REPORTED, "bank-xac-minh-tai-khoan")]
+        [
+            _record(
+                EntityType.PHONE, "0900000201", BlocklistStatus.REPORTED, "bank-xac-minh-tai-khoan"
+            )
+        ]
     )
-    [resolved] = await PgEntityLookup(reader).resolve([_entity(EntityType.PHONE, "+84 900 000 201")])
+    [resolved] = await PgEntityLookup(reader).resolve(
+        [_entity(EntityType.PHONE, "+84 900 000 201")]
+    )
     assert resolved.valid is True
     assert resolved.type is EntityType.PHONE
     assert resolved.normalized_value == "0900000201"
@@ -63,7 +69,9 @@ async def test_suspect_phone_reported_returns_status_and_campaign() -> None:
 
 
 async def test_suspect_pending_verification_without_campaign() -> None:
-    reader = FakeReader([_record(EntityType.PHONE, "0900000301", BlocklistStatus.PENDING_VERIFICATION)])
+    reader = FakeReader(
+        [_record(EntityType.PHONE, "0900000301", BlocklistStatus.PENDING_VERIFICATION)]
+    )
     [resolved] = await PgEntityLookup(reader).resolve([_entity(EntityType.PHONE, "0900000301")])
     assert resolved.blocklist_status is BlocklistStatus.PENDING_VERIFICATION
     assert resolved.campaign_ids == []
@@ -71,7 +79,9 @@ async def test_suspect_pending_verification_without_campaign() -> None:
 
 async def test_suspect_not_in_blocklist_is_no_report_found() -> None:
     reader = FakeReader()
-    [resolved] = await PgEntityLookup(reader).resolve([_entity(EntityType.BANK_ACCOUNT, "9999 1111 2222")])
+    [resolved] = await PgEntityLookup(reader).resolve(
+        [_entity(EntityType.BANK_ACCOUNT, "9999 1111 2222")]
+    )
     assert resolved.valid is True
     assert resolved.normalized_value == "999911112222"
     assert resolved.blocklist_status is BlocklistStatus.NO_REPORT_FOUND
@@ -79,7 +89,9 @@ async def test_suspect_not_in_blocklist_is_no_report_found() -> None:
 
 
 async def test_url_entity_is_normalized_to_domain_and_matched() -> None:
-    reader = FakeReader([_record(EntityType.DOMAIN, "congtac-nhanh.example", BlocklistStatus.REPORTED)])
+    reader = FakeReader(
+        [_record(EntityType.DOMAIN, "congtac-nhanh.example", BlocklistStatus.REPORTED)]
+    )
     [resolved] = await PgEntityLookup(reader).resolve(
         [_entity(EntityType.URL, "https://Congtac-Nhanh.example/login?x=1")]
     )
@@ -90,7 +102,9 @@ async def test_url_entity_is_normalized_to_domain_and_matched() -> None:
 
 
 async def test_domain_entity_with_uppercase_matches_same_key() -> None:
-    reader = FakeReader([_record(EntityType.DOMAIN, "daydon-tmdt.example", BlocklistStatus.REPORTED)])
+    reader = FakeReader(
+        [_record(EntityType.DOMAIN, "daydon-tmdt.example", BlocklistStatus.REPORTED)]
+    )
     [resolved] = await PgEntityLookup(reader).resolve(
         [_entity(EntityType.DOMAIN, "DAYDON-TMDT.example")]
     )
@@ -143,7 +157,9 @@ async def test_invalid_other_role_is_not_valid_and_keeps_role() -> None:
 async def test_mixed_batch_keeps_input_order_and_queries_once() -> None:
     reader = FakeReader(
         [
-            _record(EntityType.PHONE, "0900000201", BlocklistStatus.REPORTED, "bank-canh-bao-giao-dich"),
+            _record(
+                EntityType.PHONE, "0900000201", BlocklistStatus.REPORTED, "bank-canh-bao-giao-dich"
+            ),
             _record(EntityType.DOMAIN, "congtac-nhanh.example", BlocklistStatus.REPORTED),
         ]
     )

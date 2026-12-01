@@ -68,9 +68,10 @@ def test_method_not_allowed_returns_405_in_d11_format() -> None:
     ErrorResponse.model_validate(body)
 
 
-def test_validation_error_is_422_and_does_not_echo_input() -> None:
+def test_validation_error_is_422_and_does_not_echo_input(make_client) -> None:
+    # Dùng bản giả của DB và Storage (conftest) để không phụ thuộc cấu hình trong backend/.env.
     too_long = "x" * 5001
-    response = _client().post("/api/reports/analyze", data={"text": too_long})
+    response = make_client().post("/api/reports/analyze", data={"text": too_long})
 
     assert response.status_code == 422
     body = response.json()

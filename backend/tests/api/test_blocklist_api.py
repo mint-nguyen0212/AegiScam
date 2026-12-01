@@ -206,9 +206,20 @@ def _dependency_calls(dependant: Dependant) -> set[Callable[..., Any]]:
     return calls
 
 
+def _find_route(app: Any, path: str) -> APIRoute:
+    """FastAPI mới bọc router đã include trong `_IncludedRouter`. Duyệt cả router gốc."""
+    for entry in app.routes:
+        original = getattr(entry, "original_router", None)
+        candidates = original.routes if original is not None else [entry]
+        for candidate in candidates:
+            if isinstance(candidate, APIRoute) and candidate.path == path:
+                return candidate
+    raise AssertionError(f"không tìm thấy route {path}")
+
+
 def test_endpoint_dependency_graph_has_no_ai_component() -> None:
     app = create_app()
-    route = next(r for r in app.routes if isinstance(r, APIRoute) and r.path == ROUTE)
+    route = _find_route(app, ROUTE)
     calls = _dependency_calls(route.dependant)
     assert get_blocklist_repository in calls
     ai_calls = [c for c in calls if getattr(c, "__module__", "").startswith("app.ai")]
@@ -221,7 +232,10 @@ def test_request_log_never_contains_lookup_value(
     caplog.set_level(logging.DEBUG)
     response = _lookup(client, "phone", "0900000301")
     assert response.status_code == 200
-    assert "0900000301" not in caplog.text
+    # Chỉ kiểm tra log của app. Log của httpx là từ test client, không phải từ server.
+    app_messages = [r.getMessage() for r in caplog.records if r.name.startswith("app")]
+    assert app_messages, "phải có log từ app để kiểm tra"
+    assert all("0900000301" not in m for m in app_messages)
 
 
 def test_lookup_without_database_returns_503() -> None:
