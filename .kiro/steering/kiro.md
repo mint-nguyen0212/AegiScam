@@ -131,7 +131,7 @@ Tên enum dưới đây là chuẩn cho toàn dự án (DB, API, UI). Không đ�
 | `EvidenceKind` | `text`, `image` |
 | `ScenarioFamily` (v0) | `fake_recruitment`, `bank_or_authority_impersonation`, `investment_scam`, `loan_scam`, `advance_fee`, `phishing_link`, `other_scam`, `none_detected` |
 | `CampaignStatus` | `draft`, `approved`, `retired` |
-| `ContributionStatus` | `declined`, `pending_review`, `approved`, `rejected` |
+| `ContributionStatus` | `declined`, `received`, `pending_review`, `approved`, `rejected` |
 | `AudienceGroup` | `student`, `office_worker`, `elderly`, `jobseeker`, `small_business`, `other` |
 
 Toàn bộ enum trên được định nghĩa MỘT lần trong `backend/app/schemas/ai_enums.py` (Bro viết ở B-02). Teammate chỉ import, không định nghĩa lại.
@@ -145,7 +145,7 @@ Quyết định (đổi chỉ qua PR `contract` có người kia duyệt):
 - **D5 Thời gian**: pipeline timeout 90s (quá hạn → `failed`, mã `analysis_timeout`). Frontend poll lần đầu sau 1.5s, tăng dần đến 4s, bỏ cuộc sau 120s.
 - **D6 Upload**: tối đa 6 ảnh, mỗi ảnh ≤ 5 MB, `image/jpeg|png|webp` (kiểm tra magic bytes, không tin đuôi file), text ≤ 5000 ký tự, cần ít nhất text hoặc 1 ảnh.
 - **D7 Truy cập report**: `report_id` là UUID4 (capability, không đoán được). Không có endpoint liệt kê report. Signed URL ảnh TTL 300 giây.
-- **D8 `region_code`**: chốt ở T-13 theo bộ GeoJSON được chọn (lưu ý Việt Nam đã sáp nhập tỉnh/thành từ 01/07/2025).
+- **D8 `region_code` (MVP, chốt 30/11/2026)**: chỉ dùng đơn vị cấp tỉnh/thành. Contribution lưu `region_code` do người dùng chủ động chọn. Không thu địa chỉ cụ thể, tọa độ GPS, phường/xã, và không tự lấy vị trí thiết bị. Bản đồ chỉ tổng hợp ở cấp tỉnh/thành. Thống kê khu vực chỉ hiện khi có ít nhất 5 người báo cáo độc lập (k ≥ 5), nếu không thì ẩn số liệu. Contribution không tự liên kết với campaign và không cập nhật thống kê campaign. Danh sách mã tỉnh/thành hợp lệ lấy từ bộ GeoJSON do T-13 chọn (lưu ý Việt Nam đã sáp nhập tỉnh/thành từ 01/07/2025). B-11 phụ thuộc file này.
 - **D9 `is_sample`**: mọi bản ghi campaign, alert, blocklist, thống kê tạo từ dữ liệu giả lập đều có `is_sample=true`.
 - **D10 Ngôn ngữ**: UI và thông điệp lỗi hiển thị bằng tiếng Việt. Mã định danh, tên field, mã lỗi bằng tiếng Anh `snake_case`.
 - **D11 Format lỗi chung**: `{"error": {"code": "snake_case", "message": "tiếng Việt", "details": {...}}}` kèm HTTP status đúng nghĩa (422 validation, 404, 413, 415, 429, 500).

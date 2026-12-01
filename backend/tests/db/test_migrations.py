@@ -87,6 +87,7 @@ def test_repo_migration_directory_is_valid_and_ordered() -> None:
     assert [p.name for p in files] == [
         "202611301200_init.sql",
         "202611301230_ai_controls.sql",
+        "202611302345_contributions_received.sql",
     ]
 
 

@@ -34,7 +34,7 @@ EXPECTED_EXAMPLES: dict[str, type] = {
     "assistant_chat_response.json": ChatResponse,
     "contribute_request_accept.json": ContributeRequest,
     "contribute_request_decline.json": ContributeRequest,
-    "contribute_response_pending_review.json": ContributeResponse,
+    "contribute_response_received.json": ContributeResponse,
 }
 
 
@@ -67,7 +67,7 @@ ENUM_VALUES = {
         "none_detected",
     ],
     CampaignStatus: ["draft", "approved", "retired"],
-    ContributionStatus: ["declined", "pending_review", "approved", "rejected"],
+    ContributionStatus: ["declined", "received", "pending_review", "approved", "rejected"],
     AudienceGroup: [
         "student",
         "office_worker",
