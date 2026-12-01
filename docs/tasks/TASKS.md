@@ -1,4 +1,4 @@
-# Task AegiScam (gộp)
+﻿# Task AegiScam (gộp)
 
 File này thay thế `BRO_TASKS.md` và `TEAMMATE_TASKS.md`. Hai file cũ giữ lại con trỏ về đây. ID `B-xx` và `T-xx` không đổi, để tham chiếu trong PR và tài liệu cũ vẫn đúng.
 
@@ -30,7 +30,7 @@ Quyết định dưới đây ghi đè các mục cũ khi có mâu thuẫn.
 | B-07 | AI (sub-agent) | Quyền riêng tư: che PII, chống prompt injection | 28/11 | B-02 | Xong | PR #39 (`8615b06`) | W1 | Sub-agent |
 | B-08 | AI (sub-agent) | Pipeline thật v1: vision, OCR, extraction | 29/11 | B-04, B-06, B-07 | Xong | PR #44 (`e37611d`), eval 70 mẫu dev: `eval/results/eval_20261201_dev.md` | W2 | Sub-agent |
 | B-09 | AI (sub-agent) | Matching, decision rules, seed campaign | 30/11 | B-05, B-08 | Xong, còn mở | PR #49 (`11ee374`), `eval/results/eval_20261201_dev_b09.md` | W3 | Sub-agent |
-| B-10 | AI (sub-agent) | Assistant có grounding + `api/assistant.py` | 01/12 | B-08, B-09, T-03 | Chưa | — | W4 | Sub-agent |
+| B-10 | AI (sub-agent) | Assistant có grounding + `api/assistant.py` | 01/12 | B-08, B-09, T-03 | Xong, còn mở | PR #54 (`7544aa9`), test 1270 passed | W4 | Sub-agent |
 | B-11 | AI (sub-agent) | Đóng góp MVP (consent, tiếp nhận `received`, k≥5 cho thống kê khu vực) + `api/contribution.py` | 01/12 | B-02, T-03, B-07, PR contract `received` | Xong, còn mở | PR #47 (`ceb07de`) | W1 | Sub-agent |
 | B-12 | AI (sub-agent) | [P1, cổng G1] Nội dung kiến thức + thống kê khu vực giả lập | 02/12 | B-05 | Đang mở | PR #38, chờ `[HUMAN]` duyệt | W1 | Sub-agent |
 | B-13 | AI (sub-agent) | Hardening AI, eval cuối, rà bảo mật AI | 02/12 | B-08..B-11 | Chưa | — | W5 | Sub-agent |
@@ -44,9 +44,9 @@ Quyết định dưới đây ghi đè các mục cũ khi có mâu thuẫn.
 | T-07 | Frontend (thảo luận) | Frontend nền tảng, MSW, API client | 27/11 | T-01, T-02 | Chưa | — | W1 (thảo luận) | Thảo luận (bạn và tôi) |
 | T-08 | Frontend (thảo luận) | Frontend: Phân tích và Kết quả | 28–29/11 | T-07, T-05 (để chạy thật) | Chưa | — | W3 (thảo luận) | Thảo luận (bạn và tôi) |
 | T-09 | Frontend (thảo luận) | Frontend: Tra cứu Blocklist | 29/11 | T-07, T-06 | Chưa | — | W2 (thảo luận) | Thảo luận (bạn và tôi) |
-| T-10 | Backend (sub-agent) | `PgCampaignRepository` và API Ổ dịch | 30/11 | T-04, B-09 | Chưa | — | W4 | Sub-agent |
+| T-10 | Backend (sub-agent) | `PgCampaignRepository` và API Ổ dịch | 30/11 | T-04, B-09 | Xong, còn mở | PR #53 (squash), seed 8 campaign trên DB | W4 | Sub-agent |
 | T-11 | Frontend (thảo luận) | Frontend: Ổ dịch (danh sách, chi tiết, timeline) | 30/11 | T-07, T-10 | Chưa | — | W4 (thảo luận) | Thảo luận (bạn và tôi) |
-| T-12 | Tích hợp (FE cần thảo luận) | Assistant UI, Consent UI, store, tích hợp router của Bro | 01/12 | T-05, T-08, B-10, B-11 | Chưa | — | W5 (thảo luận) | Thảo luận (bạn và tôi) |
+| T-12 | Tích hợp (FE cần thảo luận) | Assistant UI, Consent UI, store, tích hợp router của Bro | 01/12 | T-05, T-08, B-10, B-11 | Backend xong, UI chưa | PR #51 (store Postgres), UI chưa làm | W5 (thảo luận) | Thảo luận (bạn và tôi) |
 | T-13 | Tích hợp (FE cần thảo luận) | [P1, cổng G1] Kiến thức và Bản đồ | 02/12 | B-12, B-11 | Chưa | — | W5 (P1, thảo luận) | Thảo luận (bạn và tôi) |
 | T-14 | Phát hành ([HUMAN]) | Hardening, deploy, đóng băng, release | 02/12 | T-05..T-12 | Chưa | — | W6 | Bạn [HUMAN] và sub-agent |
 | T-15 | Phát hành ([HUMAN]) | Hồ sơ nộp: README, demo, video, slide, nộp | 03/12 | T-14, B-14 | Chưa | — | W7 | Bạn [HUMAN] và sub-agent |
@@ -462,10 +462,10 @@ Các task T-07, T-08, T-09, T-11 và phần giao diện của T-12, T-13 chưa �
 - Ngữ cảnh chỉ chứa dữ liệu đã che (không có PII thô).
 
 **Tiêu chí hoàn thành**
-- [ ] Test xanh, `ruff check .` sạch.
-- [ ] Router export biến `router`; `GET /openapi.json` của app (chạy bằng `TestClient`) có `/api/assistant/chat`.
-- [ ] Nếu T-12 đã merge (store thật): hỏi Assistant về một report thật qua UI hoặc `curl`, nhận trả lời có trích dẫn.
-- [ ] PR merge vào `dev`.
+- [x] Test xanh, `ruff check .` sạch. (1270 passed, 3 skipped; ruff sạch)
+- [x] Router export biến `router`; `GET /openapi.json` của app (chạy bằng `TestClient`) có `/api/assistant/chat`.
+- [ ] Nếu T-12 đã merge (store thật): hỏi Assistant về một report thật qua UI hoặc `curl`, nhận trả lời có trích dẫn. (Đã kiểm với campaign mẫu qua API, OpenRouter thật và DB thật: HTTP 200, `is_grounded=true`, 5–6 trích dẫn. Chưa kiểm với report thật và chưa qua UI.)
+- [x] PR merge vào `dev`. (PR #54)
 
 **Bàn giao:** router Assistant cho T-12 (không cần đăng ký thủ công).
 
@@ -652,10 +652,10 @@ Các task T-07, T-08, T-09, T-11 và phần giao diện của T-12, T-13 chưa �
 - Seed loader từ chối file sai `dim`.
 
 **Tiêu chí hoàn thành**
-- [ ] Test unit xanh; test integration chạy tay xanh.
-- [ ] Sau seed, `GET /api/outbreaks` trả ≥ 8 campaign `is_sample=true`.
-- [ ] Nếu pipeline thật đã nối: nhập nội dung khớp campaign mẫu qua API và nhận `known_campaign` (phối hợp B-09).
-- [ ] PR merge vào `dev`.
+- [x] Test unit xanh; test integration chạy tay xanh. (1270 passed; `tests/db` integration 9 passed trên DB thật)
+- [x] Sau seed, `GET /api/outbreaks` trả ≥ 8 campaign `is_sample=true`. (Kiểm trên DB thật: 8 campaign, cửa sổ mặc định 30d. Ngày mẫu được dịch 26 ngày, xem AI_DESIGN mục 9.)
+- [x] Nếu pipeline thật đã nối: nhập nội dung khớp campaign mẫu qua API và nhận `known_campaign` (phối hợp B-09). (Đã kiểm end-to-end trên DB thật với nội dung mẫu `known-001`: `known_campaign`, `cv-don-hang-nhanh`, similarity 0,82. Nối bằng PR #55.)
+- [x] PR merge vào `dev`. (PR #53)
 
 **Bàn giao:** `PgCampaignRepository` cho B-09; API Ổ dịch cho T-11.
 
