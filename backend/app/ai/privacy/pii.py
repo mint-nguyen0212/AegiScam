@@ -18,6 +18,14 @@ from collections.abc import Callable
 from dataclasses import dataclass
 from typing import Final
 
+from app.services.normalizers import (
+    EntityFormatError,
+    normalize_bank_account,
+)
+from app.services.normalizers import (
+    normalize_phone as _t6_normalize_phone,
+)
+
 PHONE_LABEL: Final = "[PHONE]"
 EMAIL_LABEL: Final = "[EMAIL]"
 CCCD_LABEL: Final = "[CCCD]"
@@ -31,6 +39,8 @@ _NON_DIGIT_RE: Final = re.compile(r"\D")
 _SEP_OPT: Final = r"[ .\-]?"
 # Số thẻ chỉ nhận dấu cách hoặc gạch ngang, không nhận dấu chấm (chấm là phân cách hàng nghìn).
 _CARD_SEP_OPT: Final = r"[ \-]?"
+# Chữ số toàn chiều rộng (U+FF10..U+FF19) đổi về ASCII theo từng ký tự, nên độ dài không đổi.
+_FULLWIDTH_DIGITS: Final = str.maketrans({chr(0xFF10 + i): str(i) for i in range(10)})
 
 
 def _digit_run(min_digits: int, max_digits: int, sep: str) -> str:
@@ -55,7 +65,8 @@ _ACCOUNT_RE: Final = re.compile(
 # `84` không có dấu `+` chỉ khớp đúng 9 chữ số, để không nhận nhầm số tài khoản 12 chữ số.
 _PHONE_RE: Final = re.compile(
     r"(?<![\d+])"
-    rf"(?:\+84{_SEP_OPT}{_digit_run(9, 10, _SEP_OPT)}"
+    rf"(?:\(?\+84\)?{_SEP_OPT}(?:\(0\){_SEP_OPT})?{_digit_run(9, 10, _SEP_OPT)}"
+    rf"|0084{_SEP_OPT}{_digit_run(9, 10, _SEP_OPT)}"
     rf"|84{_SEP_OPT}{_digit_run(9, 9, _SEP_OPT)}"
     rf"|0{_SEP_OPT}{_digit_run(9, 10, _SEP_OPT)})"
     rf"(?!{_SEP_OPT}\d)"
@@ -77,16 +88,22 @@ class MaskedText:
 
 
 def normalize_phone(value: str) -> str:
-    """Chuẩn hóa số điện thoại về dạng `0xxxxxxxxx`, ví dụ `+84 912 345 678` thành `0912345678`."""
-    digits = _NON_DIGIT_RE.sub("", value)
-    if digits.startswith("84"):
-        return "0" + digits[2:]
-    return digits
+    """Chuẩn hóa số điện thoại theo T-06 (`services/normalizers.py`), dạng `0xxxxxxxxx`.
+
+    Trả chuỗi rỗng nếu sai định dạng. Chuỗi rỗng không bao giờ khớp `keep_entities`.
+    """
+    try:
+        return _t6_normalize_phone(value)
+    except EntityFormatError:
+        return ""
 
 
 def normalize_account(value: str) -> str:
-    """Chuẩn hóa số tài khoản về chuỗi chữ số."""
-    return _NON_DIGIT_RE.sub("", value)
+    """Chuẩn hóa số tài khoản theo T-06. Với giá trị T-06 từ chối, trả chuỗi chữ số thô."""
+    try:
+        return normalize_bank_account(value)
+    except EntityFormatError:
+        return _NON_DIGIT_RE.sub("", value)
 
 
 def _luhn_ok(digits: str) -> bool:
@@ -132,8 +149,9 @@ _RULES: Final[tuple[_Rule, ...]] = (
 
 
 def _is_kept(raw: str, normalize: Callable[[str], str], keep: set[str] | frozenset[str]) -> bool:
-    """Span được giữ nếu dạng chuẩn hóa hoặc dạng chữ số thô của nó nằm trong `keep`."""
-    return normalize(raw) in keep or normalize_account(raw) in keep
+    """Span được giữ khi dạng chuẩn hóa (theo T-06) nằm trong `keep`. Chuỗi rỗng không được giữ."""
+    value = normalize(raw)
+    return bool(value) and value in keep
 
 
 def _find_masked_spans(text: str, keep: set[str] | frozenset[str]) -> list[tuple[int, int, str]]:
@@ -167,7 +185,8 @@ def mask_text(text: str, keep_entities: set[str] | frozenset[str]) -> MaskedText
     chỉ gồm chữ số. Văn bản được đưa về NFC trước khi xử lý.
     """
     normalized = unicodedata.normalize("NFC", text)
-    spans = _find_masked_spans(normalized, keep_entities)
+    # Tìm kiếm trên bản đã đổi chữ số toàn chiều rộng. Văn bản xuất ra lấy từ bản gốc.
+    spans = _find_masked_spans(normalized.translate(_FULLWIDTH_DIGITS), keep_entities)
     parts: list[str] = []
     labels: list[str] = []
     cursor = 0
