@@ -21,6 +21,8 @@ from app.ai.pipeline import build_pipeline
 from app.core.config import Settings
 from app.core.db import ping_database
 from app.core.errors import AppError
+from app.repositories.blocklist import PgBlocklistRepository
+from app.services.entity_lookup import PgEntityLookup
 
 
 @lru_cache
@@ -40,8 +42,20 @@ def get_pipeline(settings: Annotated[Settings, Depends(get_settings)]) -> Analys
         raise _not_configured() from exc
 
 
-def get_entity_lookup() -> EntityLookup:
-    raise _not_configured()
+def get_blocklist_repository(
+    settings: Annotated[Settings, Depends(get_settings)],
+) -> PgBlocklistRepository:
+    if settings.DATABASE_URL is None:
+        raise _not_configured()
+    from app.core.db import get_sync_pool
+
+    return PgBlocklistRepository(get_sync_pool(settings.DATABASE_URL.get_secret_value()))
+
+
+def get_entity_lookup(
+    settings: Annotated[Settings, Depends(get_settings)],
+) -> EntityLookup:
+    return PgEntityLookup(get_blocklist_repository(settings))
 
 
 def get_campaign_repository() -> CampaignRepository:
