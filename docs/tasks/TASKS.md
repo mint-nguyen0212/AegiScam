@@ -29,9 +29,9 @@ Quyết định dưới đây ghi đè các mục cũ khi có mâu thuẫn.
 | B-06 | Đã xong | Benchmark và chốt provider/embedding | 28/11 | B-04, B-05 | Xong | PR #30 | — | — |
 | B-07 | AI (sub-agent) | Quyền riêng tư: che PII, chống prompt injection | 28/11 | B-02 | Xong | PR #39 (`8615b06`) | W1 | Sub-agent |
 | B-08 | AI (sub-agent) | Pipeline thật v1: vision, OCR, extraction | 29/11 | B-04, B-06, B-07 | Xong | PR #44 (`e37611d`), eval 70 mẫu dev: `eval/results/eval_20261201_dev.md` | W2 | Sub-agent |
-| B-09 | AI (sub-agent) | Matching, decision rules, seed campaign | 30/11 | B-05, B-08 | Chưa | — | W3 | Sub-agent |
+| B-09 | AI (sub-agent) | Matching, decision rules, seed campaign | 30/11 | B-05, B-08 | Xong, còn mở | PR #49 (`11ee374`), `eval/results/eval_20261201_dev_b09.md` | W3 | Sub-agent |
 | B-10 | AI (sub-agent) | Assistant có grounding + `api/assistant.py` | 01/12 | B-08, B-09, T-03 | Chưa | — | W4 | Sub-agent |
-| B-11 | AI (sub-agent) | Đóng góp MVP (consent, tiếp nhận `received`, k≥5 cho thống kê khu vực) + `api/contribution.py` | 01/12 | B-02, T-03, B-07, PR contract `received` | Chưa | — | W1 | Sub-agent |
+| B-11 | AI (sub-agent) | Đóng góp MVP (consent, tiếp nhận `received`, k≥5 cho thống kê khu vực) + `api/contribution.py` | 01/12 | B-02, T-03, B-07, PR contract `received` | Xong, còn mở | PR #47 (`ceb07de`) | W1 | Sub-agent |
 | B-12 | AI (sub-agent) | [P1, cổng G1] Nội dung kiến thức + thống kê khu vực giả lập | 02/12 | B-05 | Đang mở | PR #38, chờ `[HUMAN]` duyệt | W1 | Sub-agent |
 | B-13 | AI (sub-agent) | Hardening AI, eval cuối, rà bảo mật AI | 02/12 | B-08..B-11 | Chưa | — | W5 | Sub-agent |
 | B-14 | AI (sub-agent) | Tài liệu nộp phần AI/Data/AWS | 02–03/12 | B-13 | Chưa | — | W6 | Sub-agent |
@@ -433,11 +433,11 @@ Các task T-07, T-08, T-09, T-11 và phần giao diện của T-12, T-13 chưa �
 - `embed()` lỗi hoặc model cấu hình khác model trong seed → có cờ `matching_unavailable`, có dòng `limitations`, không có lỗi 500, và không có kết quả `known_*` nào dựa trên similarity.
 
 **Tiêu chí hoàn thành**
-- [ ] Test xanh. Bảng ngưỡng sau calibrate được ghi trong `docs/AI_DESIGN.md`.
-- [ ] `run_eval.py --split dev` báo độ chính xác `analysis_status` theo từng nhóm; ghi vào `eval/results/`.
-- [ ] `backend/sql/seeds/campaigns_seed.json` và migration có trên `dev`, Teammate đã review.
-- [ ] Nếu T-10 đã merge: nhập nội dung khớp campaign mẫu qua UI nhận `known_campaign` kèm căn cứ.
-- [ ] PR merge vào `dev`.
+- [x] Test xanh. Bảng ngưỡng sau calibrate được ghi trong `docs/AI_DESIGN.md` mục 4. (1075 passed, 3 skipped trước merge B-11; ruff sạch)
+- [x] `run_eval.py --split dev` báo độ chính xác `analysis_status` theo từng nhóm; ghi vào `eval/results/`. (`eval/results/eval_20261201_dev_b09.md`)
+- [ ] `backend/sql/seeds/campaigns_seed.json` và migration có trên `dev` (đã có, PR #49), Teammate đã review. Chưa chạy migration trên Postgres thật, chưa kiểm pgvector. Không còn Teammate để review.
+- [ ] Nếu T-10 đã merge: nhập nội dung khớp campaign mẫu qua UI nhận `known_campaign` kèm căn cứ. (T-10 chưa merge.)
+- [x] PR merge vào `dev`. (PR #49, squash `11ee374`)
 
 **Bàn giao:** `campaigns_seed.json`, migration `campaign_embeddings` cho T-10.
 
@@ -490,10 +490,10 @@ Các task T-07, T-08, T-09, T-11 và phần giao diện của T-12, T-13 chưa �
 - Gọi hai lần → 409. Report chưa `completed` → 409.
 
 **Tiêu chí hoàn thành**
-- [ ] Test xanh, `ruff check .` sạch.
-- [ ] Router export biến `router`; `GET /openapi.json` của app (`TestClient`) có `/api/reports/{report_id}/contribute`.
-- [ ] Nếu T-12 đã merge (store thật): đồng ý và từ chối đóng góp qua UI hoặc `curl`, đúng hành vi.
-- [ ] PR merge vào `dev`. Vùng bảo mật và vùng chung cần Code Owner duyệt (`kiro.md` §10).
+- [x] Test xanh, `ruff check .` sạch. (1116 passed, 3 skipped; ruff và format sạch)
+- [x] Router export biến `router`; `GET /openapi.json` của app (`TestClient`) có `/api/reports/{report_id}/contribute`.
+- [ ] Nếu T-12 đã merge (store thật): đồng ý và từ chối đóng góp qua UI hoặc `curl`, đúng hành vi. (T-12 chưa merge.)
+- [x] PR merge vào `dev`. (PR #47, squash `ceb07de`). Vùng bảo mật: không có Code Owner khác, bạn đã tự quyết định.
 - [ ] **Cổng G2** (cuối 01/12): ghi tình trạng P0 vào `docs/AI_DESIGN.md` và báo Bro.
 
 **Bàn giao:** `apply_min_reporters` cho T-13, router đóng góp cho T-12.
