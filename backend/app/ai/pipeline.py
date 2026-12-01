@@ -1,18 +1,23 @@
-"""Nhà máy dựng pipeline phân tích (kiro.md §6) và pipeline thật v1 (B-08).
+"""Nhà máy dựng pipeline phân tích (kiro.md §6) và pipeline thật (B-08, B-09).
 
 Teammate gọi `build_pipeline` trong deps. Chế độ `stub` trả StubPipeline. Chế độ `real` trả
-RealPipeline: tiền xử lý ảnh, trích xuất bằng mô hình, tra thực thể, quyết định, che PII.
+RealPipeline: tiền xử lý ảnh, trích xuất bằng mô hình, tra thực thể, đối chiếu campaign đã duyệt,
+quyết định, che PII.
 """
 
 import asyncio
 from collections.abc import Callable, Iterable, Sequence
+from dataclasses import dataclass
 
 from app.ai.decision.config import (
     BLOCKLIST_ABSENCE_LIMITATION,
     BLOCKLIST_HIT_LIMITATION,
+    DEFAULT_THRESHOLDS,
     EXTRACTION_FAILED_LIMITATION,
     EXTRACTION_FAILED_REASON,
     LOW_QUALITY_IMAGE_LIMITATION,
+    MATCHED_LIMITATION,
+    MATCHING_UNAVAILABLE_LIMITATION,
     MIN_TEXT_CHARS,
     MODEL_ASSIST_LIMITATION,
     NO_CONTENT_REASON,
@@ -20,18 +25,28 @@ from app.ai.decision.config import (
     SAFETY_RECOMMENDATION,
     SKIPPED_LIMITATION,
     UNREADABLE_IMAGE_LIMITATION,
+    Thresholds,
 )
-from app.ai.decision.rules import count_indicators, decide
+from app.ai.decision.rules import Decision, DecisionInput, count_indicators, decide
 from app.ai.extraction.extract import extract
 from app.ai.extraction.schema import ExtractionOutput
 from app.ai.interfaces import AnalysisPipeline, CampaignRepository, EntityLookup, LLMProvider
+from app.ai.matching.embedding_text import ReportProfile
+from app.ai.matching.matcher import CampaignMatcher, MatchResult
 from app.ai.privacy.injection import POSSIBLE_PROMPT_INJECTION, detect_injection
 from app.ai.privacy.pii import mask_text, normalize_phone
 from app.ai.stub import StubPipeline
 from app.ai.vision.preprocess import PreparedImage, prepare_images
-from app.schemas.ai_enums import AnalysisStatus, BlocklistStatus, EntityType, EvidenceKind
+from app.schemas.ai_enums import (
+    AnalysisStatus,
+    BlocklistStatus,
+    EntityType,
+    EvidenceKind,
+    ScenarioFamily,
+)
 from app.schemas.analysis import (
     AnalysisResult,
+    CampaignMatch,
     EvidenceSummary,
     ExtractedEntity,
     ModelInfo,
@@ -46,10 +61,20 @@ EXTRACTION_FAILED_FLAG = "extraction_failed"
 DUPLICATE_IMAGE_FLAG = "duplicate_image"
 UNREADABLE_IMAGE_FLAG = "unreadable_image"
 LOW_QUALITY_IMAGE_FLAG = "low_quality_image"
+MATCHING_UNAVAILABLE_FLAG = "matching_unavailable"
+
+
+@dataclass(frozen=True)
+class PipelineTrace:
+    """Số liệu quyết định của một lần chạy. Không chứa nội dung gốc. Dùng cho calibrate."""
+
+    decision_input: DecisionInput
+    match: MatchResult | None
 
 
 class RealPipeline:
-    """Pipeline thật v1. Không có đối chiếu chiến dịch (B-09), nên không trả known_campaign*."""
+    """Pipeline thật. Đối chiếu campaign đã duyệt khi có `campaigns`, không có thì chỉ dựa vào
+    chỉ báo và thực thể (không bao giờ trả known_campaign* khi không đối chiếu được)."""
 
     def __init__(
         self,
@@ -58,14 +83,22 @@ class RealPipeline:
         entity_lookup: EntityLookup,
         model_info: ModelInfo,
         campaigns: CampaignRepository | None = None,
+        matcher: CampaignMatcher | None = None,
+        thresholds: Thresholds = DEFAULT_THRESHOLDS,
     ) -> None:
         self._provider = provider
         self._entity_lookup = entity_lookup
         self._model_info = model_info
-        # Chưa dùng ở B-08. B-09 sẽ đối chiếu với campaign đã duyệt qua repository này.
-        self._campaigns = campaigns
+        self._matcher = matcher
+        self._thresholds = thresholds
+        if self._matcher is None and campaigns is not None:
+            self._matcher = CampaignMatcher(provider=provider, campaigns=campaigns)
 
     async def run(self, report: ReportInput) -> AnalysisResult:
+        result, _ = await self.run_traced(report)
+        return result
+
+    async def run_traced(self, report: ReportInput) -> tuple[AnalysisResult, PipelineTrace]:
         text = _report_text(report)
         has_text = bool(text.strip())
         text_ok = len(text.strip()) >= MIN_TEXT_CHARS
@@ -96,7 +129,6 @@ class RealPipeline:
         indicators = (
             count_indicators(output, valid_suspects=valid_suspects) if output is not None else None
         )
-        decision = decide(output=output, indicators=indicators, skipped=skipped)
 
         keep = _keep_values(suspects)
 
@@ -106,18 +138,56 @@ class RealPipeline:
         known_ids = {e.evidence_id for e in report.evidences}
         ocr = {t.evidence_id: t.text or "" for t in output.evidence_texts} if output else {}
 
+        summary = ""
+        tactics: list[str] = []
+        actions: list[str] = []
+        if output is not None:
+            summary = mask(output.summary)
+            tactics = [mask(t) for t in output.psychological_tactics if t.strip()]
+            actions = [mask(a) for a in output.requested_actions if a.strip()]
+
+        profile = (
+            ReportProfile(
+                scenario=output.scenario_family,
+                summary=summary,
+                tactics=tuple(tactics),
+                actions=tuple(actions),
+                has_suspect_entity=valid_suspects > 0,
+            )
+            if output is not None and output.scenario_family != ScenarioFamily.NONE_DETECTED
+            else None
+        )
+        match = await self._match(profile, suspect_resolved)
+        matching_available = match is not None and match.available
+        decision_input = DecisionInput(
+            skipped=skipped,
+            extraction_ok=output is not None,
+            scenario=output.scenario_family if output is not None else None,
+            confidence=output.confidence if output is not None else 0.0,
+            indicators=indicators,
+            reported_entity=any(
+                r.valid and r.blocklist_status == BlocklistStatus.REPORTED for r in suspect_resolved
+            ),
+            matching_available=matching_available,
+            candidates=match.candidates if match is not None and match.available else (),
+        )
+        decision = decide(decision_input, self._thresholds)
+        matching_unavailable = match is not None and not match.available
+
         flags = _flags(
             text=text if has_text else None,
             output=output,
             extraction_failed=extraction_failed,
             prepared=prepared,
+            matching_unavailable=matching_unavailable,
         )
         limitations = _limitations(
             skipped=skipped,
             extraction_failed=extraction_failed,
             prepared=prepared,
             resolved=suspect_resolved,
-            novel=decision.status == AnalysisStatus.NOVEL_CANDIDATE,
+            status=decision.status,
+            matching_unavailable=matching_unavailable,
             output=output,
             mask=mask,
         )
@@ -149,14 +219,11 @@ class RealPipeline:
         )
 
         if output is not None:
-            summary = mask(output.summary)
             explanation = f"{decision.reason} {mask(output.explanation)}"
             recommendations = _unique(
                 [mask(r) for r in output.recommendations if r.strip()][:MAX_RECOMMENDATIONS]
                 + [SAFETY_RECOMMENDATION]
             )
-            actions = [mask(a) for a in output.requested_actions if a.strip()]
-            tactics = [mask(t) for t in output.psychological_tactics if t.strip()]
             urgency = mask(output.urgency) if output.urgency else None
             audience = output.target_audience
             confidence = output.confidence
@@ -164,10 +231,10 @@ class RealPipeline:
             summary = NO_CONTENT_REASON if skipped else EXTRACTION_FAILED_REASON
             explanation = decision.reason
             recommendations = [SAFETY_RECOMMENDATION]
-            actions, tactics, urgency, audience = [], [], None, None
+            tactics, actions, urgency, audience = [], [], None, None
             confidence = 0.0
 
-        return AnalysisResult(
+        result = AnalysisResult(
             report_id=report.report_id,
             analysis_status=decision.status,
             risk_level=decision.risk,
@@ -179,7 +246,7 @@ class RealPipeline:
             target_audience=audience,
             suspicious_spans=spans,
             entities=suspect_resolved,
-            matched_campaigns=[],
+            matched_campaigns=_matched_campaigns(decision),
             explanation=explanation,
             recommendations=recommendations,
             limitations=limitations,
@@ -188,6 +255,32 @@ class RealPipeline:
             evidence_summaries=summaries,
             model_info=self._model_info,
         )
+        return result, PipelineTrace(decision_input=decision_input, match=match)
+
+    async def _match(
+        self,
+        profile: ReportProfile | None,
+        suspects: Sequence[ResolvedEntity],
+    ) -> MatchResult | None:
+        if profile is None or self._matcher is None:
+            return None
+        return await self._matcher.match(profile, suspects)
+
+
+def _matched_campaigns(decision: Decision) -> list[CampaignMatch]:
+    matched = decision.matched
+    if matched is None:
+        return []
+    return [
+        CampaignMatch(
+            campaign_id=matched.campaign_id,
+            title=matched.title,
+            similarity=matched.similarity,
+            match_basis=list(matched.basis),
+            shared_points=list(matched.shared_points),
+            different_points=list(matched.different_points),
+        )
+    ]
 
 
 def _report_text(report: ReportInput) -> str:
@@ -241,6 +334,7 @@ def _flags(
     output: ExtractionOutput | None,
     extraction_failed: bool,
     prepared: Sequence[PreparedImage],
+    matching_unavailable: bool,
 ) -> list[str]:
     flags: list[str] = []
     if text is not None and detect_injection(text):
@@ -251,6 +345,8 @@ def _flags(
             flags.append(POSSIBLE_PROMPT_INJECTION)
     if extraction_failed:
         flags.append(EXTRACTION_FAILED_FLAG)
+    if matching_unavailable:
+        flags.append(MATCHING_UNAVAILABLE_FLAG)
     for image in prepared:
         if image.duplicate_of is not None:
             flags.append(DUPLICATE_IMAGE_FLAG)
@@ -267,7 +363,8 @@ def _limitations(
     extraction_failed: bool,
     prepared: Sequence[PreparedImage],
     resolved: Sequence[ResolvedEntity],
-    novel: bool,
+    status: AnalysisStatus,
+    matching_unavailable: bool,
     output: ExtractionOutput | None,
     mask: Callable[[str], str],
 ) -> list[str]:
@@ -285,8 +382,12 @@ def _limitations(
         items.append(BLOCKLIST_ABSENCE_LIMITATION)
     if any(r.blocklist_status == BlocklistStatus.REPORTED for r in resolved):
         items.append(BLOCKLIST_HIT_LIMITATION)
-    if novel:
+    if matching_unavailable:
+        items.append(MATCHING_UNAVAILABLE_LIMITATION)
+    elif status == AnalysisStatus.NOVEL_CANDIDATE:
         items.append(NOT_MATCHED_LIMITATION)
+    if status in (AnalysisStatus.KNOWN_CAMPAIGN, AnalysisStatus.KNOWN_CAMPAIGN_VARIANT):
+        items.append(MATCHED_LIMITATION)
     if output is not None:
         items.extend(mask(item) for item in output.limitations if item.strip())
     return _unique(items)
