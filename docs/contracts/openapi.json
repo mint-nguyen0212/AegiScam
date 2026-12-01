@@ -54,16 +54,6 @@
               }
             }
           },
-          "404": {
-            "description": "Not Found",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
-          },
           "413": {
             "description": "Content Too Large",
             "content": {
@@ -94,8 +84,28 @@
               }
             }
           },
-          "501": {
-            "description": "Not Implemented",
+          "429": {
+            "description": "Too Many Requests",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Service Unavailable",
             "content": {
               "application/json": {
                 "schema": {
@@ -146,7 +156,7 @@
             },
             "description": "Not Found"
           },
-          "422": {
+          "500": {
             "content": {
               "application/json": {
                 "schema": {
@@ -154,9 +164,9 @@
                 }
               }
             },
-            "description": "Unprocessable Content"
+            "description": "Internal Server Error"
           },
-          "501": {
+          "503": {
             "content": {
               "application/json": {
                 "schema": {
@@ -164,7 +174,17 @@
                 }
               }
             },
-            "description": "Not Implemented"
+            "description": "Service Unavailable"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
           }
         }
       }
@@ -244,7 +264,7 @@
             },
             "description": "Too Many Requests"
           },
-          "501": {
+          "503": {
             "content": {
               "application/json": {
                 "schema": {
@@ -252,7 +272,7 @@
                 }
               }
             },
-            "description": "Not Implemented"
+            "description": "Service Unavailable"
           }
         }
       }
@@ -368,7 +388,7 @@
             },
             "description": "Unprocessable Content"
           },
-          "501": {
+          "503": {
             "content": {
               "application/json": {
                 "schema": {
@@ -376,7 +396,7 @@
                 }
               }
             },
-            "description": "Not Implemented"
+            "description": "Service Unavailable"
           }
         }
       }
@@ -496,6 +516,8 @@
             "required": true,
             "schema": {
               "type": "string",
+              "minLength": 1,
+              "maxLength": 100,
               "title": "Campaign Id"
             }
           }
@@ -531,7 +553,7 @@
             },
             "description": "Unprocessable Content"
           },
-          "501": {
+          "503": {
             "content": {
               "application/json": {
                 "schema": {
@@ -539,7 +561,7 @@
                 }
               }
             },
-            "description": "Not Implemented"
+            "description": "Service Unavailable"
           }
         }
       }
@@ -836,6 +858,98 @@
               }
             },
             "description": "Not Implemented"
+          }
+        }
+      }
+    },
+    "/api/reports/{report_id}/contribute": {
+      "post": {
+        "tags": [
+          "contribution"
+        ],
+        "summary": "Contribute",
+        "operationId": "contribute_api_reports__report_id__contribute_post",
+        "parameters": [
+          {
+            "name": "report_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Report Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ContributeRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ContributeResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unprocessable Content"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Internal Server Error"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Service Unavailable"
           }
         }
       }
@@ -1339,6 +1453,70 @@
         ],
         "title": "CampaignMatch"
       },
+      "ContributeRequest": {
+        "properties": {
+          "consent": {
+            "type": "boolean",
+            "title": "Consent"
+          },
+          "region_code": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Region Code"
+          },
+          "audience_group": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/AudienceGroup"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "consent"
+        ],
+        "title": "ContributeRequest"
+      },
+      "ContributeResponse": {
+        "properties": {
+          "status": {
+            "$ref": "#/components/schemas/ContributionStatus"
+          },
+          "message": {
+            "type": "string",
+            "title": "Message"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "status",
+          "message"
+        ],
+        "title": "ContributeResponse"
+      },
+      "ContributionStatus": {
+        "type": "string",
+        "enum": [
+          "declined",
+          "received",
+          "pending_review",
+          "approved",
+          "rejected"
+        ],
+        "title": "ContributionStatus"
+      },
       "EntityType": {
         "type": "string",
         "enum": [
@@ -1483,6 +1661,19 @@
         ],
         "title": "EvidenceView",
         "description": "Một bằng chứng trong báo cáo. Ảnh chỉ truy cập qua signed URL (TTL 300 giây, D7)."
+      },
+      "HTTPValidationError": {
+        "properties": {
+          "detail": {
+            "items": {
+              "$ref": "#/components/schemas/ValidationError"
+            },
+            "type": "array",
+            "title": "Detail"
+          }
+        },
+        "type": "object",
+        "title": "HTTPValidationError"
       },
       "KnowledgeTopic": {
         "properties": {
@@ -2058,6 +2249,46 @@
           "event"
         ],
         "title": "TimelineEvent"
+      },
+      "ValidationError": {
+        "properties": {
+          "loc": {
+            "items": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "integer"
+                }
+              ]
+            },
+            "type": "array",
+            "title": "Location"
+          },
+          "msg": {
+            "type": "string",
+            "title": "Message"
+          },
+          "type": {
+            "type": "string",
+            "title": "Error Type"
+          },
+          "input": {
+            "title": "Input"
+          },
+          "ctx": {
+            "type": "object",
+            "title": "Context"
+          }
+        },
+        "type": "object",
+        "required": [
+          "loc",
+          "msg",
+          "type"
+        ],
+        "title": "ValidationError"
       }
     }
   }
