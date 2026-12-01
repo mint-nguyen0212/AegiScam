@@ -52,6 +52,7 @@ Agent xác định đang làm cho ai dựa vào file task mà người dùng ch�
 11. Không thu GPS, địa chỉ chính xác, tên trường, phường/xã. Chỉ hỏi tỉnh/thành khi thật sự cần.
 12. Số liệu ghi rõ khoảng thời gian, dùng cách nói "hệ thống ghi nhận lượt báo cáo".
 13. Không có nút/chức năng giả. Không hard-code kết quả giả trong luồng chính (stub chỉ chạy khi `AI_MODE=stub` và phải hiển thị nhãn).
+14. Đóng góp dữ liệu (contribution) độc lập với pipeline phân tích và campaign. MVP không tự biến đóng góp thành campaign đã xác minh, không tự cập nhật `report_count`, `distinct_reporters` hay thống kê blocklist. Trạng thái Operator (`pending_review`, `approved`, `rejected`) thuộc Post-MVP.
 
 ## 5. Tech stack
 

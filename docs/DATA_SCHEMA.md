@@ -281,3 +281,4 @@ Database là Supabase PostgreSQL có pgvector. Khóa chính là `uuid` với `ge
 4. **`BRO_TASKS.md` trên `dev` còn ghi embedding là Gemini** (bước 0 của B-06 và các chỗ liên quan). Đây là bản cũ. Quyết định hiện tại là Voyage `voyage-4-lite`, 1024 chiều (D3). PR #7 sửa phần này, nhưng chưa merge. Tài liệu này dùng Voyage.
 5. **`flags` và `limitations` là danh sách chuỗi tự do.** Nên chốt danh sách giá trị hợp lệ, ít nhất cho `matching_unavailable`, để UI xử lý đúng.
 6. **`SuspiciousSpan.text` và `ExtractedEntity` không được schema ép đã che PII.** Đây là trách nhiệm của pipeline (kiro.md §12).
+7. **Giữ bản ghi đóng góp sau khi report bị purge (chưa quyết).** `contributions.report_id` là `ON DELETE SET NULL`, nên bản ghi còn lại sau khi report bị xóa. Nội dung còn gồm tóm tắt đã che, tỉnh/thành, nhóm đối tượng và thực thể kẻ lừa đảo. Cần đánh giá nguy cơ nhận diện ngược khi tổ hợp hiếm, rồi mới quyết định giữ hay xóa. Chưa triển khai.
