@@ -1,13 +1,14 @@
-"""Chạy pipeline thật v1 (B-08) trên tập dev và ghi kết quả tổng hợp.
+"""Chạy pipeline thật (B-08, B-09) trên tập dev và ghi kết quả tổng hợp.
 
-Chạy tay, không chạy trong CI. Cần `OPENROUTER_API_KEY` trong `backend/.env` (hoặc biến môi
-trường). Ví dụ (cwd là thư mục gốc repo):
-    python eval/run_eval.py --split dev
+Chạy tay, không chạy trong CI. Cần `OPENROUTER_API_KEY` và `VOYAGE_API_KEY` trong `backend/.env`
+(hoặc biến môi trường). Ví dụ, cwd là thư mục gốc repo:
+    python eval/run_eval.py --split dev --env-file "<đường dẫn backend/.env>"
 
 Quy tắc:
-- Chỉ nhận `dev`. Tập `test` chỉ dùng ở B-13, không dùng để chọn cấu hình (kiro.md §17).
+- Chỉ nhận `dev`. Tập `test` không dùng để chọn cấu hình (kiro.md §17).
 - Đi qua đúng đường production: `RealPipeline`, `ProviderRouter` (retry theo D4, dự phòng khi
-  throttle hoặc timeout), OpenRouter với chính sách ZDR. Không dùng embedding.
+  throttle hoặc timeout), OpenRouter với ZDR, Voyage cho embedding, và campaign đã duyệt nạp từ
+  `backend/sql/seeds/campaigns_seed.json` qua `InMemoryCampaignRepository`.
 - Thực thể được tra trong `blocklist_entities.sample.json` (cùng logic với `PgEntityLookup`).
 - Không in và không ghi nội dung mẫu, đầu vào hay đầu ra. File kết quả chỉ có số liệu tổng hợp.
 - Chỉ số JSON lượt đầu được đo bằng cách ghi lại từng lượt gọi provider. Lượt retry không tính.
@@ -15,10 +16,9 @@ Quy tắc:
 
 from __future__ import annotations
 
-import argparse
-
 # Các import app.* nằm sau sys.path.insert để script chạy được từ thư mục gốc repo.
 # ruff: noqa: E402
+import argparse
 import asyncio
 import importlib.util
 import json
@@ -36,6 +36,7 @@ REPO_ROOT = Path(__file__).resolve().parents[1]
 BACKEND_DIR = REPO_ROOT / "backend"
 sys.path.insert(0, str(BACKEND_DIR))
 
+from app.ai.matching.repository_memory import InMemoryCampaignRepository
 from app.ai.pipeline import RealPipeline
 from app.ai.providers.base import GenerationProvider, sniff_image_mime
 from app.ai.providers.config import AIProviderSettings
@@ -45,7 +46,7 @@ from app.ai.providers.errors import (
     ProviderError,
 )
 from app.ai.providers.router import ProviderRouter, make_generation_provider
-from app.ai.providers.voyage import DEFAULT_EMBEDDING_DIM
+from app.ai.providers.voyage import VoyageEmbedder
 from app.schemas.ai_enums import BlocklistStatus, EntityType, EvidenceKind
 from app.schemas.analysis import (
     AnalysisResult,
@@ -59,12 +60,15 @@ from app.services.normalizers import normalize_entity
 DEV_PATH = REPO_ROOT / "data" / "sample" / "eval" / "dev" / "dev.jsonl"
 IMAGES_DIR = REPO_ROOT / "data" / "sample" / "images"
 BLOCKLIST_PATH = REPO_ROOT / "data" / "sample" / "campaigns" / "blocklist_entities.sample.json"
+SEED_PATH = REPO_ROOT / "backend" / "sql" / "seeds" / "campaigns_seed.json"
 RESULTS_DIR = REPO_ROOT / "eval" / "results"
 GMT7 = timezone(timedelta(hours=7))
 
 SCAM_STATUSES = frozenset({"known_campaign", "known_campaign_variant", "novel_candidate"})
+KNOWN_STATUSES = frozenset({"known_campaign", "known_campaign_variant"})
 JSON_GATE = 0.95
 BAD_OUTPUT_FLAG = "extraction_failed"
+MATCHING_UNAVAILABLE_FLAG = "matching_unavailable"
 
 
 def _load_metrics() -> ModuleType:
@@ -90,7 +94,6 @@ class _AttemptRecorder:
         self.name = inner.name
 
     async def extract_json(self, **kwargs: Any) -> Any:
-
         try:
             result = await self._inner.extract_json(**kwargs)
         except ProviderBadOutput:
@@ -111,16 +114,6 @@ class _AttemptRecorder:
             await close()
 
 
-class _NoEmbedder:
-    """Eval không dùng embedding. Router cần thuộc tính model và số chiều."""
-
-    embedding_model = "not-used-in-b08"
-    embedding_dim = DEFAULT_EMBEDDING_DIM
-
-    async def embed(self, texts: list[str]) -> list[list[float]]:
-        raise ProviderError("eval B-08 không dùng embedding")
-
-
 class _FileBlocklist:
     """Blocklist mẫu trong bộ nhớ, cùng hình dạng với `BlocklistReader`. Không cần DB."""
 
@@ -137,10 +130,77 @@ class _FileBlocklist:
 
 
 @dataclass
+class EvalRig:
+    """Pipeline thật đã dựng, kèm log lượt gọi và các tài nguyên cần đóng."""
+
+    pipeline: RealPipeline
+    log: list[str]
+    primary: _AttemptRecorder
+    fallback: _AttemptRecorder
+    embedder: VoyageEmbedder
+    model_label: str
+    fallback_label: str
+    campaign_count: int
+    stored_model: str
+    stored_dim: int
+
+    async def close(self) -> None:
+        await self.primary.aclose()
+        await self.fallback.aclose()
+        await self.embedder.aclose()
+
+
+def build_rig(settings: AIProviderSettings, log: list[str]) -> EvalRig:
+    """Dựng pipeline giống production. Lỗi cấu hình được ném ngay, không đợi lúc gọi."""
+    primary = _AttemptRecorder(make_generation_provider("openrouter", settings), log)
+    fallback = _AttemptRecorder(
+        make_generation_provider(
+            "openrouter",
+            settings,
+            openrouter_model_id=settings.OPENROUTER_FALLBACK_MODEL_ID,
+        ),
+        log,
+    )
+    if settings.VOYAGE_API_KEY is None or not settings.VOYAGE_API_KEY.get_secret_value():
+        raise ProviderConfigError("Thiếu VOYAGE_API_KEY (cần cho đối chiếu campaign)")
+    embedder = VoyageEmbedder(
+        api_key=settings.VOYAGE_API_KEY.get_secret_value(),
+        model_id=settings.VOYAGE_MODEL_ID,
+    )
+    router = ProviderRouter(primary=primary, fallback=fallback, embedder=embedder)
+    repository = InMemoryCampaignRepository.from_seed(SEED_PATH)
+    pipeline = RealPipeline(
+        provider=router,
+        entity_lookup=PgEntityLookup(_FileBlocklist(BLOCKLIST_PATH)),
+        model_info=ModelInfo(
+            provider="openrouter",
+            model_id=settings.OPENROUTER_MODEL_ID,
+            mode="real",
+            is_stub=False,
+        ),
+        campaigns=repository,
+    )
+    return EvalRig(
+        pipeline=pipeline,
+        log=log,
+        primary=primary,
+        fallback=fallback,
+        embedder=embedder,
+        model_label=f"openrouter:{settings.OPENROUTER_MODEL_ID}",
+        fallback_label=f"openrouter:{settings.OPENROUTER_FALLBACK_MODEL_ID}",
+        campaign_count=len(repository),
+        stored_model=repository.embedding_model,
+        stored_dim=repository.embedding_dim,
+    )
+
+
+@dataclass
 class RowOutcome:
     sample_id: str
+    group: str
     expected_status: str
     expected_family: str
+    expected_campaign: str | None
     expected_suspects: list[tuple[str, str]]
     result: AnalysisResult | None = None
     error: str | None = None
@@ -158,6 +218,19 @@ class RowOutcome:
     @property
     def extraction_failed(self) -> bool:
         return self.result is None or BAD_OUTPUT_FLAG in self.result.flags
+
+    @property
+    def status_correct(self) -> bool:
+        return self.result is not None and self.result.analysis_status.value == self.expected_status
+
+    @property
+    def campaign_correct(self) -> bool | None:
+        """Chỉ tính với mẫu kỳ vọng known/variant. Đúng khi campaign khớp đầu tiên là mã kỳ vọng."""
+        if self.expected_status not in KNOWN_STATUSES:
+            return None
+        if self.result is None or not self.result.matched_campaigns:
+            return False
+        return self.result.matched_campaigns[0].campaign_id == self.expected_campaign
 
 
 def load_dev_rows(limit: int) -> list[dict[str, Any]]:
@@ -213,8 +286,10 @@ async def run_rows(
     for index, row in enumerate(rows, start=1):
         outcome = RowOutcome(
             sample_id=row["sample_id"],
+            group=row["group"],
             expected_status=row["expected_status"],
             expected_family=row["expected_scenario_family"],
+            expected_campaign=row.get("expected_campaign_id") or None,
             expected_suspects=expected_suspects(row),
         )
         log.clear()
@@ -245,14 +320,19 @@ def summarize(outcomes: list[RowOutcome]) -> dict[str, Any]:
     statuses: Counter[str] = Counter()
     flags: Counter[str] = Counter()
     errors: Counter[str] = Counter()
-    # Chỉ đếm nhãn (không có nội dung): (nhãn kỳ vọng, nhãn dự đoán) → số mẫu.
     confusion: Counter[tuple[str, str]] = Counter()
+    group_totals: Counter[str] = Counter()
+    group_correct: Counter[str] = Counter()
+    campaign_checks: list[bool] = []
+    status_pairs: list[tuple[object, object]] = []
     for outcome in outcomes:
         expected_scam = outcome.expected_status in SCAM_STATUSES
         entity_gold.append(outcome.expected_suspects)
+        group_totals[outcome.group] += 1
         if outcome.result is None:
             scam_pairs.append((None, expected_scam))
             family_pairs.append((None, outcome.expected_family))
+            status_pairs.append((None, outcome.expected_status))
             entity_pred.append([])
             errors[outcome.error or "unknown"] += 1
             confusion[(outcome.expected_family, "lỗi")] += 1
@@ -261,6 +341,11 @@ def summarize(outcomes: list[RowOutcome]) -> dict[str, Any]:
         statuses[result.analysis_status.value] += 1
         for flag in result.flags:
             flags[flag] += 1
+        if outcome.status_correct:
+            group_correct[outcome.group] += 1
+        status_pairs.append((result.analysis_status.value, outcome.expected_status))
+        if outcome.campaign_correct is not None:
+            campaign_checks.append(outcome.campaign_correct)
         scam_pairs.append((result.analysis_status.value != "insufficient_evidence", expected_scam))
         family_pairs.append((result.scenario_family.value, outcome.expected_family))
         confusion[(outcome.expected_family, result.scenario_family.value)] += 1
@@ -278,7 +363,14 @@ def summarize(outcomes: list[RowOutcome]) -> dict[str, Any]:
         if called
         else None,
         "scam_accuracy": metrics.accuracy(scam_pairs),
+        "status_accuracy": metrics.accuracy(status_pairs),
         "family_accuracy": metrics.accuracy(family_pairs),
+        "campaign_checks": len(campaign_checks),
+        "campaign_accuracy": (sum(campaign_checks) / len(campaign_checks))
+        if campaign_checks
+        else None,
+        "group_totals": group_totals,
+        "group_correct": group_correct,
         "entity_precision": pr.precision,
         "entity_recall": pr.recall,
         "entity_counts": {"tp": pr.tp, "fp": pr.fp, "fn": pr.fn},
@@ -296,8 +388,7 @@ def render(
     date_text: str,
     split: str,
     summary: dict[str, Any],
-    primary: str,
-    fallback: str,
+    rig: EvalRig,
 ) -> str:
     gate = "PASS" if (summary["json_first"] or 0) >= JSON_GATE else "FAIL"
     status_lines = [
@@ -305,6 +396,11 @@ def render(
     ] or ["| (không có) | 0 |"]
     flag_lines = [f"| {name} | {count} |" for name, count in sorted(summary["flags"].items())] or [
         "| (không có) | 0 |"
+    ]
+    group_lines = [
+        f"| {group} | {summary['group_totals'][group]} | {summary['group_correct'][group]} | "
+        f"{_rate(summary['group_correct'][group] / summary['group_totals'][group])} |"
+        for group in sorted(summary["group_totals"])
     ]
     error_text = ", ".join(f"{k}={v}" for k, v in sorted(summary["errors"].items())) or "không"
     confusion_lines = [
@@ -316,14 +412,19 @@ def render(
     counts = summary["entity_counts"]
     json_first = summary["json_first"]
     json_final = summary["json_final"]
+    matching_note = (
+        f"Chiến dịch đã duyệt: {rig.campaign_count}. Mô hình embedding đã lưu: "
+        f"{rig.stored_model}, {rig.stored_dim} chiều."
+    )
     return "\n".join(
         [
-            f"# Eval B-08 ({date_text})",
+            f"# Eval B-09 ({date_text})",
             "",
             f"Dữ liệu: tập `{split}` (dữ liệu giả lập, `data/sample/eval/dev/dev.jsonl`), "
-            f"{summary['rows']} mẫu. Tập `test` không dùng.",
-            f"Pipeline: `RealPipeline`. Provider chính: `{primary}`. Dự phòng: `{fallback}`. "
-            "Mọi request bật ZDR và `data_collection=deny`.",
+            f"{summary['rows']} mẫu. Tập `test` không dùng để chọn ngưỡng.",
+            f"Pipeline: `RealPipeline` có đối chiếu campaign. Provider chính: `{rig.model_label}`. "
+            f"Dự phòng: `{rig.fallback_label}`. Mọi request bật ZDR và `data_collection=deny`.",
+            f"Embedding: Voyage (`{rig.stored_model}`). {matching_note}",
             "Người chạy: `eval/run_eval.py` qua đường production (ProviderRouter, retry theo D4).",
             "",
             "## 1. Chỉ số",
@@ -334,39 +435,51 @@ def render(
             f"({summary['called']} mẫu có gọi mô hình) | Cổng D4/B-08: ≥ 95%. Kết quả: {gate} |",
             f"| JSON hợp lệ sau thử lại (router) | {_rate(json_final)} | "
             "Không tính mẫu không gọi mô hình |",
+            f"| Đúng analysis_status (tất cả mẫu) | {_rate(summary['status_accuracy'])} | "
+            "So với nhãn kỳ vọng đầy đủ |",
             f"| Đúng scam / không scam | {_rate(summary['scam_accuracy'])} | "
-            "Scam = trạng thái khác `insufficient_evidence` (B-08 chỉ có novel_candidate) |",
+            "Scam = trạng thái khác `insufficient_evidence` |",
+            f"| Đúng campaign (mẫu known và variant) | {_rate(summary['campaign_accuracy'])} | "
+            f"Trên {summary['campaign_checks']} mẫu. Campaign khớp đầu tiên là mã kỳ vọng |",
             f"| Đúng scenario_family | {_rate(summary['family_accuracy'])} | |",
             f"| Entity suspect precision | {_rate(summary['entity_precision'])} | "
             f"tp={counts['tp']}, fp={counts['fp']} |",
             f"| Entity suspect recall | {_rate(summary['entity_recall'])} | fn={counts['fn']} |",
             f"| Lỗi (không có kết quả) | {error_text} | |",
             f"| Độ trễ p50 / p95 (ms) | {summary['p50']:.0f} / {summary['p95']:.0f} | "
-            "Gồm cả retry và backoff của router |",
+            "Gồm cả retry, backoff và đối chiếu |",
             "",
-            "## 2. Phân bố trạng thái",
+            "## 2. Độ chính xác analysis_status theo nhóm",
+            "",
+            "| Nhóm | Số mẫu | Đúng | Tỉ lệ |",
+            "|---|---|---|---|",
+            *group_lines,
+            "",
+            "## 3. Phân bố trạng thái",
             "",
             "| analysis_status | Số mẫu |",
             "|---|---|",
             *status_lines,
             "",
-            "## 3. Cờ (flags)",
+            "## 4. Cờ (flags)",
             "",
             "| Cờ | Số mẫu |",
             "|---|---|",
             *flag_lines,
             "",
-            "## 4. Nhầm lẫn scenario_family (nhãn kỳ vọng → nhãn dự đoán)",
+            "## 5. Nhầm lẫn scenario_family (nhãn kỳ vọng → nhãn dự đoán)",
             "",
             "| Nhãn kỳ vọng | Nhãn dự đoán | Số mẫu |",
             "|---|---|---|",
             *confusion_lines,
             "",
-            "## 5. Phương pháp và giới hạn",
+            "## 6. Phương pháp và giới hạn",
             "",
-            "- Chưa đo độ chính xác theo `known_campaign`. Đối chiếu với campaign đã duyệt là "
-            "B-09. Các mẫu `known_campaign` trong dev được chấm là scam nếu pipeline báo "
-            "`novel_candidate`.",
+            "- Ngưỡng đối chiếu chọn từ dev bằng `eval/calibrate_thresholds.py`. Chưa chạy trên "
+            "tập test. Kết quả trên dev là số trong mẫu đã dùng để chọn ngưỡng, nên lạc quan hơn "
+            "thực tế.",
+            "- Campaign đã duyệt và vector là dữ liệu giả lập (`is_sample=true`). Chưa đo trên dữ "
+            "liệu thật.",
             "- Chi phí không đo: provider không trả số token trong phản hồi mà pipeline sử dụng.",
             "- Entity suspect được so sánh sau chuẩn hóa (T-06). Giá trị `other` không được tính.",
             "- Số liệu là tổng hợp. Không có nội dung mẫu, ảnh hay đầu ra trong file này.",
@@ -384,36 +497,16 @@ async def main_async(args: argparse.Namespace) -> int:
     )
     log: list[str] = []
     try:
-        primary = _AttemptRecorder(make_generation_provider("openrouter", settings), log)
-        fallback = _AttemptRecorder(
-            make_generation_provider(
-                "openrouter",
-                settings,
-                openrouter_model_id=settings.OPENROUTER_FALLBACK_MODEL_ID,
-            ),
-            log,
-        )
+        rig = build_rig(settings, log)
     except ProviderConfigError as exc:
-        print(f"Không chạy được: {exc}. Kiểm tra backend/.env.")
+        print(f"Không chạy được: {exc}. Kiểm tra file .env.")
         return 1
 
-    router = ProviderRouter(primary=primary, fallback=fallback, embedder=_NoEmbedder())
-    pipeline = RealPipeline(
-        provider=router,
-        entity_lookup=PgEntityLookup(_FileBlocklist(BLOCKLIST_PATH)),
-        model_info=ModelInfo(
-            provider="openrouter",
-            model_id=settings.OPENROUTER_MODEL_ID,
-            mode="real",
-            is_stub=False,
-        ),
-    )
     rows = load_dev_rows(args.limit)
     try:
-        outcomes = await run_rows(pipeline, rows, log)
+        outcomes = await run_rows(rig.pipeline, rows, log)
     finally:
-        await primary.aclose()
-        await fallback.aclose()
+        await rig.close()
 
     summary = summarize(outcomes)
     now = datetime.now(GMT7)
@@ -421,13 +514,12 @@ async def main_async(args: argparse.Namespace) -> int:
         date_text=now.strftime("%Y-%m-%d %H:%M"),
         split=args.split,
         summary=summary,
-        primary=f"openrouter:{settings.OPENROUTER_MODEL_ID}",
-        fallback=f"openrouter:{settings.OPENROUTER_FALLBACK_MODEL_ID}",
+        rig=rig,
     )
     output = (
         Path(args.output)
         if args.output
-        else RESULTS_DIR / f"eval_{now.strftime('%Y%m%d')}_{args.split}.md"
+        else RESULTS_DIR / f"eval_{now.strftime('%Y%m%d')}_{args.split}_b09.md"
     )
     output.parent.mkdir(parents=True, exist_ok=True)
     output.write_text(report, encoding="utf-8")
@@ -438,7 +530,7 @@ async def main_async(args: argparse.Namespace) -> int:
 
 def main(argv: list[str] | None = None) -> int:
     sys.stdout.reconfigure(encoding="utf-8", errors="replace")
-    parser = argparse.ArgumentParser(description="Eval pipeline thật B-08 (chạy tay).")
+    parser = argparse.ArgumentParser(description="Eval pipeline thật B-09 (chạy tay).")
     parser.add_argument("--split", choices=["dev"], default="dev")
     parser.add_argument("--limit", type=int, default=0, help="Số mẫu đầu tiên (0 là tất cả).")
     parser.add_argument("--env-file", default="", help="File .env. Mặc định backend/.env.")
