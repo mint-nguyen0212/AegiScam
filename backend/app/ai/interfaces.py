@@ -32,6 +32,9 @@ class CampaignCandidate(BaseModel):
     summary: str
     similarity: float | None = None
     entity_values: list[str] = Field(default_factory=list)
+    # Dùng để nêu điểm khác khi known_campaign_variant (kiro.md §7, B-09).
+    psychological_tactics: list[str] = Field(default_factory=list)
+    requested_actions: list[str] = Field(default_factory=list)
     status: CampaignStatus
 
 
@@ -77,6 +80,11 @@ class EntityLookup(Protocol):
 
 
 class CampaignRepository(Protocol):
+    # Model và số chiều embedding của các vector đã lưu. Pipeline so khớp với cấu hình hiện tại
+    # (kiro.md D4). Không khớp thì bật matching_unavailable.
+    embedding_model: str
+    embedding_dim: int
+
     async def search_similar(
         self,
         embedding: list[float],

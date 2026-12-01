@@ -166,12 +166,12 @@ Ràng buộc (validator):
 
 | Thành phần | Chủ sở hữu | Nội dung chính |
 |---|---|---|
-| `CampaignCandidate` | Chung | `campaign_id`, `title`, `scenario_family`, `summary`, `similarity` (có thể `None`), `entity_values` (mặc định rỗng), `status`. Chỉ chứa campaign `approved` |
+| `CampaignCandidate` | Chung | `campaign_id`, `title`, `scenario_family`, `summary`, `similarity` (có thể `None`), `entity_values` (mặc định rỗng), `psychological_tactics` và `requested_actions` (mặc định rỗng, dùng để nêu điểm khác khi variant), `status`. Chỉ chứa campaign `approved` |
 | `StoredReport` | Chung | `report_id`, `status: ReportStatus`, `result: AnalysisResult \| None`, `created_at` |
 | `AnalysisPipeline` | Bro | `run(report: ReportInput) -> AnalysisResult` |
 | `LLMProvider` | Bro | Thuộc tính `embedding_model`, `embedding_dim`. Hàm `extract_json`, `embed`, `chat` |
 | `EntityLookup` | Teammate | `resolve(entities) -> list[ResolvedEntity]`. Không gọi LLM, không gọi mạng |
-| `CampaignRepository` | Teammate | `search_similar(embedding, scenario_family, limit)`, `get_campaigns(ids)` |
+| `CampaignRepository` | Teammate | `embedding_model`, `embedding_dim` (model và số chiều của vector đã lưu, D4), `search_similar(embedding, scenario_family, limit)`, `get_campaigns(ids)` |
 | `ReportReader` | Teammate | `get_report(report_id) -> StoredReport \| None` |
 | `ChatStore` | Teammate | `load_history(session_id, limit)`, `save_message(...)` |
 | `ContributionStore` | Teammate | `save_contribution(record)`, `count_distinct_reporters(key)` |
