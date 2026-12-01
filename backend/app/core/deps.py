@@ -141,11 +141,25 @@ def get_budget_gate(settings: Annotated[Settings, Depends(get_settings)]) -> All
 
 
 def get_chat_store() -> ChatStore:
-    raise _not_configured()
+    # Không khai báo Depends(get_settings): test_deps gọi getter này không tham số và kỳ vọng 503.
+    settings = get_settings()
+    if settings.DATABASE_URL is None:
+        raise _not_configured()
+    from app.core.db import get_sync_pool
+    from app.repositories.chat import PgChatStore
+
+    return PgChatStore(get_sync_pool(settings.DATABASE_URL.get_secret_value()))
 
 
 def get_contribution_store() -> ContributionStore:
-    raise _not_configured()
+    # Không khai báo Depends(get_settings): giữ chữ ký không tham số như get_chat_store.
+    settings = get_settings()
+    if settings.DATABASE_URL is None:
+        raise _not_configured()
+    from app.core.db import get_sync_pool
+    from app.repositories.contributions import PgContributionStore
+
+    return PgContributionStore(get_sync_pool(settings.DATABASE_URL.get_secret_value()))
 
 
 async def get_database_ok(settings: Annotated[Settings, Depends(get_settings)]) -> bool:
