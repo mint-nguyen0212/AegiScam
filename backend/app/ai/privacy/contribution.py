@@ -50,9 +50,9 @@ def build_contribution(
     Ném `ValueError` nếu báo cáo chưa có kết quả, và `InvalidRegionCodeError` nếu mã tỉnh/thành
     sai định dạng. Router phải kiểm tra trạng thái báo cáo trước khi gọi hàm này.
     """
-    region_code = validate_region_code(request.region_code)
     if not request.consent:
         return None
+    region_code = validate_region_code(request.region_code)
     if report.result is None:
         raise ValueError("báo cáo chưa có kết quả phân tích")
 

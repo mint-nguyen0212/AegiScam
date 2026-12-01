@@ -6,7 +6,12 @@ Hàm không phụ thuộc kiểu khóa.
 
 from __future__ import annotations
 
-from app.ai.privacy.thresholds import MIN_REPORTERS, apply_min_reporters, coarsen
+from app.ai.privacy.thresholds import (
+    MIN_REPORTERS,
+    aggregate_key_tuple,
+    apply_min_reporters,
+    coarsen,
+)
 from app.schemas.ai_enums import AudienceGroup, ScenarioFamily
 from app.schemas.contribution import AggregateKey
 
@@ -40,9 +45,22 @@ def test_mixed_keys_hide_only_small_counts() -> None:
     assert apply_min_reporters(counts) == {"zero": None, "four": None, "five": 5, "twelve": 12}
 
 
-def test_custom_k_is_respected() -> None:
-    assert apply_min_reporters({"a": 3}, k=3) == {"a": 3}
-    assert apply_min_reporters({"a": 2}, k=3) == {"a": None}
+def test_k_cannot_go_below_five() -> None:
+    # Quyết định 11: ngưỡng thực tế là max(k, 5). k=3 không hạ được ngưỡng xuống dưới 5.
+    assert apply_min_reporters({"a": 4}, k=3) == {"a": None}
+    assert apply_min_reporters({"a": 5}, k=3) == {"a": 5}
+    assert apply_min_reporters({"a": 9}, k=10) == {"a": None}
+
+
+def test_aggregate_keys_become_tuples_and_keep_threshold() -> None:
+    # Quyết định 12B: AggregateKey không băm được, đổi sang tuple để dùng làm khóa dict.
+    key_big = _key(region="HN", audience=None)
+    key_small = _key(region="DN", audience=None)
+    result = apply_min_reporters([(key_big, 7), (key_small, 2)])
+    assert result == {
+        aggregate_key_tuple(key_big): 7,
+        aggregate_key_tuple(key_small): None,
+    }
 
 
 def test_coarsen_drops_audience_group_first() -> None:

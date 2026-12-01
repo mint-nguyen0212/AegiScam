@@ -6,18 +6,38 @@ Khi cần gộp cấp, bỏ `audience_group` trước, rồi bỏ `region_code`.
 
 from __future__ import annotations
 
-from collections.abc import Hashable, Mapping
+from collections.abc import Hashable, Iterable, Mapping
+from typing import Any
 
 from app.schemas.contribution import AggregateKey
 
 MIN_REPORTERS = 5
 
 
-def apply_min_reporters[K: Hashable](
-    counts: Mapping[K, int], k: int = MIN_REPORTERS
-) -> dict[K, int | None]:
-    """Giữ số người báo cáo khi đạt ngưỡng k. Khóa dưới ngưỡng trả None."""
-    return {key: (count if count >= k else None) for key, count in counts.items()}
+def aggregate_key_tuple(key: AggregateKey) -> tuple[Any, ...]:
+    """Dạng tuple của khóa gom nhóm. `AggregateKey` là model không băm được, nên không dùng làm
+    khóa dict trực tiếp (quyết định 12B)."""
+    return (key.period, key.scenario_family, key.region_code, key.audience_group)
+
+
+def _hashable(key: Hashable) -> Hashable:
+    if isinstance(key, AggregateKey):
+        return aggregate_key_tuple(key)
+    return key
+
+
+def apply_min_reporters(
+    counts: Mapping[Hashable, int] | Iterable[tuple[AggregateKey, int]],
+    k: int = MIN_REPORTERS,
+) -> dict[Hashable, int | None]:
+    """Giữ số người báo cáo khi đạt ngưỡng. Khóa dưới ngưỡng trả None.
+
+    Ngưỡng thực tế là max(k, MIN_REPORTERS): không hạ được dưới 5 (kiro.md §4 mục 10).
+    Khóa `AggregateKey` được đổi sang tuple. Khóa khác giữ nguyên.
+    """
+    threshold = max(k, MIN_REPORTERS)
+    pairs = counts.items() if isinstance(counts, Mapping) else counts
+    return {_hashable(key): (count if count >= threshold else None) for key, count in pairs}
 
 
 def coarsen(key: AggregateKey) -> AggregateKey | None:
