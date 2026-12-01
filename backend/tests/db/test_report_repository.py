@@ -98,7 +98,7 @@ async def test_add_evidence_passes_values_as_parameters() -> None:
     )
 
     query, params = conn.calls[0]
-    assert "VALUES (%s, %s, %s, %s, %s, %s, %s)" in query
+    assert "VALUES (%s, %s, %s, %s, %s, %s, %s, COALESCE(%s::uuid, gen_random_uuid()))" in query
     assert "nội dung đã che" not in query
     assert params[1] == "text" and params[2] == 0
 

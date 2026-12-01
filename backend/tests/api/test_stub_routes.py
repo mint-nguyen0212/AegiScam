@@ -11,8 +11,6 @@ from app.schemas.errors import ErrorResponse
 _UUID = "3f1c6a2e-8d4b-4e7a-9a5e-2b7f1d9c0a11"
 
 STUB_REQUESTS: list[tuple[str, str, dict[str, Any]]] = [
-    ("post", "/api/reports/analyze", {"data": {"text": "thử"}}),
-    ("get", f"/api/reports/{_UUID}", {}),
     ("get", "/api/blocklist/lookup", {"params": {"type": "phone", "value": "0912345678"}}),
     ("get", "/api/outbreaks", {}),
     ("get", "/api/outbreaks/map", {}),
@@ -65,4 +63,4 @@ def test_openapi_covers_every_platform_endpoint() -> None:
 def test_analyze_documents_upload_error_codes() -> None:
     schema = create_app().openapi()
     responses = schema["paths"]["/api/reports/analyze"]["post"]["responses"]
-    assert {"202", "413", "415", "422", "501"} <= set(responses)
+    assert {"202", "413", "415", "422", "429"} <= set(responses)
