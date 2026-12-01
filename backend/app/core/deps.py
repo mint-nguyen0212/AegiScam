@@ -55,6 +55,7 @@ def get_pipeline(settings: Annotated[Settings, Depends(get_settings)]) -> Analys
         return build_pipeline(
             mode="real",
             entity_lookup=get_entity_lookup(settings),
+            campaigns=get_campaign_repository(settings),
             provider=get_provider_router(),
             model_info=ModelInfo(
                 provider=provider_name, model_id=model_id, mode="real", is_stub=False
