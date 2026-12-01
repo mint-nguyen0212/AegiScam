@@ -5,15 +5,17 @@ from typing import Any
 import pytest
 from fastapi.testclient import TestClient
 
+from app.core.config import Settings
+from app.core.deps import get_settings
 from app.main import create_app
 from app.schemas.errors import ErrorResponse
 
 _UUID = "3f1c6a2e-8d4b-4e7a-9a5e-2b7f1d9c0a11"
 
+# Route ổ dịch danh sách và chi tiết đã cài (T-10), nên không còn ở đây. Test của chúng nằm ở
+# test_outbreaks_api.py. Bản đồ và thống kê khu vực (P1, T-13) vẫn trả 501.
 STUB_REQUESTS: list[tuple[str, str, dict[str, Any]]] = [
-    ("get", "/api/outbreaks", {}),
     ("get", "/api/outbreaks/map", {}),
-    ("get", "/api/outbreaks/campaigns/cmp-001", {}),
     ("get", "/api/outbreaks/regions/VN-HN", {}),
     ("get", "/api/outbreaks/regions/VN-HN/campaigns", {}),
     ("get", "/api/knowledge/topics", {}),
@@ -50,8 +52,13 @@ def test_unimplemented_route_returns_501_not_implemented(
 
 
 def test_stub_routes_never_return_fake_data() -> None:
-    client = TestClient(create_app())
-    response = client.get("/api/outbreaks")
+    # Không có DATABASE_URL thì route ổ dịch phải báo 503, không trả dữ liệu giả.
+    app = create_app()
+    app.dependency_overrides[get_settings] = lambda: Settings(_env_file=None, DATABASE_URL=None)
+    response = TestClient(app).get("/api/outbreaks/map")
+    assert response.status_code == 501
+    response = TestClient(app).get("/api/outbreaks")
+    assert response.status_code == 503
     assert "items" not in response.json()
 
 
