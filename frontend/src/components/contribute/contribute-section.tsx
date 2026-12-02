@@ -102,7 +102,12 @@ export function ContributeSection({ reportId }: { reportId: string }) {
 
   function decline() {
     if (isPending) return;
-    void submit({ consent: false, region_code: null, audience_group: null });
+    void submit({
+      consent: false,
+      region_code: null,
+      audience_group: null,
+      stats_consent: false,
+    });
   }
 
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
@@ -112,6 +117,8 @@ export function ContributeSection({ reportId }: { reportId: string }) {
       consent: true,
       region_code: regionCode || null,
       audience_group: audience || null,
+      // Lời đồng ý dùng cho thống kê công khai được thêm ở bước giao diện đóng góp (T-13).
+      stats_consent: false,
     });
   }
 

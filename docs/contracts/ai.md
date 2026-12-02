@@ -88,9 +88,10 @@ Các bất biến khác (số ảnh tối đa, kích thước, định dạng fi
 ## 5. Đóng góp dữ liệu (`contribution.py`)
 
 - Đóng góp là tùy chọn. `consent = false` là một lựa chọn hợp lệ, không ảnh hưởng đến phân tích cá nhân (kiro.md §4 mục 3).
-- `ContributeRequest.region_code` để `null` trong ví dụ vì định dạng mã vùng chốt ở T-13 (D8).
-- `ContributionRecord` là bản ghi nội bộ. `masked_summary` đã che PII của nạn nhân.
-- `AggregateKey` dùng để đếm số người báo cáo khác nhau. Thống kê chỉ hiển thị khi số người đó từ 5 trở lên (k ≥ 5).
+- `ContributeRequest.region_code` là mã tỉnh/thành hai chữ số trong `data/sample/geo/regions.json` (D8), tùy chọn.
+- `ContributeRequest.stats_consent` (mặc định `false`) là ô đồng ý riêng cho thống kê tổng hợp công khai. `reporter_token` (tùy chọn, 16 đến 64 ký tự `A-Za-z0-9_-`) là mã ngẫu nhiên do trình duyệt tạo; server chỉ lưu SHA-256 của nó (D12).
+- `ContributionRecord` là bản ghi nội bộ. `masked_summary` đã che PII của nạn nhân. Thêm `campaign_id` (snapshot campaign khớp lúc đóng góp), `reporter_hash` (SHA-256 hex 64 ký tự), `stats_consent`, `is_sample`.
+- `AggregateKey` dùng để đếm số người báo cáo khác nhau, nay có `campaign_id`. Thống kê chỉ hiển thị khi số người đó từ 5 trở lên (k ≥ 5).
 
 ## 6. Protocol (`interfaces.py`)
 

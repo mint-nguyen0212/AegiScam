@@ -14,13 +14,13 @@ Mọi thay đổi contract đi qua PR có label `contract` và cần người c�
 |---|---|---|---|
 | POST | `/api/reports/analyze` | `AnalyzeAccepted` (202) | multipart: `text?`, `images[]`. Xử lý nền. |
 | GET | `/api/reports/{report_id}` | `ReportResponse` | Không có endpoint liệt kê report (D7). |
-| POST | `/api/reports/{report_id}/contribute` | `ContributeResponse` | Bro, `api/contribution.py`. Chưa có trên `dev`. |
+| POST | `/api/reports/{report_id}/contribute` | `ContributeResponse` | Bro, `api/contribution.py`. Body có `stats_consent` và `reporter_token` (D12). |
 | POST | `/api/assistant/chat` | `ChatResponse` | Bro, `api/assistant.py`. Chưa có trên `dev`. |
 | GET | `/api/blocklist/lookup?type=&value=` | `BlocklistLookupResponse` | `type`: `url`, `phone`, `bank_account`. |
 | GET | `/api/outbreaks` | `Page[OutbreakListItem]` | Lọc `period`, `scenario`, `group`; phân trang. |
 | GET | `/api/outbreaks/campaigns/{campaign_id}` | `CampaignDetail` | Chỉ campaign `approved`. |
-| GET | `/api/outbreaks/map` | `MapResponse` | P1. |
-| GET | `/api/outbreaks/regions/{code}` | `RegionStats` | P1. |
+| GET | `/api/outbreaks/map?campaign_id=&period=` | `MapResponse` | P1. Theo một chiến dịch (D12), `campaign_id` bắt buộc. |
+| GET | `/api/outbreaks/regions/{code}?campaign_id=&period=` | `RegionStats` | P1. Theo một chiến dịch (D12). |
 | GET | `/api/outbreaks/regions/{code}/campaigns` | `RegionCampaigns` | P1, phân trang. |
 | GET | `/api/knowledge/topics` | `list[KnowledgeTopicSummary]` | P1. |
 | GET | `/api/knowledge/topics/{slug}` | `KnowledgeTopic` | P1. |
@@ -73,4 +73,4 @@ Danh sách mã nằm trong `backend/app/schemas/errors.py` (`ERROR_HTTP_STATUS`)
 - `BlocklistLookupResponse.type` là giá trị truy vấn, `entity_type` là loại đã chuẩn hóa (chốt trong PR T-02).
 - Cờ ẩn số liệu thống nhất là `count_hidden` ở mọi schema (danh sách, bản đồ, khu vực).
 - `OutbreakListItem.status` chỉ nhận `approved`, vì chỉ campaign đã duyệt mới công khai (`kiro.md` §4 mục 6).
-- Mã khu vực (`code` của `MapRegion`, `RegionStats`, `RegionCampaigns`) là tạm thời đến khi T-13 chốt bộ GeoJSON (D8).
+- Mã khu vực (`code` của `MapRegion`, `RegionStats`, `RegionCampaigns`) là mã tỉnh/thành hai chữ số trong `data/sample/geo/regions.json` (34 đơn vị, hiệu lực 01/07/2025; D8, D12). Ví dụ cũ `HCM`/`HN` không còn dùng.

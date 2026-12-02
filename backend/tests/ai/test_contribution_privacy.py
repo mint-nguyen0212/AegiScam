@@ -33,6 +33,10 @@ ALLOWED_RECORD_FIELDS = {
     "scenario_family",
     "suspect_entities_normalized",
     "created_at",
+    "campaign_id",
+    "reporter_hash",
+    "stats_consent",
+    "is_sample",
 }
 
 

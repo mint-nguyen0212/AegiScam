@@ -207,6 +207,15 @@
       ]
     },
     {
+      "code": "29",
+      "name": "TP. Hồ Chí Minh",
+      "type": "city",
+      "aliases": [
+        "Bình Dương",
+        "Bà Rịa - Vũng Tàu"
+      ]
+    },
+    {
       "code": "30",
       "name": "Vĩnh Long",
       "type": "province",
@@ -246,15 +255,6 @@
       "type": "province",
       "aliases": [
         "Bạc Liêu"
-      ]
-    },
-    {
-      "code": "79",
-      "name": "TP. Hồ Chí Minh",
-      "type": "city",
-      "aliases": [
-        "Bình Dương",
-        "Bà Rịa - Vũng Tàu"
       ]
     }
   ]

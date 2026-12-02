@@ -45,6 +45,7 @@ EXPECTED_EXAMPLES: dict[str, object] = {
     "outbreak_campaign_detail.json": CampaignDetail,
     "outbreak_map.json": MapResponse,
     "outbreak_region_stats.json": RegionStats,
+    "outbreak_region_stats_hidden.json": RegionStats,
     "outbreak_region_campaigns.json": RegionCampaigns,
     "knowledge_topics.json": TypeAdapter(list[KnowledgeTopicSummary]),
     "knowledge_topic.json": KnowledgeTopic,
@@ -227,7 +228,53 @@ def test_count_hidden_requires_null_count() -> None:
 def test_map_region_hidden_requires_null_count() -> None:
     payload = _load("outbreak_map.json")
     hidden = next(r for r in payload["regions"] if r["count_hidden"])
-    hidden["count"] = 3
+    hidden["reporter_count"] = 3
+    with pytest.raises(ValidationError):
+        MapResponse.model_validate(payload)
+
+
+def test_map_region_visible_requires_count() -> None:
+    payload = _load("outbreak_map.json")
+    visible = next(r for r in payload["regions"] if not r["count_hidden"])
+    visible["reporter_count"] = None
+    with pytest.raises(ValidationError):
+        MapResponse.model_validate(payload)
+
+
+@pytest.mark.parametrize("field", ["reporter_count", "report_total", "last_reported_on"])
+def test_region_stats_hidden_forbids_any_number(field: str) -> None:
+    payload = _load("outbreak_region_stats_hidden.json")
+    assert payload["count_hidden"] is True
+    payload[field] = "2026-11-27" if field == "last_reported_on" else 3
+    with pytest.raises(ValidationError):
+        RegionStats.model_validate(payload)
+
+
+@pytest.mark.parametrize("field", ["reporter_count", "report_total", "last_reported_on"])
+def test_region_stats_visible_requires_every_value(field: str) -> None:
+    payload = _load("outbreak_region_stats.json")
+    assert payload["count_hidden"] is False
+    payload[field] = None
+    with pytest.raises(ValidationError):
+        RegionStats.model_validate(payload)
+
+
+def test_map_and_region_examples_use_official_region_codes() -> None:
+    regions = json.loads(
+        (EXAMPLES_DIR.parents[2] / "data" / "sample" / "geo" / "regions.json").read_text(
+            encoding="utf-8"
+        )
+    )["regions"]
+    valid = {r["code"] for r in regions}
+    codes = [r["code"] for r in _load("outbreak_map.json")["regions"]]
+    codes.append(_load("outbreak_region_stats.json")["code"])
+    codes.append(_load("outbreak_region_stats_hidden.json")["code"])
+    assert set(codes) <= valid
+
+
+def test_map_requires_campaign_and_sample_flag() -> None:
+    payload = _load("outbreak_map.json")
+    del payload["campaign_id"]
     with pytest.raises(ValidationError):
         MapResponse.model_validate(payload)
 

@@ -1,5 +1,7 @@
 {
   "consent": true,
-  "region_code": null,
-  "audience_group": "jobseeker"
+  "region_code": "29",
+  "audience_group": "jobseeker",
+  "stats_consent": true,
+  "reporter_token": "00000000-0000-4000-8000-000000000001"
 }

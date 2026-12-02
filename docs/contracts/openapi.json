@@ -410,6 +410,17 @@
         "operationId": "outbreak_map_api_outbreaks_map_get",
         "parameters": [
           {
+            "name": "campaign_id",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 100,
+              "title": "Campaign Id"
+            }
+          },
+          {
             "name": "period",
             "in": "query",
             "required": false,
@@ -423,38 +434,6 @@
               "type": "string",
               "default": "30d",
               "title": "Period"
-            }
-          },
-          {
-            "name": "scenario",
-            "in": "query",
-            "required": false,
-            "schema": {
-              "anyOf": [
-                {
-                  "$ref": "#/components/schemas/ScenarioFamily"
-                },
-                {
-                  "type": "null"
-                }
-              ],
-              "title": "Scenario"
-            }
-          },
-          {
-            "name": "group",
-            "in": "query",
-            "required": false,
-            "schema": {
-              "anyOf": [
-                {
-                  "$ref": "#/components/schemas/AudienceGroup"
-                },
-                {
-                  "type": "null"
-                }
-              ],
-              "title": "Group"
             }
           }
         ],
@@ -581,6 +560,17 @@
             "schema": {
               "type": "string",
               "title": "Code"
+            }
+          },
+          {
+            "name": "campaign_id",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 100,
+              "title": "Campaign Id"
             }
           },
           {
@@ -1670,6 +1660,25 @@
                 "type": "null"
               }
             ]
+          },
+          "stats_consent": {
+            "type": "boolean",
+            "title": "Stats Consent",
+            "default": false
+          },
+          "reporter_token": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 64,
+                "minLength": 16,
+                "pattern": "^[A-Za-z0-9_-]+$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reporter Token"
           }
         },
         "additionalProperties": false,
@@ -1677,7 +1686,8 @@
         "required": [
           "consent"
         ],
-        "title": "ContributeRequest"
+        "title": "ContributeRequest",
+        "description": "Yêu cầu đóng góp.\n\n`stats_consent` là lựa chọn riêng: cho phép dùng bản ghi vào thống kê tổng hợp công khai\n(k ≥ 5).\n`reporter_token` là UUID ngẫu nhiên do trình duyệt tạo khi người dùng đồng ý; server chỉ lưu\nbăm của nó (D12), dùng để đếm số người báo cáo khác nhau."
       },
       "ContributeResponse": {
         "properties": {
@@ -1947,7 +1957,7 @@
             "type": "string",
             "title": "Name"
           },
-          "count": {
+          "reporter_count": {
             "anyOf": [
               {
                 "type": "integer",
@@ -1957,7 +1967,7 @@
                 "type": "null"
               }
             ],
-            "title": "Count"
+            "title": "Reporter Count"
           },
           "count_hidden": {
             "type": "boolean",
@@ -1971,10 +1981,19 @@
           "name",
           "count_hidden"
         ],
-        "title": "MapRegion"
+        "title": "MapRegion",
+        "description": "Một tỉnh/thành trên bản đồ của MỘT chiến dịch.\n\n`reporter_count` là số người báo cáo khác nhau (ước tính theo thiết bị)."
       },
       "MapResponse": {
         "properties": {
+          "campaign_id": {
+            "type": "string",
+            "title": "Campaign Id"
+          },
+          "campaign_title": {
+            "type": "string",
+            "title": "Campaign Title"
+          },
           "period": {
             "type": "string",
             "enum": [
@@ -1992,6 +2011,10 @@
             "type": "array",
             "title": "Regions"
           },
+          "is_sample": {
+            "type": "boolean",
+            "title": "Is Sample"
+          },
           "note": {
             "type": "string",
             "title": "Note"
@@ -2000,12 +2023,15 @@
         "additionalProperties": false,
         "type": "object",
         "required": [
+          "campaign_id",
+          "campaign_title",
           "period",
           "regions",
+          "is_sample",
           "note"
         ],
         "title": "MapResponse",
-        "description": "Phản hồi của GET /api/outbreaks/map (P1)."
+        "description": "Phản hồi của GET /api/outbreaks/map?campaign_id=&period= (P1). Luôn trả đủ 34 tỉnh/thành."
       },
       "ModelInfo": {
         "properties": {
@@ -2200,6 +2226,10 @@
             "type": "string",
             "title": "Name"
           },
+          "campaign_id": {
+            "type": "string",
+            "title": "Campaign Id"
+          },
           "period": {
             "type": "string",
             "enum": [
@@ -2210,7 +2240,7 @@
             ],
             "title": "Period"
           },
-          "report_count": {
+          "reporter_count": {
             "anyOf": [
               {
                 "type": "integer",
@@ -2220,11 +2250,39 @@
                 "type": "null"
               }
             ],
-            "title": "Report Count"
+            "title": "Reporter Count"
+          },
+          "report_total": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Report Total"
+          },
+          "last_reported_on": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Last Reported On"
           },
           "count_hidden": {
             "type": "boolean",
             "title": "Count Hidden"
+          },
+          "is_sample": {
+            "type": "boolean",
+            "title": "Is Sample"
           },
           "note": {
             "type": "string",
@@ -2236,12 +2294,14 @@
         "required": [
           "code",
           "name",
+          "campaign_id",
           "period",
           "count_hidden",
+          "is_sample",
           "note"
         ],
         "title": "RegionStats",
-        "description": "Phản hồi của GET /api/outbreaks/regions/{code} (P1)."
+        "description": "Phản hồi của GET /api/outbreaks/regions/{code}?campaign_id=&period= (P1).\n\nKhi `count_hidden=true` thì `reporter_count`, `report_total`, `last_reported_on` đều là null."
       },
       "RelatedEntity": {
         "properties": {
