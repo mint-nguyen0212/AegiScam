@@ -112,6 +112,11 @@ class ChatStore(Protocol):
 
 
 class ContributionStore(Protocol):
-    async def save_contribution(self, contribution: ContributionRecord) -> None: ...
+    async def save_contribution(self, contribution: ContributionRecord) -> None:
+        """Lưu một đóng góp `received`. `campaign_id` chỉ được giữ nếu campaign còn `approved`."""
+        ...
 
-    async def count_distinct_reporters(self, key: AggregateKey) -> int: ...
+    async def count_distinct_reporters(self, key: AggregateKey) -> int:
+        """Đếm số người báo cáo khác nhau (theo `reporter_hash`) trong các bản ghi đủ điều kiện
+        thống kê (D12): `received`, có `stats_consent`, có `reporter_hash`. Không áp ngưỡng k."""
+        ...
