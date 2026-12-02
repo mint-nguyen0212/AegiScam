@@ -10,7 +10,9 @@ import { LandingPage } from "@/pages/landing-page";
 import { LookupPage } from "@/pages/lookup-page";
 import { OutbreaksPage } from "@/pages/outbreaks-page";
 import { OverviewPage } from "@/pages/overview-page";
-import { KnowledgePage, KnowledgeTopicPage, OutbreakMapPage } from "@/pages/placeholder-pages";
+import { KnowledgePage } from "@/pages/knowledge-page";
+import { LazyKnowledgeTopicPage } from "@/pages/knowledge-topic-lazy";
+import { OutbreakMapPage } from "@/pages/placeholder-pages";
 import { PrivacyPage } from "@/pages/privacy-page";
 import { ReportPage } from "@/pages/report-page";
 
@@ -48,7 +50,7 @@ export const routes: RouteObject[] = [
       { path: "o-dich/ban-do", element: <OutbreakMapPage /> },
       { path: "o-dich/:campaignId", element: <CampaignPage /> },
       { path: "kien-thuc", element: <KnowledgePage /> },
-      { path: "kien-thuc/:slug", element: <KnowledgeTopicPage /> },
+      { path: "kien-thuc/:slug", element: <LazyKnowledgeTopicPage /> },
     ],
   },
 ];
