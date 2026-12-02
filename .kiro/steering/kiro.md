@@ -52,7 +52,7 @@ Agent xác định đang làm cho ai dựa vào file task mà người dùng ch�
 11. Không thu GPS, địa chỉ chính xác, tên trường, phường/xã. Chỉ hỏi tỉnh/thành khi thật sự cần.
 12. Số liệu ghi rõ khoảng thời gian, dùng cách nói "hệ thống ghi nhận lượt báo cáo".
 13. Không có nút/chức năng giả. Không hard-code kết quả giả trong luồng chính (stub chỉ chạy khi `AI_MODE=stub` và phải hiển thị nhãn).
-14. Đóng góp dữ liệu (contribution) độc lập với pipeline phân tích và campaign. MVP không tự biến đóng góp thành campaign đã xác minh, không tự cập nhật `report_count`, `distinct_reporters` hay thống kê blocklist. Trạng thái Operator (`pending_review`, `approved`, `rejected`) thuộc Post-MVP.
+14. Đóng góp dữ liệu (contribution) độc lập với việc phân tích cá nhân. MVP không tự biến đóng góp thành campaign đã xác minh, không tự cập nhật `campaigns.report_count`, `distinct_reporters` hay thống kê blocklist. Riêng người dùng đã đồng ý riêng cho thống kê (`stats_consent`) thì đóng góp mang `campaign_id` khớp lúc đóng góp và chỉ được dùng cho thống kê tổng hợp chỉ-đọc, công khai, k ≥ 5 theo chiến dịch × tỉnh/thành (D12). Trạng thái Operator (`pending_review`, `approved`, `rejected`) thuộc Post-MVP.
 
 ## 5. Tech stack
 
@@ -146,10 +146,18 @@ Quyết định (đổi chỉ qua PR `contract` có người kia duyệt):
 - **D5 Thời gian**: pipeline timeout 90s (quá hạn → `failed`, mã `analysis_timeout`). Frontend poll lần đầu sau 1.5s, tăng dần đến 4s, bỏ cuộc sau 120s.
 - **D6 Upload**: tối đa 6 ảnh, mỗi ảnh ≤ 5 MB, `image/jpeg|png|webp` (kiểm tra magic bytes, không tin đuôi file), text ≤ 5000 ký tự, cần ít nhất text hoặc 1 ảnh.
 - **D7 Truy cập report**: `report_id` là UUID4 (capability, không đoán được). Không có endpoint liệt kê report. Signed URL ảnh TTL 300 giây.
-- **D8 `region_code` (MVP, chốt 30/11/2026)**: chỉ dùng đơn vị cấp tỉnh/thành. Contribution lưu `region_code` do người dùng chủ động chọn. Không thu địa chỉ cụ thể, tọa độ GPS, phường/xã, và không tự lấy vị trí thiết bị. Bản đồ chỉ tổng hợp ở cấp tỉnh/thành. Thống kê khu vực chỉ hiện khi có ít nhất 5 người báo cáo độc lập (k ≥ 5), nếu không thì ẩn số liệu. Contribution không tự liên kết với campaign và không cập nhật thống kê campaign. Danh sách mã tỉnh/thành hợp lệ lấy từ bộ GeoJSON do T-13 chọn (lưu ý Việt Nam đã sáp nhập tỉnh/thành từ 01/07/2025). B-11 phụ thuộc file này.
+- **D8 `region_code` (MVP, chốt 30/11/2026)**: chỉ dùng đơn vị cấp tỉnh/thành. Contribution lưu `region_code` do người dùng chủ động chọn. Không thu địa chỉ cụ thể, tọa độ GPS, phường/xã, và không tự lấy vị trí thiết bị. Bản đồ chỉ tổng hợp ở cấp tỉnh/thành. Thống kê khu vực chỉ hiện khi có ít nhất 5 người báo cáo độc lập (k ≥ 5), nếu không thì ẩn số liệu. Việc gắn đóng góp với campaign chỉ theo D12. Danh sách mã tỉnh/thành hợp lệ lấy từ bộ GeoJSON do T-13 chọn (lưu ý Việt Nam đã sáp nhập tỉnh/thành từ 01/07/2025). B-11 phụ thuộc file này.
 - **D9 `is_sample`**: mọi bản ghi campaign, alert, blocklist, thống kê tạo từ dữ liệu giả lập đều có `is_sample=true`.
 - **D10 Ngôn ngữ**: UI và thông điệp lỗi hiển thị bằng tiếng Việt. Mã định danh, tên field, mã lỗi bằng tiếng Anh `snake_case`.
 - **D11 Format lỗi chung**: `{"error": {"code": "snake_case", "message": "tiếng Việt", "details": {...}}}` kèm HTTP status đúng nghĩa (422 validation, 404, 413, 415, 429, 500).
+- **D12 Thống kê bản đồ theo chiến dịch (chốt 02/12/2026, sửa D8 và nguyên tắc 14)**: bản đồ Ổ dịch trả lời "chiến dịch này đang được cộng đồng phát hiện tập trung ở tỉnh/thành nào". Số liệu chính là số **người báo cáo khác nhau** (`COUNT(DISTINCT reporter_hash)`) theo chiến dịch × tỉnh/thành × kỳ; số phụ là tổng lượt báo cáo.
+  - Danh tính: trình duyệt tạo `reporter_token` (UUID ngẫu nhiên, lưu `localStorage`) chỉ khi người dùng đồng ý đóng góp. Server chỉ lưu `reporter_hash` = SHA-256 của token (có pepper `REPORTER_HASH_PEPPER` nếu cấu hình). Không lưu token thô, không dùng IP, không gắn với tài khoản. Số liệu gọi là "người báo cáo (ước tính theo thiết bị)", không phải số người thật.
+  - Gắn chiến dịch: lúc đóng góp, nếu kết quả phân tích không phải stub, `analysis_status` là `known_campaign` hoặc `known_campaign_variant`, `confidence ≥ 0,5` và có campaign khớp `approved` thì lưu `campaign_id` của campaign khớp đầu tiên (snapshot). Không suy ra từ `campaign_reports` vì bảng đó mất khi report bị purge. Đóng góp không khớp campaign không được đếm.
+  - Điều kiện đếm: `status='received'`, `stats_consent=true`, có `campaign_id`, `region_code`, `reporter_hash`, và `is_sample` đúng nguồn. Đóng góp cũ (trước migration) có `stats_consent=false` nên không bao giờ được đếm. `stats_consent` là ô đồng ý riêng, không bật sẵn.
+  - Ngưỡng: tỉnh/thành có dưới 5 người báo cáo khác nhau thì `count_hidden=true` và mọi số (kể cả tổng lượt, thời điểm gần nhất) là `null`. Quyết định ngưỡng nằm ở backend, số thật không được gửi xuống trình duyệt.
+  - Vẫn cấm: cập nhật `campaigns.report_count`/`distinct_reporters`, tạo campaign từ đóng góp, thu GPS hay địa chỉ.
+  - Nguồn dữ liệu: `OUTBREAK_STATS_SOURCE=sample|live`, mặc định `sample`. `sample` chỉ đọc hàng `is_sample=true`, `live` chỉ đọc hàng thật; không bao giờ trộn. Phản hồi mang `is_sample` theo nguồn (D9).
+  - Rủi ro đã biết: hai kỳ lồng nhau (ví dụ 7 ngày và 30 ngày) có thể suy ra phần chênh của một nhóm nhỏ. Chấp nhận trong MVP, ghi trong tài liệu.
 
 ## 8. API surface (chi tiết schema ở contract)
 

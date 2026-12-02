@@ -1,8 +1,12 @@
 {
-  "code": "HCM",
+  "code": "29",
   "name": "TP. Hồ Chí Minh",
+  "campaign_id": "cv-don-hang-nhanh",
   "period": "30d",
-  "report_count": 42,
+  "reporter_count": 42,
+  "report_total": 57,
+  "last_reported_on": "2026-11-27",
   "count_hidden": false,
+  "is_sample": true,
   "note": "Dữ liệu mẫu. Số liệu tổng hợp, không chứa thông tin cá nhân."
 }

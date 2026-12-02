@@ -59,20 +59,21 @@ Luồng MVP: đồng ý → kiểm tra dữ liệu → ẩn danh → lưu → th
 
 1. **[MVP]** Khối đóng góp hiện sau kết quả phân tích, khi báo cáo đã `completed` và không phải stub (T-12).
 2. **[MVP]** Người dùng đồng ý hoặc từ chối. Từ chối trả `declined` và không ghi gì. Từ chối không ảnh hưởng kết quả phân tích cá nhân (B-11).
-3. **[MVP]** Người dùng tự chọn tỉnh/thành (tùy chọn) và nhóm đối tượng (tùy chọn). Không thu GPS, không tự lấy vị trí thiết bị, không thu phường/xã (D8).
+3. **[MVP]** Người dùng tự chọn tỉnh/thành (tùy chọn) và nhóm đối tượng (tùy chọn). Không thu GPS, không tự lấy vị trí thiết bị, không thu phường/xã (D8). Có một ô đồng ý riêng, không bật sẵn: "Cho phép dùng đóng góp này vào thống kê tổng hợp công khai". Khi bật, trình duyệt gửi kèm một mã ngẫu nhiên (`reporter_token`) và server chỉ lưu giá trị băm của nó (D12).
 4. **[MVP]** Kiểm tra dữ liệu: không chứa PII theo regex của B-07 (B-07, B-11).
 5. **[MVP]** Ẩn danh: chỉ lưu tóm tắt đã che, scenario, thực thể kẻ lừa đảo đã chuẩn hóa, tỉnh/thành, nhóm đối tượng (B-11).
 6. **[MVP]** Lưu với trạng thái `received` (B-11, migration `202611302345`).
-7. **[MVP]** Thông báo: "Đã tiếp nhận đóng góp. Dữ liệu chưa được xác minh và chưa dùng cho thống kê công khai" (T-12).
+7. **[MVP]** Thông báo theo lựa chọn: nếu không bật ô thống kê, "Đã tiếp nhận đóng góp. Dữ liệu chưa được xác minh và không dùng cho thống kê công khai"; nếu có bật, nêu rõ chỉ đóng góp gắn được với một chiến dịch đã biết, có chọn tỉnh/thành mới được tính, và số liệu chỉ hiện khi có ít nhất 5 người báo cáo khác nhau. Nội dung chính xác do T-13 chốt.
 
 Đóng góp không làm gì thêm:
 - Không chờ Operator để được tiếp nhận.
 - Không tự tạo campaign hay dữ liệu blocklist đã xác minh.
 - Không tự cập nhật `report_count`, `distinct_reporters`, hay `blocklist_entities.report_count`.
+- Chỉ đóng góp có `stats_consent` mới vào thống kê bản đồ (D12). Đóng góp gửi trước khi có tính năng này không được đếm.
 
 ### B. Bản đồ Ổ dịch (MVP-P1)
 
-8. **[MVP-P1]** Bản đồ tổng hợp ở cấp tỉnh/thành. Lọc theo thời gian, kịch bản, nhóm đối tượng (T-13).
+8. **[MVP-P1]** Bản đồ tổng hợp ở cấp tỉnh/thành, theo MỘT chiến dịch được chọn (D12). Lọc theo kỳ: 7 ngày, 30 ngày, 90 ngày, tất cả (T-13).
 9. **[MVP-P1]** Thống kê khu vực chỉ hiện khi có ít nhất 5 người báo cáo độc lập (k ≥ 5). Dưới ngưỡng thì ẩn số liệu (B-11, T-13).
 10. **[MVP-P1]** Chọn một tỉnh/thành để xem danh sách ổ dịch liên quan (T-13).
 
