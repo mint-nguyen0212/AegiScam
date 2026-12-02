@@ -787,8 +787,8 @@
               }
             }
           },
-          "501": {
-            "description": "Not Implemented",
+          "503": {
+            "description": "Service Unavailable",
             "content": {
               "application/json": {
                 "schema": {
@@ -814,6 +814,8 @@
             "required": true,
             "schema": {
               "type": "string",
+              "maxLength": 100,
+              "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
               "title": "Slug"
             }
           }
@@ -849,7 +851,7 @@
             },
             "description": "Unprocessable Content"
           },
-          "501": {
+          "503": {
             "content": {
               "application/json": {
                 "schema": {
@@ -857,7 +859,7 @@
                 }
               }
             },
-            "description": "Not Implemented"
+            "description": "Service Unavailable"
           }
         }
       }
