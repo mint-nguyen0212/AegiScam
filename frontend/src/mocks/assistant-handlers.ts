@@ -26,7 +26,6 @@ import { http, HttpResponse } from "msw";
 
 import chatResponse from "@examples/assistant_chat_response.json";
 import knownCampaign from "@examples/analysis_known_campaign.json";
-import contributeReceived from "@examples/contribute_response_received.json";
 import errorAlreadyContributed from "@examples/error_already_contributed.json";
 import errorInternal from "@examples/error_internal_error.json";
 import errorRateLimited from "@examples/error_rate_limited.json";
@@ -141,6 +140,10 @@ function chatReply(body: ChatBody): Response {
 }
 
 const declinedMessage = "Bạn đã chọn không đóng góp. Kết quả phân tích cá nhân vẫn được giữ nguyên.";
+// Hai thông điệp máy chủ có thể trả (D12). Mock chỉ phân biệt theo `stats_consent`, không tự suy luận chiến dịch khớp.
+const receivedMessage = "Đã tiếp nhận đóng góp. Dữ liệu chưa được xác minh và không được dùng cho thống kê công khai.";
+const receivedStatsMessage =
+  "Đã tiếp nhận đóng góp. Đóng góp này có thể được tính vào thống kê tổng hợp công khai theo chiến dịch và tỉnh/thành, chỉ hiển thị khi có ít nhất 5 người báo cáo khác nhau. Dữ liệu chưa được xác minh.";
 
 export const assistantHandlers = [
   http.get(api("/api/reports/:reportId"), ({ params }) => {
@@ -160,9 +163,9 @@ export const assistantHandlers = [
 
   http.post(api("/api/reports/:reportId/contribute"), async ({ params, request }) => {
     const reportId = String(params.reportId);
-    let body: { consent?: boolean };
+    let body: { consent?: boolean; stats_consent?: boolean };
     try {
-      body = (await request.json()) as { consent?: boolean };
+      body = (await request.json()) as { consent?: boolean; stats_consent?: boolean };
     } catch {
       return undefined;
     }
@@ -180,8 +183,10 @@ export const assistantHandlers = [
     }
     if (reportId === DEMO_CONTRIBUTE_FAILING_REPORT_ID) return HttpResponse.json(errorInternal, { status: 500 });
 
-    return body.consent
-      ? HttpResponse.json(contributeReceived)
-      : HttpResponse.json({ status: "declined", message: declinedMessage });
+    if (!body.consent) return HttpResponse.json({ status: "declined", message: declinedMessage });
+    return HttpResponse.json({
+      status: "received",
+      message: body.stats_consent ? receivedStatsMessage : receivedMessage,
+    });
   }),
 ];

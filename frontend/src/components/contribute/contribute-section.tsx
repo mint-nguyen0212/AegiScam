@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/layout";
 import { listRegions, type Region } from "@/data/regions";
 import { cn } from "@/lib/cn";
+import { getOrCreateReporterToken } from "@/lib/reporter-token";
 import { ApiError } from "@/services/api";
 import { useContribute, type ContributeRequest } from "@/services/queries";
 
@@ -19,6 +20,8 @@ import {
   NOT_READY_TEXT,
   RECEIVED_TEXT,
   REPORT_GONE_TEXT,
+  STATS_CONSENT_LABEL,
+  STATS_CONSENT_NEEDS_REGION_TEXT,
   type AudienceGroup,
 } from "./labels";
 
@@ -72,11 +75,15 @@ export function ContributeSection({ reportId }: { reportId: string }) {
   const formId = `${uid}-form`;
   const regionId = `${uid}-region`;
   const audienceId = `${uid}-audience`;
+  const statsId = `${uid}-stats`;
+  const statsDescId = `${uid}-stats-desc`;
+  const statsReasonId = `${uid}-stats-reason`;
   const { mutateAsync, isPending } = useContribute(reportId);
 
   const [accepting, setAccepting] = useState(false);
   const [regionCode, setRegionCode] = useState("");
   const [audience, setAudience] = useState<AudienceGroup | "">("");
+  const [statsConsent, setStatsConsent] = useState(false);
   const [outcome, setOutcome] = useState<Outcome | null>(null);
   const [error, setError] = useState<ErrorView | null>(null);
   const lastRequest = useRef<ContributeRequest | null>(null);
@@ -86,7 +93,7 @@ export function ContributeSection({ reportId }: { reportId: string }) {
     setError(null);
     try {
       const response = await mutateAsync(body);
-      if (response.status === "received") setOutcome({ kind: "received", message: RECEIVED_TEXT });
+      if (response.status === "received") setOutcome({ kind: "received", message: response.message || RECEIVED_TEXT });
       else if (response.status === "declined") setOutcome({ kind: "declined", message: DECLINED_TEXT });
       else setOutcome({ kind: "other", message: response.message });
     } catch (caught) {
@@ -113,13 +120,28 @@ export function ContributeSection({ reportId }: { reportId: string }) {
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (isPending) return;
-    void submit({
+    const body: ContributeRequest = {
       consent: true,
       region_code: regionCode || null,
       audience_group: audience || null,
-      // Lời đồng ý dùng cho thống kê công khai được thêm ở bước giao diện đóng góp (T-13).
       stats_consent: false,
-    });
+    };
+    // Mã ẩn danh chỉ được tạo tại đây: người dùng đã đồng ý đóng góp, chọn tỉnh/thành và bật ô thống kê riêng.
+    if (statsConsent && regionCode) {
+      const token = getOrCreateReporterToken();
+      // Trình duyệt không có nguồn ngẫu nhiên an toàn thì không gửi lời đồng ý thống kê (không thể tạo mã).
+      if (token) {
+        body.stats_consent = true;
+        body.reporter_token = token;
+      }
+    }
+    void submit(body);
+  }
+
+  function changeRegion(code: string) {
+    setRegionCode(code);
+    // Ô thống kê chỉ dùng được khi đã chọn tỉnh/thành: bỏ chọn tỉnh thì tự tắt ô.
+    if (!code) setStatsConsent(false);
   }
 
   function retry() {
@@ -156,8 +178,13 @@ export function ContributeSection({ reportId }: { reportId: string }) {
             </li>
             <li>Không lưu ảnh gốc và không lưu văn bản gốc bạn đã gửi.</li>
             <li>
-              Dữ liệu chưa được xác minh, không công khai, chưa dùng cho thống kê công khai và không tự tạo chiến dịch mới.
-              Mỗi báo cáo chỉ đóng góp được một lần.
+              Dữ liệu chưa được xác minh, không công khai và không tự tạo chiến dịch mới. Mỗi báo cáo chỉ đóng góp được
+              một lần.
+            </li>
+            <li>
+              Mặc định đóng góp <span className="font-semibold text-fg">không dùng cho thống kê công khai</span>. Chỉ khi
+              bạn bật thêm ô thống kê riêng ở bước sau (kèm tỉnh/thành) thì đóng góp mới có thể được tính vào thống kê tổng
+              hợp theo chiến dịch và tỉnh/thành.
             </li>
           </ul>
           <p className="text-caption text-subtle">
@@ -192,7 +219,7 @@ export function ContributeSection({ reportId }: { reportId: string }) {
           {accepting ? (
             <form id={formId} onSubmit={handleSubmit} className="space-y-4 rounded-control border border-line p-4">
               <p className="text-body-sm text-muted">
-                Hai ô dưới đây đều tùy chọn. Hệ thống chỉ hỏi tỉnh/thành, không hỏi vị trí hiện tại, địa chỉ hay phường, xã.
+                Mọi ô dưới đây đều tùy chọn. Hệ thống chỉ hỏi tỉnh/thành, không hỏi vị trí hiện tại, địa chỉ hay phường, xã.
               </p>
               <div className="grid gap-4 sm:grid-cols-2">
                 <div className="space-y-2">
@@ -202,7 +229,7 @@ export function ContributeSection({ reportId }: { reportId: string }) {
                   <select
                     id={regionId}
                     value={regionCode}
-                    onChange={(event) => setRegionCode(event.target.value)}
+                    onChange={(event) => changeRegion(event.target.value)}
                     className={SELECT_CLASS}
                   >
                     <option value="">Không chọn</option>
@@ -230,6 +257,35 @@ export function ContributeSection({ reportId }: { reportId: string }) {
                       </option>
                     ))}
                   </select>
+                </div>
+              </div>
+              <div className="rounded-control border border-line bg-white/[0.03] p-4">
+                <div className="flex items-start gap-3">
+                  <input
+                    id={statsId}
+                    type="checkbox"
+                    checked={statsConsent}
+                    disabled={!regionCode}
+                    onChange={(event) => setStatsConsent(event.target.checked)}
+                    aria-describedby={regionCode ? statsDescId : `${statsDescId} ${statsReasonId}`}
+                    className="mt-0.5 size-5 shrink-0 accent-brand-pink disabled:cursor-not-allowed disabled:opacity-60"
+                  />
+                  <div className="min-w-0 space-y-2">
+                    <label htmlFor={statsId} className="block text-body-sm font-semibold">
+                      {STATS_CONSENT_LABEL}
+                    </label>
+                    <p id={statsDescId} className="text-caption text-muted">
+                      Số liệu chỉ hiện khi có ít nhất 5 người báo cáo khác nhau. Số người được ước tính theo thiết bị, qua
+                      một mã ngẫu nhiên lưu trên thiết bị này; mã này không phải tài khoản và hệ thống không thu GPS hay
+                      địa chỉ. Bạn có thể xóa mã trong phần Quyền riêng tư. Không bật ô này thì đóng góp không được dùng
+                      cho thống kê công khai.
+                    </p>
+                    {!regionCode ? (
+                      <p id={statsReasonId} className="text-caption font-semibold text-fg">
+                        {STATS_CONSENT_NEEDS_REGION_TEXT}
+                      </p>
+                    ) : null}
+                  </div>
                 </div>
               </div>
               <Button type="submit" size="lg" disabled={isPending} className="w-full sm:w-auto">
