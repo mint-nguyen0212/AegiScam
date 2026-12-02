@@ -8,7 +8,7 @@ from pydantic import ValidationError
 from app.schemas.ai_enums import ScenarioFamily
 from app.schemas.contribution import AggregateKey, ContributeRequest, ContributionRecord
 
-_TOKEN = "6f1c2d5e-8a4b-4c3d-9e7f-0a1b2c3d4e5f"
+_TOKEN = "00000000-0000-4000-8000-000000000001"
 
 
 def test_stats_consent_defaults_to_false_and_token_is_optional() -> None:
