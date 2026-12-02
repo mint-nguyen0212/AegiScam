@@ -169,7 +169,46 @@ describe("Trợ lý hỏi đáp: gửi tin và trích dẫn", () => {
     expect(within(log()).getByRole("link", { name: /Xem chiến dịch/ })).toHaveAttribute("href", "/o-dich/a%2Fb");
   });
 
-  it("is_grounded=false hiển thị cảnh báo ngay dưới câu trả lời đó và không có trích dẫn", async () => {
+  it("bỏ nhãn trích dẫn nội bộ như [E3] khỏi câu trả lời hiển thị", async () => {
+    server.use(
+      http.post("*/api/assistant/chat", () =>
+        HttpResponse.json({
+          session_id: "s1",
+          reply: "Không nên chuyển tiền [E17]. Đây là dấu hiệu lừa đảo [E2, E3].",
+          citations: [],
+          is_grounded: true,
+        }),
+      ),
+    );
+    const { u } = await openAssistant();
+    await ask(u, "hello");
+    expect(await within(log()).findByText("Không nên chuyển tiền. Đây là dấu hiệu lừa đảo.")).toBeInTheDocument();
+    expect(log()).not.toHaveTextContent(/\[E\d/);
+  });
+  it("trên 3 trích dẫn thì chỉ hiện 3 cái đầu, phần còn lại nằm sau nút Xem thêm", async () => {
+    const citations = Array.from({ length: 5 }, (_, i) => ({
+      kind: "knowledge" as const,
+      ref: `k${i}`,
+      snippet: `Căn cứ số ${i + 1}`,
+    }));
+    server.use(
+      http.post("*/api/assistant/chat", () =>
+        HttpResponse.json({ session_id: "s1", reply: "Trả lời có nhiều căn cứ.", citations, is_grounded: true }),
+      ),
+    );
+    const { u } = await openAssistant();
+    await ask(u, "hello");
+    await within(log()).findByText("Căn cứ số 3");
+    expect(within(log()).queryByText("Căn cứ số 4")).not.toBeInTheDocument();
+    const more = within(log()).getByRole("button", { name: "Xem thêm 2 căn cứ" });
+    expect(more).toHaveAttribute("aria-expanded", "false");
+    await u.click(more);
+    expect(within(log()).getByText("Căn cứ số 5")).toBeInTheDocument();
+    const less = within(log()).getByRole("button", { name: "Thu gọn căn cứ" });
+    expect(less).toHaveAttribute("aria-expanded", "true");
+    await u.click(less);
+    expect(within(log()).queryByText("Căn cứ số 4")).not.toBeInTheDocument();
+  });  it("is_grounded=false hiển thị cảnh báo ngay dưới câu trả lời đó và không có trích dẫn", async () => {
     const { u } = await openAssistant();
     await ask(u, "Hỏi ungrounded");
     expect(await within(log()).findByText(NOT_GROUNDED_WARNING)).toBeInTheDocument();

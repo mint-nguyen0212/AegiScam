@@ -4,6 +4,7 @@ import { ApiError, type Schemas } from "@/services/api";
 import { useAssistantChat } from "@/services/queries";
 
 import { describeChatError, type ChatErrorView } from "./chat-errors";
+import { stripReferenceMarkers } from "./chat-text";
 
 export type ChatCitation = Schemas["ChatCitation"];
 
@@ -54,7 +55,7 @@ export function useChatSession(reportId: string) {
         unsentRef.current = null;
         push({
           role: "assistant",
-          text: response.reply,
+          text: stripReferenceMarkers(response.reply),
           citations: response.citations ?? [],
           isGrounded: response.is_grounded,
         });

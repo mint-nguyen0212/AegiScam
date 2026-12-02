@@ -1,11 +1,12 @@
 import { BookOpen, FileSearch, Megaphone } from "lucide-react";
-import type { ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 import { Link } from "react-router";
 
 import { resolveEvidenceAnchor } from "@/components/analysis/anchors";
 import { AnchorLink } from "@/components/ui/anchor-link";
 import type { Schemas } from "@/services/api";
 
+import { VISIBLE_CITATIONS } from "./chat-text";
 import type { ChatCitation } from "./use-chat-session";
 
 type ReportResponse = Schemas["ReportResponse"];
@@ -58,17 +59,30 @@ function Citation({ citation, report }: { citation: ChatCitation; report: Report
 
 /** Trích dẫn dưới một câu trả lời. Không bao giờ tạo liên kết ra ngoài ứng dụng. */
 export function CitationList({ citations, report }: { citations: readonly ChatCitation[]; report: ReportResponse }) {
+  const [expanded, setExpanded] = useState(false);
   if (citations.length === 0) return null;
+  const hidden = Math.max(0, citations.length - VISIBLE_CITATIONS);
+  const shown = expanded ? citations : citations.slice(0, VISIBLE_CITATIONS);
   return (
     <div className="mt-3 space-y-2">
       <p className="text-caption font-semibold text-subtle">Căn cứ của câu trả lời</p>
       <ul className="space-y-2">
-        {citations.map((citation, index) => (
+        {shown.map((citation, index) => (
           <li key={`${citation.kind}-${citation.ref}-${index}`}>
             <Citation citation={citation} report={report} />
           </li>
         ))}
       </ul>
+      {hidden > 0 ? (
+        <button
+          type="button"
+          aria-expanded={expanded}
+          onClick={() => setExpanded((value) => !value)}
+          className="rounded-control text-caption font-semibold text-brand-pink underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-pink"
+        >
+          {expanded ? "Thu gọn căn cứ" : `Xem thêm ${hidden} căn cứ`}
+        </button>
+      ) : null}
     </div>
   );
 }
