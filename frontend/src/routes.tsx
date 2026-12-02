@@ -4,17 +4,13 @@ import { AnalysisDraftLayout } from "@/components/analysis/draft-layout";
 import { AppLayout, PublicLayout } from "@/components/layout/layouts";
 import { AboutPage } from "@/pages/about-page";
 import { AnalyzePage } from "@/pages/analyze-page";
+import { CampaignPage } from "@/pages/campaign-page";
 import { ErrorPage, RouteErrorPage } from "@/pages/error-page";
 import { LandingPage } from "@/pages/landing-page";
 import { LookupPage } from "@/pages/lookup-page";
+import { OutbreaksPage } from "@/pages/outbreaks-page";
 import { OverviewPage } from "@/pages/overview-page";
-import {
-  CampaignPage,
-  KnowledgePage,
-  KnowledgeTopicPage,
-  OutbreakMapPage,
-  OutbreaksPage,
-} from "@/pages/placeholder-pages";
+import { KnowledgePage, KnowledgeTopicPage, OutbreakMapPage } from "@/pages/placeholder-pages";
 import { PrivacyPage } from "@/pages/privacy-page";
 import { ReportPage } from "@/pages/report-page";
 

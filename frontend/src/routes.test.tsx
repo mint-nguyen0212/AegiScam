@@ -16,7 +16,7 @@ describe("route", () => {
     ["/tra-cuu", /Tra cứu Blocklist/],
     ["/o-dich", /Ổ dịch lừa đảo/],
     ["/o-dich/ban-do", /Bản đồ ổ dịch/],
-    ["/o-dich/cv-don-hang-nhanh", /Chi tiết chiến dịch/],
+    ["/o-dich/cv-don-hang-nhanh", /Lừa cộng tác viên đẩy đơn hàng/],
     ["/kien-thuc", /Thư viện kiến thức/],
     ["/kien-thuc/phishing", /Bài hướng dẫn/],
   ])("%s hiển thị đúng tiêu đề", async (path, heading) => {
@@ -42,9 +42,20 @@ describe("route", () => {
   });
 
   it("route chưa làm chỉ hiện Đang phát triển, không có dữ liệu giả", async () => {
-    renderRoute("/o-dich");
+    renderRoute("/kien-thuc");
     expect(await screen.findByRole("heading", { name: "Đang phát triển" })).toBeInTheDocument();
     expect(screen.queryByText(/Dữ liệu mẫu/)).not.toBeInTheDocument();
+  });
+
+  it("Ổ dịch và Chi tiết chiến dịch là màn hình thật, không còn là placeholder (T-11)", async () => {
+    const { unmount } = renderRoute("/o-dich");
+    expect((await screen.findAllByTestId("outbreak-card")).length).toBeGreaterThan(0);
+    expect(screen.queryByRole("heading", { name: "Đang phát triển" })).not.toBeInTheDocument();
+    unmount();
+
+    renderRoute("/o-dich/khong-co-chien-dich-nay");
+    expect(await screen.findByRole("heading", { name: "Không tìm thấy chiến dịch" })).toBeInTheDocument();
+    expect(screen.queryByRole("heading", { name: "Đang phát triển" })).not.toBeInTheDocument();
   });
 });
 

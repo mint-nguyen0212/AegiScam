@@ -768,8 +768,8 @@ Các task T-07, T-08, T-09, T-11 và phần giao diện của T-12, T-13 chưa �
 - Lọc gọi đúng tham số; `count_hidden` hiển thị đúng thông điệp; badge "Dữ liệu mẫu"; chi tiết 404 hiển thị trạng thái không tìm thấy.
 
 **Tiêu chí hoàn thành**
-- [ ] `lint`, `typecheck`, `test`, `build` xanh.
-- [ ] Với backend T-10 đã seed: mở danh sách và chi tiết campaign (ảnh chụp vào PR).
+- [x] `lint`, `typecheck`, `test`, `build` xanh.
+- [x] Với backend T-10 đã seed: mở danh sách và chi tiết campaign (ảnh chụp vào PR). (02/12/2026: backend local và DB đã seed 8 campaign, danh sách 8 thẻ, lọc 7d còn 3, chi tiết `ho-tro-hoan-tien-gia` có timeline 3 mốc và 3 thực thể, id lạ hiện "Không tìm thấy". Ảnh chụp lưu cục bộ ở `.playwright-mcp/verify/`, không commit.)
 - [ ] PR merge vào `dev`.
 
 ---
