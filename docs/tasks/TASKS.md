@@ -747,7 +747,7 @@ Các task T-07, T-08, T-09, T-11 và phần giao diện của T-12, T-13 chưa �
 
 **Tiêu chí hoàn thành**
 - [x] `lint`, `typecheck`, `test`, `build` xanh.
-- [ ] Với backend T-06 đã seed: tra được cả 3 trạng thái (ảnh chụp vào PR).
+- [x] Với backend T-06 đã seed: tra được cả 3 trạng thái (ảnh chụp vào PR). (02/12/2026: `reported`, `pending_verification`, `no_report_found` và lỗi định dạng đã thử qua giao diện với backend local và DB đã seed. Ảnh chụp lưu cục bộ, không commit.)
 - [ ] PR merge vào `dev`.
 
 ---
