@@ -1,0 +1,128 @@
+/**
+ * Hook TanStack Query cho từng endpoint có trong `docs/contracts/openapi.json`.
+ * Màn hình (T-08, T-09, T-11, T-12, T-13) dùng các hook này, không gọi `fetch` trực tiếp.
+ */
+import { useMutation, useQuery } from "@tanstack/react-query";
+
+import { apiRequest, buildAnalyzeForm, type ApiError, type Schemas } from "./api";
+import type { operations } from "@/types/api";
+
+export type HealthStatus = { status: "ok" | "error"; ai_mode: "stub" | "real"; db: "ok" | "down" };
+export type ReportResponse = Schemas["ReportResponse"];
+export type AnalyzeAccepted = Schemas["AnalyzeAccepted"];
+export type BlocklistLookupResponse = Schemas["BlocklistLookupResponse"];
+export type BlocklistLookupQuery = operations["blocklist_lookup_api_blocklist_lookup_get"]["parameters"]["query"];
+export type OutbreakListQuery = NonNullable<
+  operations["list_outbreaks_api_outbreaks_get"]["parameters"]["query"]
+>;
+export type OutbreakPage = Schemas["Page_OutbreakListItem_"];
+export type CampaignDetail = Schemas["CampaignDetail"];
+export type KnowledgeTopicSummary = Schemas["KnowledgeTopicSummary"];
+export type KnowledgeTopic = Schemas["KnowledgeTopic"];
+export type ChatRequest = Schemas["ChatRequest"];
+export type ChatResponse = Schemas["ChatResponse"];
+export type ContributeRequest = Schemas["ContributeRequest"];
+export type ContributeResponse = Schemas["ContributeResponse"];
+
+/** D5: frontend poll lần đầu sau 1,5 giây, tăng dần đến 4 giây. Bỏ cuộc sau 120 giây (ở màn hình). */
+export function reportPollInterval(attempt: number): number {
+  return Math.min(1500 + attempt * 500, 4000);
+}
+
+export const queryKeys = {
+  health: ["health"] as const,
+  report: (reportId: string) => ["report", reportId] as const,
+  blocklist: (query: BlocklistLookupQuery) => ["blocklist", query.type, query.value] as const,
+  outbreaks: (query: OutbreakListQuery) => ["outbreaks", query] as const,
+  campaign: (campaignId: string) => ["campaign", campaignId] as const,
+  knowledgeTopics: ["knowledge", "topics"] as const,
+  knowledgeTopic: (slug: string) => ["knowledge", "topic", slug] as const,
+};
+
+export function useHealth() {
+  return useQuery<HealthStatus, ApiError>({
+    queryKey: queryKeys.health,
+    queryFn: ({ signal }) => apiRequest<HealthStatus>("/health", { signal }),
+    staleTime: 60_000,
+    retry: 1,
+  });
+}
+
+export function useAnalyze() {
+  return useMutation<AnalyzeAccepted, ApiError, { text?: string | null; images?: readonly File[] }>({
+    mutationFn: (input) =>
+      apiRequest<AnalyzeAccepted>("/api/reports/analyze", { method: "POST", body: buildAnalyzeForm(input) }),
+  });
+}
+
+export function useReport(reportId: string | undefined) {
+  return useQuery<ReportResponse, ApiError>({
+    queryKey: queryKeys.report(reportId ?? ""),
+    queryFn: ({ signal }) =>
+      apiRequest<ReportResponse>(`/api/reports/${encodeURIComponent(reportId ?? "")}`, { signal }),
+    enabled: Boolean(reportId),
+    refetchInterval: (query) =>
+      query.state.data?.status === "processing" ? reportPollInterval(query.state.dataUpdateCount) : false,
+    retry: false,
+  });
+}
+
+export function useBlocklistLookup(query: BlocklistLookupQuery | null) {
+  return useQuery<BlocklistLookupResponse, ApiError>({
+    queryKey: query ? queryKeys.blocklist(query) : ["blocklist", "idle"],
+    queryFn: ({ signal }) =>
+      apiRequest<BlocklistLookupResponse>("/api/blocklist/lookup", { query: query ?? undefined, signal }),
+    enabled: Boolean(query?.value),
+    retry: false,
+  });
+}
+
+export function useOutbreaks(query: OutbreakListQuery = {}) {
+  return useQuery<OutbreakPage, ApiError>({
+    queryKey: queryKeys.outbreaks(query),
+    queryFn: ({ signal }) => apiRequest<OutbreakPage>("/api/outbreaks", { query, signal }),
+  });
+}
+
+export function useCampaign(campaignId: string | undefined) {
+  return useQuery<CampaignDetail, ApiError>({
+    queryKey: queryKeys.campaign(campaignId ?? ""),
+    queryFn: ({ signal }) =>
+      apiRequest<CampaignDetail>(`/api/outbreaks/campaigns/${encodeURIComponent(campaignId ?? "")}`, {
+        signal,
+      }),
+    enabled: Boolean(campaignId),
+  });
+}
+
+export function useKnowledgeTopics() {
+  return useQuery<KnowledgeTopicSummary[], ApiError>({
+    queryKey: queryKeys.knowledgeTopics,
+    queryFn: ({ signal }) => apiRequest<KnowledgeTopicSummary[]>("/api/knowledge/topics", { signal }),
+  });
+}
+
+export function useKnowledgeTopic(slug: string | undefined) {
+  return useQuery<KnowledgeTopic, ApiError>({
+    queryKey: queryKeys.knowledgeTopic(slug ?? ""),
+    queryFn: ({ signal }) =>
+      apiRequest<KnowledgeTopic>(`/api/knowledge/topics/${encodeURIComponent(slug ?? "")}`, { signal }),
+    enabled: Boolean(slug),
+  });
+}
+
+export function useAssistantChat() {
+  return useMutation<ChatResponse, ApiError, ChatRequest>({
+    mutationFn: (body) => apiRequest<ChatResponse>("/api/assistant/chat", { method: "POST", json: body }),
+  });
+}
+
+export function useContribute(reportId: string) {
+  return useMutation<ContributeResponse, ApiError, ContributeRequest>({
+    mutationFn: (body) =>
+      apiRequest<ContributeResponse>(`/api/reports/${encodeURIComponent(reportId)}/contribute`, {
+        method: "POST",
+        json: body,
+      }),
+  });
+}
