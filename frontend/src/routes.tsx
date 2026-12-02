@@ -6,12 +6,12 @@ import { AboutPage } from "@/pages/about-page";
 import { AnalyzePage } from "@/pages/analyze-page";
 import { ErrorPage, RouteErrorPage } from "@/pages/error-page";
 import { LandingPage } from "@/pages/landing-page";
+import { LookupPage } from "@/pages/lookup-page";
 import { OverviewPage } from "@/pages/overview-page";
 import {
   CampaignPage,
   KnowledgePage,
   KnowledgeTopicPage,
-  LookupPage,
   OutbreakMapPage,
   OutbreaksPage,
 } from "@/pages/placeholder-pages";

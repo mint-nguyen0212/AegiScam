@@ -26,10 +26,44 @@ describe("handler MSW dùng ví dụ contract", () => {
     });
   });
 
-  it("tra cứu giá trị lạ trả no_report_found kèm disclaimer", async () => {
-    const result = await apiRequest("/api/blocklist/lookup", { query: { type: "phone", value: "0900000999" } });
-    expect(result).toEqual(blocklistNoReport);
+  it("tra cứu giá trị lạ trả no_report_found kèm disclaimer, lặp lại đúng giá trị đã nhập", async () => {
+    const result = await apiRequest("/api/blocklist/lookup", { query: { type: "phone", value: "0900 000 999" } });
+    expect(result).toEqual({
+      ...blocklistNoReport,
+      type: "phone",
+      entity_type: "phone",
+      normalized_value: "0900000999",
+      display_value: "0900000999",
+    });
     expect(blocklistNoReport.disclaimer.toLowerCase()).toContain("chưa có báo cáo không có nghĩa là an toàn");
+  });
+
+  it.each([
+    ["url", "congtac-reported.example", "reported"],
+    ["phone", "0900000002", "pending_verification"],
+    ["bank_account", "123456780001", "reported"],
+  ])("tra cứu %s %s trả trạng thái %s", async (type, value, status) => {
+    const result = await apiRequest<{ status: string }>("/api/blocklist/lookup", { query: { type, value } });
+    expect(result.status).toBe(status);
+  });
+
+  it.each([
+    ["phone", "0900000422", 422, "invalid_phone"],
+    ["url", "ten-invalid.example", 422, "invalid_url"],
+    ["bank_account", "123456780429", 429, "rate_limited"],
+    ["phone", "0900000500", 500, "internal_error"],
+  ])("tra cứu %s %s trả lỗi %i %s theo D11", async (type, value, status, code) => {
+    await expect(apiRequest("/api/blocklist/lookup", { query: { type, value } })).rejects.toMatchObject({
+      status,
+      code,
+    });
+  });
+
+  it("tra cứu thiếu hoặc sai type trả 422 validation_error", async () => {
+    await expect(apiRequest("/api/blocklist/lookup", { query: { type: "email", value: "a" } })).rejects.toMatchObject({
+      status: 422,
+      code: "validation_error",
+    });
   });
 
   it("danh sách ổ dịch là dữ liệu mẫu", async () => {
