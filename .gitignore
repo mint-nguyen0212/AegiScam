@@ -36,5 +36,7 @@ Thumbs.db
 # --- Kết quả tạm của eval ---
 eval/results/*.tmp
 
+# Bản đồ ranh giới nguồn (16 MB, nguồn gốc và giấy phép chưa xác nhận), không commit
+data/sample/geo/Provinces.geojson
 # Ảnh chụp, snapshot và log của Playwright MCP khi kiểm tra giao diện
 .playwright-mcp/
