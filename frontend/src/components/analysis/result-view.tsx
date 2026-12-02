@@ -159,9 +159,11 @@ export function ResultView({ report, onRefresh }: { report: ReportResponse; onRe
       </aside>
     </div>
     {showFollowUp ? (
-      <div className="max-w-3xl space-y-6">
-        <AssistantSection key={report.report_id} report={report} />
-        <ContributeSection key={`contribute-${report.report_id}`} reportId={report.report_id} />
+      <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_320px]">
+        <div className="min-w-0 space-y-6">
+          <AssistantSection key={report.report_id} report={report} />
+          <ContributeSection key={`contribute-${report.report_id}`} reportId={report.report_id} />
+        </div>
       </div>
     ) : null}
     </>

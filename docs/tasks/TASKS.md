@@ -1,4 +1,4 @@
-﻿# Task AegiScam (gộp)
+# Task AegiScam (gộp)
 
 File này thay thế `BRO_TASKS.md` và `TEAMMATE_TASKS.md`. Hai file cũ giữ lại con trỏ về đây. ID `B-xx` và `T-xx` không đổi, để tham chiếu trong PR và tài liệu cũ vẫn đúng.
 
@@ -796,7 +796,7 @@ Các task T-07, T-08, T-09, T-11 và phần giao diện của T-12, T-13 chưa �
 - Tích hợp (chạy tay, `integration`): gọi thật qua `curl` đến hai endpoint của Bro.
 
 **Tiêu chí hoàn thành**
-- [ ] Test backend và frontend xanh.
+- [x] Test backend và frontend xanh. *Chỉ phần frontend (nhánh `feature/fe-assistant-ui`): `lint`, `typecheck`, `test` (283 test, 21 file) và `build` đều xanh, kiểm tra trực quan bằng MSW. Test backend đã xanh ở PR backend riêng; chưa kiểm chứng với backend thật.*
 - [ ] Hỏi Assistant về một report thật và nhận trả lời có trích dẫn (ảnh chụp/`curl`).
 - [ ] Từ chối đóng góp vẫn xem được kết quả; đồng ý tạo bản ghi `received`, chưa xuất hiện trong `GET /api/outbreaks`.
 - [ ] PR merge vào `dev`.
