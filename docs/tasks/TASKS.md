@@ -797,7 +797,7 @@ Các task T-07, T-08, T-09, T-11 và phần giao diện của T-12, T-13 chưa �
 
 **Tiêu chí hoàn thành**
 - [x] Test backend và frontend xanh. *Chỉ phần frontend (nhánh `feature/fe-assistant-ui`): `lint`, `typecheck`, `test` (283 test, 21 file) và `build` đều xanh, kiểm tra trực quan bằng MSW. Test backend đã xanh ở PR backend riêng; chưa kiểm chứng với backend thật.*
-- [ ] Hỏi Assistant về một report thật và nhận trả lời có trích dẫn (ảnh chụp/`curl`).
+- [x] Hỏi Assistant về một report thật và nhận trả lời có trích dẫn (ảnh chụp/`curl`). (02/12/2026, `AI_MODE=real`: hỏi hai câu qua giao diện với báo cáo mẫu `blrep-010`, trả lời có căn cứ, không còn nhãn `[E..]`, trích dẫn bấm được. Ảnh chụp lưu cục bộ ở `.playwright-mcp/verify/`, không commit.)
 - [ ] Từ chối đóng góp vẫn xem được kết quả; đồng ý tạo bản ghi `received`, chưa xuất hiện trong `GET /api/outbreaks`.
 - [ ] PR merge vào `dev`.
 - [ ] **Cổng G2** (cuối 01/12): ghi tình trạng P0 và báo Teammate; đóng băng tính năng.
