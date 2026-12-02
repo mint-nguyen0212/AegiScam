@@ -12,7 +12,7 @@ import { OutbreaksPage } from "@/pages/outbreaks-page";
 import { OverviewPage } from "@/pages/overview-page";
 import { KnowledgePage } from "@/pages/knowledge-page";
 import { LazyKnowledgeTopicPage } from "@/pages/knowledge-topic-lazy";
-import { OutbreakMapPage } from "@/pages/placeholder-pages";
+import { LazyOutbreakMapPage } from "@/pages/outbreak-map-lazy";
 import { PrivacyPage } from "@/pages/privacy-page";
 import { ReportPage } from "@/pages/report-page";
 
@@ -47,7 +47,7 @@ export const routes: RouteObject[] = [
       },
       { path: "tra-cuu", element: <LookupPage /> },
       { path: "o-dich", element: <OutbreaksPage /> },
-      { path: "o-dich/ban-do", element: <OutbreakMapPage /> },
+      { path: "o-dich/ban-do", element: <LazyOutbreakMapPage /> },
       { path: "o-dich/:campaignId", element: <CampaignPage /> },
       { path: "kien-thuc", element: <KnowledgePage /> },
       { path: "kien-thuc/:slug", element: <LazyKnowledgeTopicPage /> },

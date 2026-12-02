@@ -1,4 +1,4 @@
-import { ArrowLeft } from "lucide-react";
+import { ArrowLeft, Map as MapIcon } from "lucide-react";
 import { useLocation, useParams } from "react-router";
 
 import { EmptyState, ErrorState, LoadingState } from "@/components/feedback/states";
@@ -69,7 +69,16 @@ export function CampaignPage() {
   return (
     <div className="space-y-8">
       {backLink}
-      <PageHeader eyebrow="Ổ dịch" title={campaign.data.title} />
+      <PageHeader
+        eyebrow="Ổ dịch"
+        title={campaign.data.title}
+        actions={
+          <ButtonLink to={`/o-dich/ban-do?campaign=${encodeURIComponent(campaign.data.id)}`} variant="secondary">
+            <MapIcon aria-hidden className="size-4" />
+            Xem trên bản đồ
+          </ButtonLink>
+        }
+      />
       <CampaignView campaign={campaign.data} />
     </div>
   );
