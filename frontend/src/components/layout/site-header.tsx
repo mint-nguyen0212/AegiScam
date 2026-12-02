@@ -60,7 +60,7 @@ export function SiteHeader({ variant }: { variant: HeaderVariant }) {
         <Logo />
 
         <nav aria-label="Điều hướng chính" className="hidden flex-1 md:block">
-          <ul className={cn("flex items-center", variant === "app" ? "justify-end lg:justify-center" : "justify-end")}>
+          <ul className="flex items-center justify-end">
             {items.map((item) => (
               <li key={item.to}>
                 <NavLink to={item.to} className={desktopLinkClass}>
@@ -76,10 +76,7 @@ export function SiteHeader({ variant }: { variant: HeaderVariant }) {
             <ButtonLink to={PRIMARY_CTA.to} size="md" className="h-9 px-3.5 sm:h-10 sm:px-4">
               {PRIMARY_CTA.label}
             </ButtonLink>
-          ) : (
-            // Giữ cân đối với logo khi menu căn giữa trên desktop.
-            <span aria-hidden className="hidden w-[164px] lg:block" />
-          )}
+          ) : null}
           <button
             type="button"
             className="inline-grid size-10 place-items-center rounded-control text-fg hover:bg-white/[0.06] md:hidden"
