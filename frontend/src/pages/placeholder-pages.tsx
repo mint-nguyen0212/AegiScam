@@ -20,9 +20,6 @@ export const AnalyzePage = () => (
 export const ReportPage = () => (
   <Placeholder eyebrow="Phân tích" title="Kết quả phân tích" feature="kết quả phân tích" task="T-08" />
 );
-export const LookupPage = () => (
-  <Placeholder eyebrow="Tra cứu" title="Tra cứu Blocklist" feature="tra cứu Blocklist" task="T-09" />
-);
 export const OutbreaksPage = () => (
   <Placeholder eyebrow="Ổ dịch" title="Ổ dịch lừa đảo" feature="danh sách ổ dịch" task="T-11" />
 );

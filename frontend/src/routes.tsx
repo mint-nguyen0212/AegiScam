@@ -4,13 +4,13 @@ import { AppLayout, PublicLayout } from "@/components/layout/layouts";
 import { AboutPage } from "@/pages/about-page";
 import { ErrorPage, RouteErrorPage } from "@/pages/error-page";
 import { LandingPage } from "@/pages/landing-page";
+import { LookupPage } from "@/pages/lookup-page";
 import { OverviewPage } from "@/pages/overview-page";
 import {
   AnalyzePage,
   CampaignPage,
   KnowledgePage,
   KnowledgeTopicPage,
-  LookupPage,
   OutbreakMapPage,
   OutbreaksPage,
   ReportPage,

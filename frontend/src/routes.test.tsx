@@ -31,7 +31,7 @@ describe("route", () => {
   });
 
   it("route chưa làm chỉ hiện Đang phát triển, không có dữ liệu giả", async () => {
-    renderRoute("/tra-cuu");
+    renderRoute("/o-dich");
     expect(await screen.findByRole("heading", { name: "Đang phát triển" })).toBeInTheDocument();
     expect(screen.queryByText(/Dữ liệu mẫu/)).not.toBeInTheDocument();
   });
