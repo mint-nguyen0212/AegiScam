@@ -45,8 +45,8 @@ Quyết định dưới đây ghi đè các mục cũ khi có mâu thuẫn.
 | T-08 | Frontend (thảo luận) | Frontend: Phân tích và Kết quả | 28–29/11 | T-07, T-05 (để chạy thật) | Xong | PR #59 (`a8cc646`), chạy với backend `stub` và `real` ngày 02/12 | W3 (thảo luận) | Agent (đã thảo luận với bạn) |
 | T-09 | Frontend (thảo luận) | Frontend: Tra cứu Blocklist | 29/11 | T-07, T-06 | Xong | PR #58 (`fe2feb8`), chạy với backend đã seed ngày 02/12 | W2 (thảo luận) | Agent (đã thảo luận với bạn) |
 | T-10 | Backend (sub-agent) | `PgCampaignRepository` và API Ổ dịch | 30/11 | T-04, B-09 | Xong, còn mở | PR #53 (squash), seed 8 campaign trên DB | W4 | Sub-agent |
-| T-11 | Frontend (thảo luận) | Frontend: Ổ dịch (danh sách, chi tiết, timeline) | 30/11 | T-07, T-10 | Chưa | — | W4 (thảo luận) | Thảo luận (bạn và tôi) |
-| T-12 | Tích hợp (FE cần thảo luận) | Assistant UI, Consent UI, store, tích hợp router của Bro | 01/12 | T-05, T-08, B-10, B-11 | Backend xong, UI chưa | PR #51 (store Postgres), UI chưa làm | W5 (thảo luận) | Thảo luận (bạn và tôi) |
+| T-11 | Frontend (thảo luận) | Frontend: Ổ dịch (danh sách, chi tiết, timeline) | 30/11 | T-07, T-10 | Xong | PR #62 (`16f4873`), chạy với backend đã seed ngày 02/12 | W4 (thảo luận) | Agent (đã thảo luận với bạn) |
+| T-12 | Tích hợp (FE cần thảo luận) | Assistant UI, Consent UI, store, tích hợp router của Bro | 01/12 | T-05, T-08, B-10, B-11 | Xong, còn mở | PR #51 (store Postgres), PR #63 (`1ddc287`, giao diện Trợ lý và Đóng góp), chạy `AI_MODE=real` ngày 02/12. Còn mở: luồng từ chối đóng góp chưa chạy trực tiếp | W5 (thảo luận) | Agent (đã thảo luận với bạn) |
 | T-13 | Tích hợp (FE cần thảo luận) | [P1, cổng G1] Kiến thức và Bản đồ | 02/12 | B-12, B-11 | Chưa | — | W5 (P1, thảo luận) | Thảo luận (bạn và tôi) |
 | T-14 | Phát hành ([HUMAN]) | Hardening, deploy, đóng băng, release | 02/12 | T-05..T-12 | Chưa | — | W6 | Bạn [HUMAN] và sub-agent |
 | T-15 | Phát hành ([HUMAN]) | Hồ sơ nộp: README, demo, video, slide, nộp | 03/12 | T-14, B-14 | Chưa | — | W7 | Bạn [HUMAN] và sub-agent |
@@ -770,7 +770,7 @@ Các task T-07, T-08, T-09, T-11 và phần giao diện của T-12, T-13 chưa �
 **Tiêu chí hoàn thành**
 - [x] `lint`, `typecheck`, `test`, `build` xanh.
 - [x] Với backend T-10 đã seed: mở danh sách và chi tiết campaign (ảnh chụp vào PR). (02/12/2026: backend local và DB đã seed 8 campaign, danh sách 8 thẻ, lọc 7d còn 3, chi tiết `ho-tro-hoan-tien-gia` có timeline 3 mốc và 3 thực thể, id lạ hiện "Không tìm thấy". Ảnh chụp lưu cục bộ ở `.playwright-mcp/verify/`, không commit.)
-- [ ] PR merge vào `dev`.
+- [x] PR merge vào `dev`. (PR #62, squash `16f4873`, 02/12/2026)
 
 ---
 
@@ -799,7 +799,7 @@ Các task T-07, T-08, T-09, T-11 và phần giao diện của T-12, T-13 chưa �
 - [x] Test backend và frontend xanh. *Chỉ phần frontend (nhánh `feature/fe-assistant-ui`): `lint`, `typecheck`, `test` (283 test, 21 file) và `build` đều xanh, kiểm tra trực quan bằng MSW. Test backend đã xanh ở PR backend riêng; chưa kiểm chứng với backend thật.*
 - [x] Hỏi Assistant về một report thật và nhận trả lời có trích dẫn (ảnh chụp/`curl`). (02/12/2026, `AI_MODE=real`: hỏi hai câu qua giao diện với báo cáo mẫu `blrep-010`, trả lời có căn cứ, không còn nhãn `[E..]`, trích dẫn bấm được. Ảnh chụp lưu cục bộ ở `.playwright-mcp/verify/`, không commit.)
 - [ ] Từ chối đóng góp vẫn xem được kết quả; đồng ý tạo bản ghi `received`, chưa xuất hiện trong `GET /api/outbreaks`.
-- [ ] PR merge vào `dev`.
+- [x] PR merge vào `dev`. (PR #51 phần backend, PR #63 squash `1ddc287` phần giao diện, 02/12/2026)
 - [ ] **Cổng G2** (cuối 01/12): ghi tình trạng P0 và báo Teammate; đóng băng tính năng.
 
 ---
