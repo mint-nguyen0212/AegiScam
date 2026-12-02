@@ -1,0 +1,274 @@
+[
+  {
+    "code": "01",
+    "name": "Hà Nội",
+    "period": "30d",
+    "report_count": null,
+    "count_hidden": true,
+    "note": "Dữ liệu mẫu. Số liệu tổng hợp giả lập, không chứa thông tin cá nhân."
+  },
+  {
+    "code": "02",
+    "name": "Bắc Ninh",
+    "period": "30d",
+    "report_count": 36,
+    "count_hidden": false,
+    "note": "Dữ liệu mẫu. Số liệu tổng hợp giả lập, không chứa thông tin cá nhân."
+  },
+  {
+    "code": "03",
+    "name": "Quảng Ninh",
+    "period": "30d",
+    "report_count": 35,
+    "count_hidden": false,
+    "note": "Dữ liệu mẫu. Số liệu tổng hợp giả lập, không chứa thông tin cá nhân."
+  },
+  {
+    "code": "04",
+    "name": "Hải Phòng",
+    "period": "30d",
+    "report_count": 55,
+    "count_hidden": false,
+    "note": "Dữ liệu mẫu. Số liệu tổng hợp giả lập, không chứa thông tin cá nhân."
+  },
+  {
+    "code": "05",
+    "name": "Hưng Yên",
+    "period": "30d",
+    "report_count": 36,
+    "count_hidden": false,
+    "note": "Dữ liệu mẫu. Số liệu tổng hợp giả lập, không chứa thông tin cá nhân."
+  },
+  {
+    "code": "06",
+    "name": "Ninh Bình",
+    "period": "30d",
+    "report_count": null,
+    "count_hidden": true,
+    "note": "Dữ liệu mẫu. Số liệu tổng hợp giả lập, không chứa thông tin cá nhân."
+  },
+  {
+    "code": "07",
+    "name": "Cao Bằng",
+    "period": "30d",
+    "report_count": 53,
+    "count_hidden": false,
+    "note": "Dữ liệu mẫu. Số liệu tổng hợp giả lập, không chứa thông tin cá nhân."
+  },
+  {
+    "code": "08",
+    "name": "Tuyên Quang",
+    "period": "30d",
+    "report_count": 49,
+    "count_hidden": false,
+    "note": "Dữ liệu mẫu. Số liệu tổng hợp giả lập, không chứa thông tin cá nhân."
+  },
+  {
+    "code": "09",
+    "name": "Lào Cai",
+    "period": "30d",
+    "report_count": 51,
+    "count_hidden": false,
+    "note": "Dữ liệu mẫu. Số liệu tổng hợp giả lập, không chứa thông tin cá nhân."
+  },
+  {
+    "code": "10",
+    "name": "Thái Nguyên",
+    "period": "30d",
+    "report_count": 42,
+    "count_hidden": false,
+    "note": "Dữ liệu mẫu. Số liệu tổng hợp giả lập, không chứa thông tin cá nhân."
+  },
+  {
+    "code": "11",
+    "name": "Lạng Sơn",
+    "period": "30d",
+    "report_count": 25,
+    "count_hidden": false,
+    "note": "Dữ liệu mẫu. Số liệu tổng hợp giả lập, không chứa thông tin cá nhân."
+  },
+  {
+    "code": "12",
+    "name": "Phú Thọ",
+    "period": "30d",
+    "report_count": null,
+    "count_hidden": true,
+    "note": "Dữ liệu mẫu. Số liệu tổng hợp giả lập, không chứa thông tin cá nhân."
+  },
+  {
+    "code": "13",
+    "name": "Điện Biên",
+    "period": "30d",
+    "report_count": 5,
+    "count_hidden": false,
+    "note": "Dữ liệu mẫu. Số liệu tổng hợp giả lập, không chứa thông tin cá nhân."
+  },
+  {
+    "code": "14",
+    "name": "Lai Châu",
+    "period": "30d",
+    "report_count": 29,
+    "count_hidden": false,
+    "note": "Dữ liệu mẫu. Số liệu tổng hợp giả lập, không chứa thông tin cá nhân."
+  },
+  {
+    "code": "15",
+    "name": "Sơn La",
+    "period": "30d",
+    "report_count": 32,
+    "count_hidden": false,
+    "note": "Dữ liệu mẫu. Số liệu tổng hợp giả lập, không chứa thông tin cá nhân."
+  },
+  {
+    "code": "16",
+    "name": "Thanh Hóa",
+    "period": "30d",
+    "report_count": 38,
+    "count_hidden": false,
+    "note": "Dữ liệu mẫu. Số liệu tổng hợp giả lập, không chứa thông tin cá nhân."
+  },
+  {
+    "code": "17",
+    "name": "Nghệ An",
+    "period": "30d",
+    "report_count": 33,
+    "count_hidden": false,
+    "note": "Dữ liệu mẫu. Số liệu tổng hợp giả lập, không chứa thông tin cá nhân."
+  },
+  {
+    "code": "18",
+    "name": "Hà Tĩnh",
+    "period": "30d",
+    "report_count": 40,
+    "count_hidden": false,
+    "note": "Dữ liệu mẫu. Số liệu tổng hợp giả lập, không chứa thông tin cá nhân."
+  },
+  {
+    "code": "19",
+    "name": "Quảng Trị",
+    "period": "30d",
+    "report_count": 19,
+    "count_hidden": false,
+    "note": "Dữ liệu mẫu. Số liệu tổng hợp giả lập, không chứa thông tin cá nhân."
+  },
+  {
+    "code": "20",
+    "name": "Huế",
+    "period": "30d",
+    "report_count": 53,
+    "count_hidden": false,
+    "note": "Dữ liệu mẫu. Số liệu tổng hợp giả lập, không chứa thông tin cá nhân."
+  },
+  {
+    "code": "21",
+    "name": "Đà Nẵng",
+    "period": "30d",
+    "report_count": 23,
+    "count_hidden": false,
+    "note": "Dữ liệu mẫu. Số liệu tổng hợp giả lập, không chứa thông tin cá nhân."
+  },
+  {
+    "code": "22",
+    "name": "Quảng Ngãi",
+    "period": "30d",
+    "report_count": 31,
+    "count_hidden": false,
+    "note": "Dữ liệu mẫu. Số liệu tổng hợp giả lập, không chứa thông tin cá nhân."
+  },
+  {
+    "code": "23",
+    "name": "Khánh Hòa",
+    "period": "30d",
+    "report_count": 40,
+    "count_hidden": false,
+    "note": "Dữ liệu mẫu. Số liệu tổng hợp giả lập, không chứa thông tin cá nhân."
+  },
+  {
+    "code": "24",
+    "name": "Gia Lai",
+    "period": "30d",
+    "report_count": 11,
+    "count_hidden": false,
+    "note": "Dữ liệu mẫu. Số liệu tổng hợp giả lập, không chứa thông tin cá nhân."
+  },
+  {
+    "code": "25",
+    "name": "Đắk Lắk",
+    "period": "30d",
+    "report_count": 51,
+    "count_hidden": false,
+    "note": "Dữ liệu mẫu. Số liệu tổng hợp giả lập, không chứa thông tin cá nhân."
+  },
+  {
+    "code": "26",
+    "name": "Lâm Đồng",
+    "period": "30d",
+    "report_count": 12,
+    "count_hidden": false,
+    "note": "Dữ liệu mẫu. Số liệu tổng hợp giả lập, không chứa thông tin cá nhân."
+  },
+  {
+    "code": "27",
+    "name": "Tây Ninh",
+    "period": "30d",
+    "report_count": 51,
+    "count_hidden": false,
+    "note": "Dữ liệu mẫu. Số liệu tổng hợp giả lập, không chứa thông tin cá nhân."
+  },
+  {
+    "code": "28",
+    "name": "Đồng Nai",
+    "period": "30d",
+    "report_count": 37,
+    "count_hidden": false,
+    "note": "Dữ liệu mẫu. Số liệu tổng hợp giả lập, không chứa thông tin cá nhân."
+  },
+  {
+    "code": "30",
+    "name": "Vĩnh Long",
+    "period": "30d",
+    "report_count": 32,
+    "count_hidden": false,
+    "note": "Dữ liệu mẫu. Số liệu tổng hợp giả lập, không chứa thông tin cá nhân."
+  },
+  {
+    "code": "31",
+    "name": "Đồng Tháp",
+    "period": "30d",
+    "report_count": 47,
+    "count_hidden": false,
+    "note": "Dữ liệu mẫu. Số liệu tổng hợp giả lập, không chứa thông tin cá nhân."
+  },
+  {
+    "code": "32",
+    "name": "An Giang",
+    "period": "30d",
+    "report_count": 23,
+    "count_hidden": false,
+    "note": "Dữ liệu mẫu. Số liệu tổng hợp giả lập, không chứa thông tin cá nhân."
+  },
+  {
+    "code": "33",
+    "name": "Cần Thơ",
+    "period": "30d",
+    "report_count": 36,
+    "count_hidden": false,
+    "note": "Dữ liệu mẫu. Số liệu tổng hợp giả lập, không chứa thông tin cá nhân."
+  },
+  {
+    "code": "34",
+    "name": "Cà Mau",
+    "period": "30d",
+    "report_count": 37,
+    "count_hidden": false,
+    "note": "Dữ liệu mẫu. Số liệu tổng hợp giả lập, không chứa thông tin cá nhân."
+  },
+  {
+    "code": "79",
+    "name": "TP. Hồ Chí Minh",
+    "period": "30d",
+    "report_count": 59,
+    "count_hidden": false,
+    "note": "Dữ liệu mẫu. Số liệu tổng hợp giả lập, không chứa thông tin cá nhân."
+  }
+]
