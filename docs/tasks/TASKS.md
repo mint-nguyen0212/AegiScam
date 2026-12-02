@@ -41,9 +41,9 @@ Quyết định dưới đây ghi đè các mục cũ khi có mâu thuẫn.
 | T-04 | Đã xong | DB, migration, Storage, repository báo cáo | 27/11 | T-03 | Xong | PR #25, #26, #27 | — | — |
 | T-05 | Backend (sub-agent) | API phân tích: upload nhiều ảnh, chạy nền, kết quả | 28/11 | T-04, B-03 | Xong | PR #40 (`d6f7372`) | W1 | Sub-agent |
 | T-06 | Backend (sub-agent) | Blocklist backend: chuẩn hóa, tra cứu, `EntityLookup`, seed | 28/11 | T-04 | Xong | PR #41 (`64c6a2a`) | W1 | Sub-agent |
-| T-07 | Frontend (thảo luận) | Frontend nền tảng mở rộng: design system, header, Landing, Giới thiệu, Quyền riêng tư, lỗi, MSW, API client | 27/11 | T-01, T-02 | Xong | Chờ mở PR vào `dev` (nhánh `feature/fe-foundation`), `docs/DESIGN.md` | W1 (thảo luận) | Agent (đã thảo luận với bạn) |
-| T-08 | Frontend (thảo luận) | Frontend: Phân tích và Kết quả | 28–29/11 | T-07, T-05 (để chạy thật) | Chưa | — | W3 (thảo luận) | Thảo luận (bạn và tôi) |
-| T-09 | Frontend (thảo luận) | Frontend: Tra cứu Blocklist | 29/11 | T-07, T-06 | Chưa | — | W2 (thảo luận) | Thảo luận (bạn và tôi) |
+| T-07 | Frontend (thảo luận) | Frontend nền tảng mở rộng: design system, header, Landing, Giới thiệu, Quyền riêng tư, lỗi, MSW, API client | 27/11 | T-01, T-02 | Xong | PR #57 (`d38f190`), `docs/DESIGN.md` | W1 (thảo luận) | Agent (đã thảo luận với bạn) |
+| T-08 | Frontend (thảo luận) | Frontend: Phân tích và Kết quả | 28–29/11 | T-07, T-05 (để chạy thật) | Xong | PR #59 (`a8cc646`), chạy với backend `stub` và `real` ngày 02/12 | W3 (thảo luận) | Agent (đã thảo luận với bạn) |
+| T-09 | Frontend (thảo luận) | Frontend: Tra cứu Blocklist | 29/11 | T-07, T-06 | Xong | PR #58 (`fe2feb8`), chạy với backend đã seed ngày 02/12 | W2 (thảo luận) | Agent (đã thảo luận với bạn) |
 | T-10 | Backend (sub-agent) | `PgCampaignRepository` và API Ổ dịch | 30/11 | T-04, B-09 | Xong, còn mở | PR #53 (squash), seed 8 campaign trên DB | W4 | Sub-agent |
 | T-11 | Frontend (thảo luận) | Frontend: Ổ dịch (danh sách, chi tiết, timeline) | 30/11 | T-07, T-10 | Chưa | — | W4 (thảo luận) | Thảo luận (bạn và tôi) |
 | T-12 | Tích hợp (FE cần thảo luận) | Assistant UI, Consent UI, store, tích hợp router của Bro | 01/12 | T-05, T-08, B-10, B-11 | Backend xong, UI chưa | PR #51 (store Postgres), UI chưa làm | W5 (thảo luận) | Thảo luận (bạn và tôi) |
@@ -688,7 +688,7 @@ Các task T-07, T-08, T-09, T-11 và phần giao diện của T-12, T-13 chưa �
 - [x] `npm run lint`, `typecheck`, `test -- --run`, `build` xanh (cwd `frontend`). (02/12/2026: lint và typecheck sạch, 60 test pass, build kèm kiểm tra không có MSW: OK)
 - [x] `npm run gen:api` sinh `src/types/api.ts` không lỗi. (13 path từ `docs/contracts/openapi.json`)
 - [x] Với `VITE_ENABLE_MSW=true`, `npm run dev` hiển thị trang chủ và 3 khu vực. Người dùng đã xác nhận nội dung (02/12/2026). Agent đã chụp qua Playwright ở 390px, 768px, 1440px; ảnh ở `.playwright-mcp/aegis/`, không commit.
-- [ ] PR merge vào `dev`.
+- [x] PR merge vào `dev`. (PR #57, squash `d38f190`, 02/12/2026)
 
 **Bàn giao:** khung FE cho T-08, T-09, T-11, T-12, T-13. Hook API trong `frontend/src/services/queries.ts`, thành phần dùng chung theo `docs/DESIGN.md` §6.
 
@@ -724,7 +724,7 @@ Các task T-07, T-08, T-09, T-11 và phần giao diện của T-12, T-13 chưa �
 - [x] `lint`, `typecheck`, `test -- --run`, `build` xanh.
 - [x] Với backend `AI_MODE=stub` (T-05): gửi text + 3 ảnh, thấy kết quả với `StubBanner`. (02/12/2026: chạy qua giao diện với backend local và DB Supabase, 3 ảnh tải được từ signed URL. Ảnh chụp lưu cục bộ ở `.playwright-mcp/verify/`, không commit.)
 - [x] Cuối 29/11 (cổng G1) nếu B-08 đã merge: gửi nội dung thật và thấy kết quả thật (không có `StubBanner`). (02/12/2026, `AI_MODE=real`: mẫu dev `multi-003` với 3 ảnh trả `known_campaign`, 3 đoạn tô sáng, 2 entity `reported`. Mẫu test `variant-009`, `blrep-010`, `blmiss-010` chạy đúng trên giao diện. Đúng 3 mẫu, chưa phải số liệu độ chính xác; số liệu cả tập thuộc B-13.)
-- [ ] PR merge vào `dev`.
+- [x] PR merge vào `dev`. (PR #59, squash `a8cc646`, 02/12/2026)
 
 **Bàn giao:** luồng Phân tích cho B-08 (kiểm thử e2e), T-12 (thêm Assistant/Đóng góp).
 
@@ -748,7 +748,7 @@ Các task T-07, T-08, T-09, T-11 và phần giao diện của T-12, T-13 chưa �
 **Tiêu chí hoàn thành**
 - [x] `lint`, `typecheck`, `test`, `build` xanh.
 - [x] Với backend T-06 đã seed: tra được cả 3 trạng thái (ảnh chụp vào PR). (02/12/2026: `reported`, `pending_verification`, `no_report_found` và lỗi định dạng đã thử qua giao diện với backend local và DB đã seed. Ảnh chụp lưu cục bộ, không commit.)
-- [ ] PR merge vào `dev`.
+- [x] PR merge vào `dev`. (PR #58, squash `fe2feb8`, 02/12/2026)
 
 ---
 
