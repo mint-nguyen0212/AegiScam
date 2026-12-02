@@ -41,7 +41,7 @@ Quyết định dưới đây ghi đè các mục cũ khi có mâu thuẫn.
 | T-04 | Đã xong | DB, migration, Storage, repository báo cáo | 27/11 | T-03 | Xong | PR #25, #26, #27 | — | — |
 | T-05 | Backend (sub-agent) | API phân tích: upload nhiều ảnh, chạy nền, kết quả | 28/11 | T-04, B-03 | Xong | PR #40 (`d6f7372`) | W1 | Sub-agent |
 | T-06 | Backend (sub-agent) | Blocklist backend: chuẩn hóa, tra cứu, `EntityLookup`, seed | 28/11 | T-04 | Xong | PR #41 (`64c6a2a`) | W1 | Sub-agent |
-| T-07 | Frontend (thảo luận) | Frontend nền tảng mở rộng: design system, header, Landing, Giới thiệu, Quyền riêng tư, lỗi, MSW, API client | 27/11 | T-01, T-02 | Chờ merge | `docs/DESIGN.md`, nhánh `feature/fe-foundation` | W1 (thảo luận) | Agent (đã thảo luận với bạn) |
+| T-07 | Frontend (thảo luận) | Frontend nền tảng mở rộng: design system, header, Landing, Giới thiệu, Quyền riêng tư, lỗi, MSW, API client | 27/11 | T-01, T-02 | Xong | Chờ mở PR vào `dev` (nhánh `feature/fe-foundation`), `docs/DESIGN.md` | W1 (thảo luận) | Agent (đã thảo luận với bạn) |
 | T-08 | Frontend (thảo luận) | Frontend: Phân tích và Kết quả | 28–29/11 | T-07, T-05 (để chạy thật) | Chưa | — | W3 (thảo luận) | Thảo luận (bạn và tôi) |
 | T-09 | Frontend (thảo luận) | Frontend: Tra cứu Blocklist | 29/11 | T-07, T-06 | Chưa | — | W2 (thảo luận) | Thảo luận (bạn và tôi) |
 | T-10 | Backend (sub-agent) | `PgCampaignRepository` và API Ổ dịch | 30/11 | T-04, B-09 | Xong, còn mở | PR #53 (squash), seed 8 campaign trên DB | W4 | Sub-agent |
@@ -687,7 +687,7 @@ Các task T-07, T-08, T-09, T-11 và phần giao diện của T-12, T-13 chưa �
 **Tiêu chí hoàn thành**
 - [x] `npm run lint`, `typecheck`, `test -- --run`, `build` xanh (cwd `frontend`). (02/12/2026: lint và typecheck sạch, 60 test pass, build kèm kiểm tra không có MSW: OK)
 - [x] `npm run gen:api` sinh `src/types/api.ts` không lỗi. (13 path từ `docs/contracts/openapi.json`)
-- [ ] Với `VITE_ENABLE_MSW=true`, `npm run dev` (Teammate chạy tay) hiển thị trang chủ và 3 khu vực; nhờ Teammate xác nhận bằng ảnh chụp. (Agent đã chạy và chụp qua Playwright ở 390px, 768px, 1440px. Ảnh ở `.playwright-mcp/aegis/`, không commit. Chờ người dùng xác nhận.)
+- [x] Với `VITE_ENABLE_MSW=true`, `npm run dev` hiển thị trang chủ và 3 khu vực. Người dùng đã xác nhận nội dung (02/12/2026). Agent đã chụp qua Playwright ở 390px, 768px, 1440px; ảnh ở `.playwright-mcp/aegis/`, không commit.
 - [ ] PR merge vào `dev`.
 
 **Bàn giao:** khung FE cho T-08, T-09, T-11, T-12, T-13. Hook API trong `frontend/src/services/queries.ts`, thành phần dùng chung theo `docs/DESIGN.md` §6.
