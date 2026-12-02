@@ -1,4 +1,4 @@
-# Task AegiScam (gộp)
+﻿# Task AegiScam (gộp)
 
 File này thay thế `BRO_TASKS.md` và `TEAMMATE_TASKS.md`. Hai file cũ giữ lại con trỏ về đây. ID `B-xx` và `T-xx` không đổi, để tham chiếu trong PR và tài liệu cũ vẫn đúng.
 
@@ -27,26 +27,26 @@ Quyết định dưới đây ghi đè các mục cũ khi có mâu thuẫn.
 | B-04 | Đã xong | Lớp provider: Gemini, Bedrock, router, smoke test | 27/11 | B-02 | Xong | PR #17, #18, #29 | — | — |
 | B-05 | Đã xong | Nhà máy dữ liệu v1 (campaign, mẫu eval, ảnh) | 27–28/11 | B-02, B-04 | Xong | PR #22, #23, #24, #28 | — | — |
 | B-06 | Đã xong | Benchmark và chốt provider/embedding | 28/11 | B-04, B-05 | Xong | PR #30 | — | — |
-| B-07 | AI (sub-agent) | Quyền riêng tư: che PII, chống prompt injection | 28/11 | B-02 | Chưa | — | W1 | Sub-agent |
-| B-08 | AI (sub-agent) | Pipeline thật v1: vision, OCR, extraction | 29/11 | B-04, B-06, B-07 | Chưa | — | W2 | Sub-agent |
-| B-09 | AI (sub-agent) | Matching, decision rules, seed campaign | 30/11 | B-05, B-08 | Chưa | — | W3 | Sub-agent |
-| B-10 | AI (sub-agent) | Assistant có grounding + `api/assistant.py` | 01/12 | B-08, B-09, T-03 | Chưa | — | W4 | Sub-agent |
-| B-11 | AI (sub-agent) | Đóng góp MVP (consent, tiếp nhận `received`, k≥5 cho thống kê khu vực) + `api/contribution.py` | 01/12 | B-02, T-03, B-07, PR contract `received` | Chưa | — | W1 | Sub-agent |
-| B-12 | AI (sub-agent) | [P1, cổng G1] Nội dung kiến thức + thống kê khu vực giả lập | 02/12 | B-05 | Chưa | — | W1 | Sub-agent |
+| B-07 | AI (sub-agent) | Quyền riêng tư: che PII, chống prompt injection | 28/11 | B-02 | Xong | PR #39 (`8615b06`) | W1 | Sub-agent |
+| B-08 | AI (sub-agent) | Pipeline thật v1: vision, OCR, extraction | 29/11 | B-04, B-06, B-07 | Xong | PR #44 (`e37611d`), eval 70 mẫu dev: `eval/results/eval_20261201_dev.md` | W2 | Sub-agent |
+| B-09 | AI (sub-agent) | Matching, decision rules, seed campaign | 30/11 | B-05, B-08 | Xong, còn mở | PR #49 (`11ee374`), `eval/results/eval_20261201_dev_b09.md` | W3 | Sub-agent |
+| B-10 | AI (sub-agent) | Assistant có grounding + `api/assistant.py` | 01/12 | B-08, B-09, T-03 | Xong, còn mở | PR #54 (`7544aa9`), test 1270 passed | W4 | Sub-agent |
+| B-11 | AI (sub-agent) | Đóng góp MVP (consent, tiếp nhận `received`, k≥5 cho thống kê khu vực) + `api/contribution.py` | 01/12 | B-02, T-03, B-07, PR contract `received` | Xong, còn mở | PR #47 (`ceb07de`) | W1 | Sub-agent |
+| B-12 | AI (sub-agent) | [P1, cổng G1] Nội dung kiến thức + thống kê khu vực giả lập | 02/12 | B-05 | Đang mở | PR #38, chờ `[HUMAN]` duyệt | W1 | Sub-agent |
 | B-13 | AI (sub-agent) | Hardening AI, eval cuối, rà bảo mật AI | 02/12 | B-08..B-11 | Chưa | — | W5 | Sub-agent |
 | B-14 | AI (sub-agent) | Tài liệu nộp phần AI/Data/AWS | 02–03/12 | B-13 | Chưa | — | W6 | Sub-agent |
 | T-01 | Đã xong | Repo, Git workflow, CI, khung thư mục | 26/11 | (không) | Xong (chưa tick) | repo, CI, dev | — | — |
 | T-02 | Đã xong | Contract nền tảng: schema, OpenAPI, ví dụ JSON | 26–27/11 | T-01, B-02 | Xong (chưa tick) | PR #13 | — | — |
 | T-03 | Đã xong | Backend nền tảng FastAPI + DI | 27/11 | T-01, T-02, B-02 | Xong | PR #15, #16 | — | — |
 | T-04 | Đã xong | DB, migration, Storage, repository báo cáo | 27/11 | T-03 | Xong | PR #25, #26, #27 | — | — |
-| T-05 | Backend (sub-agent) | API phân tích: upload nhiều ảnh, chạy nền, kết quả | 28/11 | T-04, B-03 | Chưa | — | W1 | Sub-agent |
-| T-06 | Backend (sub-agent) | Blocklist backend: chuẩn hóa, tra cứu, `EntityLookup`, seed | 28/11 | T-04 | Chưa | — | W1 | Sub-agent |
-| T-07 | Frontend (thảo luận) | Frontend nền tảng, MSW, API client | 27/11 | T-01, T-02 | Chưa | — | W1 (thảo luận) | Thảo luận (bạn và tôi) |
-| T-08 | Frontend (thảo luận) | Frontend: Phân tích và Kết quả | 28–29/11 | T-07, T-05 (để chạy thật) | Chưa | — | W3 (thảo luận) | Thảo luận (bạn và tôi) |
-| T-09 | Frontend (thảo luận) | Frontend: Tra cứu Blocklist | 29/11 | T-07, T-06 | Chưa | — | W2 (thảo luận) | Thảo luận (bạn và tôi) |
-| T-10 | Backend (sub-agent) | `PgCampaignRepository` và API Ổ dịch | 30/11 | T-04, B-09 | Chưa | — | W4 | Sub-agent |
-| T-11 | Frontend (thảo luận) | Frontend: Ổ dịch (danh sách, chi tiết, timeline) | 30/11 | T-07, T-10 | Chưa | — | W4 (thảo luận) | Thảo luận (bạn và tôi) |
-| T-12 | Tích hợp (FE cần thảo luận) | Assistant UI, Consent UI, store, tích hợp router của Bro | 01/12 | T-05, T-08, B-10, B-11 | Chưa | — | W5 (thảo luận) | Thảo luận (bạn và tôi) |
+| T-05 | Backend (sub-agent) | API phân tích: upload nhiều ảnh, chạy nền, kết quả | 28/11 | T-04, B-03 | Xong | PR #40 (`d6f7372`) | W1 | Sub-agent |
+| T-06 | Backend (sub-agent) | Blocklist backend: chuẩn hóa, tra cứu, `EntityLookup`, seed | 28/11 | T-04 | Xong | PR #41 (`64c6a2a`) | W1 | Sub-agent |
+| T-07 | Frontend (thảo luận) | Frontend nền tảng mở rộng: design system, header, Landing, Giới thiệu, Quyền riêng tư, lỗi, MSW, API client | 27/11 | T-01, T-02 | Xong | PR #57 (`d38f190`), `docs/DESIGN.md` | W1 (thảo luận) | Agent (đã thảo luận với bạn) |
+| T-08 | Frontend (thảo luận) | Frontend: Phân tích và Kết quả | 28–29/11 | T-07, T-05 (để chạy thật) | Xong | PR #59 (`a8cc646`), chạy với backend `stub` và `real` ngày 02/12 | W3 (thảo luận) | Agent (đã thảo luận với bạn) |
+| T-09 | Frontend (thảo luận) | Frontend: Tra cứu Blocklist | 29/11 | T-07, T-06 | Xong | PR #58 (`fe2feb8`), chạy với backend đã seed ngày 02/12 | W2 (thảo luận) | Agent (đã thảo luận với bạn) |
+| T-10 | Backend (sub-agent) | `PgCampaignRepository` và API Ổ dịch | 30/11 | T-04, B-09 | Xong, còn mở | PR #53 (squash), seed 8 campaign trên DB | W4 | Sub-agent |
+| T-11 | Frontend (thảo luận) | Frontend: Ổ dịch (danh sách, chi tiết, timeline) | 30/11 | T-07, T-10 | Xong | PR #62 (`16f4873`), chạy với backend đã seed ngày 02/12 | W4 (thảo luận) | Agent (đã thảo luận với bạn) |
+| T-12 | Tích hợp (FE cần thảo luận) | Assistant UI, Consent UI, store, tích hợp router của Bro | 01/12 | T-05, T-08, B-10, B-11 | Xong, còn mở | PR #51 (store Postgres), PR #63 (`1ddc287`, giao diện Trợ lý và Đóng góp), chạy `AI_MODE=real` ngày 02/12. Còn mở: luồng từ chối đóng góp chưa chạy trực tiếp | W5 (thảo luận) | Agent (đã thảo luận với bạn) |
 | T-13 | Tích hợp (FE cần thảo luận) | [P1, cổng G1] Kiến thức và Bản đồ | 02/12 | B-12, B-11 | Chưa | — | W5 (P1, thảo luận) | Thảo luận (bạn và tôi) |
 | T-14 | Phát hành ([HUMAN]) | Hardening, deploy, đóng băng, release | 02/12 | T-05..T-12 | Chưa | — | W6 | Bạn [HUMAN] và sub-agent |
 | T-15 | Phát hành ([HUMAN]) | Hồ sơ nộp: README, demo, video, slide, nộp | 03/12 | T-14, B-14 | Chưa | — | W7 | Bạn [HUMAN] và sub-agent |
@@ -344,6 +344,7 @@ Các task T-07, T-08, T-09, T-11 và phần giao diện của T-12, T-13 chưa �
 
 - **Branch:** `feature/ai-privacy`
 - **Phụ thuộc:** B-02.
+- **Ghi chú hoàn thành (30/11/2026):** `normalize_phone` và `normalize_account` của B-07 cần được đối chiếu với chuẩn hóa của T-06 (`services/normalizers.py`), để entity `suspect` không bị che nhầm. Giới hạn regex: CCCD có dấu cách không được che, số 9 chữ số liền bị coi là CMND, email không có trong `EntityType` nên không được giữ. `guard_v1.md` chưa có loader, B-08 cần đọc file này.
 - **File sở hữu:** `backend/app/ai/privacy/{pii,injection,__init__}.py`, `backend/tests/ai/test_privacy_*.py`, `backend/app/ai/prompts/guard_v1.md`.
 
 **Việc cần làm**
@@ -359,9 +360,9 @@ Các task T-07, T-08, T-09, T-11 và phần giao diện của T-12, T-13 chưa �
 - Không có test nào để PII thô lọt vào đầu ra của `safe_log_fields`.
 
 **Tiêu chí hoàn thành**
-- [ ] Test xanh. Ít nhất 30 ca trong bảng test PII.
-- [ ] Chạy `mask_text` trên toàn bộ bộ `dev` (script nhỏ) không để lại chuỗi khớp regex PII (trừ entity được giữ).
-- [ ] PR merge vào `dev`.
+- [x] Test xanh. Ít nhất 30 ca trong bảng test PII. *Bằng chứng: 237 ca thu thập, pytest xanh trên nhánh trước merge (693 passed).*
+- [ ] Chạy `mask_text` trên toàn bộ bộ `dev` (script nhỏ) không để lại chuỗi khớp regex PII (trừ entity được giữ). *Chưa xác nhận: test corpus chạy trên `dev.jsonl` và `test.jsonl`, nhưng chưa có script báo cáo số chuỗi PII còn lại.*
+- [x] PR merge vào `dev`. *PR #39 đã merge (`8615b06`).*
 
 **Bàn giao:** `mask_text`, `wrap_untrusted`, `detect_injection` cho B-08, B-10, B-11.
 
@@ -389,11 +390,11 @@ Các task T-07, T-08, T-09, T-11 và phần giao diện của T-12, T-13 chưa �
 - Không log nội dung (kiểm tra `caplog` không chứa text mẫu).
 
 **Tiêu chí hoàn thành**
-- [ ] Test xanh, `ruff check .` sạch.
-- [ ] `run_eval.py --split dev` chạy thật, JSON hợp lệ ≥ 95%. Kết quả lưu ở `eval/results/`.
-- [ ] Nếu T-05 đã merge: gửi text + 2–3 ảnh mẫu qua UI hoặc `curl` thì nhận kết quả thật (không có `is_stub`). Đính kèm bằng chứng vào PR.
-- [ ] PR merge vào `dev`.
-- [ ] **Cổng G1** (cuối 29/11): ghi kết quả đạt/trượt vào `docs/AI_DESIGN.md` và báo Bro.
+- [x] Test xanh, `ruff check .` sạch. (01/12/2026: `pytest -q -m "not bedrock and not integration"` 1033 passed, 3 skipped; ruff check và format sạch)
+- [x] `run_eval.py --split dev` chạy thật, JSON hợp lệ ≥ 95%. Kết quả lưu ở `eval/results/`. (01/12/2026: JSON lượt đầu 70/70 = 100%; `eval/results/eval_20261201_dev.md`)
+- [ ] Nếu T-05 đã merge: gửi text + 2–3 ảnh mẫu qua UI hoặc `curl` thì nhận kết quả thật (không có `is_stub`). Đính kèm bằng chứng vào PR. (Chưa đạt đủ: đã kiểm qua API với store giả và OpenRouter thật, chưa qua UI và Supabase thật. Xem `docs/AI_DESIGN.md` mục 4.)
+- [x] PR merge vào `dev`. (PR #44, squash merge `e37611d`, 01/12/2026)
+- [ ] **Cổng G1** (cuối 29/11): ghi kết quả đạt/trượt vào `docs/AI_DESIGN.md` và báo Bro. (Đã ghi trạng thái "đạt một phần" ở `docs/AI_DESIGN.md` mục 4. Chờ người dùng quyết định đạt/trượt.)
 
 **Bàn giao:** pipeline thật cho T-05, T-08.
 
@@ -432,11 +433,11 @@ Các task T-07, T-08, T-09, T-11 và phần giao diện của T-12, T-13 chưa �
 - `embed()` lỗi hoặc model cấu hình khác model trong seed → có cờ `matching_unavailable`, có dòng `limitations`, không có lỗi 500, và không có kết quả `known_*` nào dựa trên similarity.
 
 **Tiêu chí hoàn thành**
-- [ ] Test xanh. Bảng ngưỡng sau calibrate được ghi trong `docs/AI_DESIGN.md`.
-- [ ] `run_eval.py --split dev` báo độ chính xác `analysis_status` theo từng nhóm; ghi vào `eval/results/`.
-- [ ] `backend/sql/seeds/campaigns_seed.json` và migration có trên `dev`, Teammate đã review.
-- [ ] Nếu T-10 đã merge: nhập nội dung khớp campaign mẫu qua UI nhận `known_campaign` kèm căn cứ.
-- [ ] PR merge vào `dev`.
+- [x] Test xanh. Bảng ngưỡng sau calibrate được ghi trong `docs/AI_DESIGN.md` mục 4. (1075 passed, 3 skipped trước merge B-11; ruff sạch)
+- [x] `run_eval.py --split dev` báo độ chính xác `analysis_status` theo từng nhóm; ghi vào `eval/results/`. (`eval/results/eval_20261201_dev_b09.md`)
+- [ ] `backend/sql/seeds/campaigns_seed.json` và migration có trên `dev` (đã có, PR #49), Teammate đã review. Chưa chạy migration trên Postgres thật, chưa kiểm pgvector. Không còn Teammate để review.
+- [ ] Nếu T-10 đã merge: nhập nội dung khớp campaign mẫu qua UI nhận `known_campaign` kèm căn cứ. (T-10 chưa merge.)
+- [x] PR merge vào `dev`. (PR #49, squash `11ee374`)
 
 **Bàn giao:** `campaigns_seed.json`, migration `campaign_embeddings` cho T-10.
 
@@ -461,10 +462,10 @@ Các task T-07, T-08, T-09, T-11 và phần giao diện của T-12, T-13 chưa �
 - Ngữ cảnh chỉ chứa dữ liệu đã che (không có PII thô).
 
 **Tiêu chí hoàn thành**
-- [ ] Test xanh, `ruff check .` sạch.
-- [ ] Router export biến `router`; `GET /openapi.json` của app (chạy bằng `TestClient`) có `/api/assistant/chat`.
-- [ ] Nếu T-12 đã merge (store thật): hỏi Assistant về một report thật qua UI hoặc `curl`, nhận trả lời có trích dẫn.
-- [ ] PR merge vào `dev`.
+- [x] Test xanh, `ruff check .` sạch. (1270 passed, 3 skipped; ruff sạch)
+- [x] Router export biến `router`; `GET /openapi.json` của app (chạy bằng `TestClient`) có `/api/assistant/chat`.
+- [ ] Nếu T-12 đã merge (store thật): hỏi Assistant về một report thật qua UI hoặc `curl`, nhận trả lời có trích dẫn. (Đã kiểm với campaign mẫu qua API, OpenRouter thật và DB thật: HTTP 200, `is_grounded=true`, 5–6 trích dẫn. Chưa kiểm với report thật và chưa qua UI.)
+- [x] PR merge vào `dev`. (PR #54)
 
 **Bàn giao:** router Assistant cho T-12 (không cần đăng ký thủ công).
 
@@ -489,10 +490,10 @@ Các task T-07, T-08, T-09, T-11 và phần giao diện của T-12, T-13 chưa �
 - Gọi hai lần → 409. Report chưa `completed` → 409.
 
 **Tiêu chí hoàn thành**
-- [ ] Test xanh, `ruff check .` sạch.
-- [ ] Router export biến `router`; `GET /openapi.json` của app (`TestClient`) có `/api/reports/{report_id}/contribute`.
-- [ ] Nếu T-12 đã merge (store thật): đồng ý và từ chối đóng góp qua UI hoặc `curl`, đúng hành vi.
-- [ ] PR merge vào `dev`. Vùng bảo mật và vùng chung cần Code Owner duyệt (`kiro.md` §10).
+- [x] Test xanh, `ruff check .` sạch. (1116 passed, 3 skipped; ruff và format sạch)
+- [x] Router export biến `router`; `GET /openapi.json` của app (`TestClient`) có `/api/reports/{report_id}/contribute`.
+- [ ] Nếu T-12 đã merge (store thật): đồng ý và từ chối đóng góp qua UI hoặc `curl`, đúng hành vi. (T-12 chưa merge.)
+- [x] PR merge vào `dev`. (PR #47, squash `ceb07de`). Vùng bảo mật: không có Code Owner khác, bạn đã tự quyết định.
 - [ ] **Cổng G2** (cuối 01/12): ghi tình trạng P0 vào `docs/AI_DESIGN.md` và báo Bro.
 
 **Bàn giao:** `apply_min_reporters` cho T-13, router đóng góp cho T-12.
@@ -503,6 +504,7 @@ Các task T-07, T-08, T-09, T-11 và phần giao diện của T-12, T-13 chưa �
 
 - **Branch:** `feature/ai-knowledge-content`
 - **Phụ thuộc:** B-05, B-11 (`apply_min_reporters`). Bỏ qua nếu G1 trượt.
+- **Trạng thái (30/11/2026):** PR #38 mở, chờ `[HUMAN]` duyệt 6 bài kiến thức. Phần thống kê bị chặn, xem tiêu chí.
 - **File sở hữu:** `data/sample/knowledge/**`, `data/sample/outbreaks/**`, `eval/gen/generate_region_stats.py`.
 
 **Việc cần làm**
@@ -515,9 +517,9 @@ Các task T-07, T-08, T-09, T-11 và phần giao diện của T-12, T-13 chưa �
 - Kiểm tra `region_stats` đúng schema, có ô < 5, mọi dòng `is_sample=true`.
 
 **Tiêu chí hoàn thành**
-- [ ] 6 bài kiến thức, test xanh.
-- [ ] File thống kê tồn tại, có cả ô dưới ngưỡng.
-- [ ] PR merge vào `dev`.
+- [ ] 6 bài kiến thức, test xanh. *Đã có 6 bài và test xanh (PR #38). Chờ `[HUMAN]` duyệt tay trước khi tick.*
+- [ ] File thống kê tồn tại, có cả ô dưới ngưỡng. *Bị chặn: thiếu `data/sample/geo/regions.json` (T-13 bước 1) và phụ thuộc `apply_min_reporters` của B-11.*
+- [ ] PR merge vào `dev`. *Chờ duyệt PR #38.*
 
 **Bàn giao:** nội dung và thống kê cho T-13.
 
@@ -573,6 +575,7 @@ Các task T-07, T-08, T-09, T-11 và phần giao diện của T-12, T-13 chưa �
 
 - **Branch:** `feature/be-analyze-api`
 - **Phụ thuộc:** T-04; B-03 (`build_pipeline`, `StubPipeline`). Kiểm tra: `backend/app/ai/pipeline.py` có `build_pipeline` trên `dev`.
+- **Ghi chú hoàn thành (30/11/2026):** văn bản chưa được che và chưa lưu vào DB. Cần nối `mask_text` của B-07 vào luồng lưu evidence. Cổng hạn mức chỉ áp dụng khi `AI_MODE=real`. Mode `real` chưa có pipeline (B-08). Rate limit ở bộ nhớ, đúng với một instance. Report có thể kẹt ở `processing` nếu tiến trình khởi động lại, chưa có bộ quét. PR #40 khoảng 1.835 dòng, vượt ngưỡng 400.
 - **File sở hữu:** `backend/app/api/reports.py`, `backend/app/services/{analysis_runner,upload_validation}.py`, `backend/tests/api/test_reports_*.py`.
 
 **Việc cần làm**
@@ -590,10 +593,10 @@ Các task T-07, T-08, T-09, T-11 và phần giao diện của T-12, T-13 chưa �
 - Không có PII/nội dung trong log (kiểm tra `caplog`).
 
 **Tiêu chí hoàn thành**
-- [ ] Test xanh, `ruff` sạch.
-- [ ] Với `AI_MODE=stub`: gửi text có `#known` qua `curl` hoặc UI, poll `GET`, nhận `completed` với `model_info.is_stub=true` (dán bằng chứng vào PR).
-- [ ] Ảnh trong bucket private, URL công khai không truy cập được.
-- [ ] PR merge vào `dev`.
+- [x] Test xanh, `ruff` sạch. *758 passed, 2 skipped sau khi merge `dev`.*
+- [ ] Với `AI_MODE=stub`: gửi text có `#known` qua `curl` hoặc UI, poll `GET`, nhận `completed` với `model_info.is_stub=true`. *Chưa kiểm chứng: cần ứng dụng chạy với Supabase thật.*
+- [ ] Ảnh trong bucket private, URL công khai không truy cập được. *Chưa kiểm chứng: cần bucket Supabase thật.*
+- [x] PR merge vào `dev`. *PR #40 đã merge (`d6f7372`).*
 
 **Bàn giao:** API phân tích cho T-08, B-08 (kiểm thử e2e).
 
@@ -603,6 +606,7 @@ Các task T-07, T-08, T-09, T-11 và phần giao diện của T-12, T-13 chưa �
 
 - **Branch:** `feature/be-blocklist-lookup`
 - **Phụ thuộc:** T-04. Seed đầy đủ cần `data/sample/campaigns/blocklist_entities.sample.json` của B-05; nếu chưa có thì dùng `data/sample/blocklist/min_seed.json` do chính task này tạo.
+- **Ghi chú hoàn thành (30/11/2026):** cần đối chiếu normalizer với B-07 (xem B-07). Seed và tra cứu thật cần DB Supabase, chạy integration chưa thực hiện.
 - **File sở hữu:** `backend/app/services/{normalizers,entity_lookup}.py`, `backend/app/repositories/blocklist.py`, `backend/app/api/blocklist.py`, `backend/scripts/seed_blocklist.py`, `data/sample/blocklist/min_seed.json`, `backend/tests/api/test_blocklist_*.py`, `test_normalizers.py`.
 
 **Việc cần làm**
@@ -622,9 +626,9 @@ Các task T-07, T-08, T-09, T-11 và phần giao diện của T-12, T-13 chưa �
 - `PgEntityLookup`: entity không hợp lệ → `valid=False`; `role` được giữ nguyên.
 
 **Tiêu chí hoàn thành**
-- [ ] Test xanh, `ruff` sạch (≥ 40 ca trong bảng test).
-- [ ] Sau seed: tra một giá trị `reported`, một `pending_verification`, một chưa có → đủ 3 trạng thái (dán bằng chứng `curl`).
-- [ ] PR merge vào `dev`.
+- [x] Test xanh, `ruff` sạch (≥ 40 ca trong bảng test). *184 ca thu thập, ruff sạch.*
+- [ ] Sau seed: tra một giá trị `reported`, một `pending_verification`, một chưa có → đủ 3 trạng thái (dán bằng chứng `curl`). *Chưa kiểm chứng: cần DB Supabase thật để seed và gọi `curl`.*
+- [x] PR merge vào `dev`. *PR #41 đã merge (`64c6a2a`).*
 
 **Bàn giao:** `EntityLookup` cho B-08; API Blocklist cho T-09.
 
@@ -648,10 +652,10 @@ Các task T-07, T-08, T-09, T-11 và phần giao diện của T-12, T-13 chưa �
 - Seed loader từ chối file sai `dim`.
 
 **Tiêu chí hoàn thành**
-- [ ] Test unit xanh; test integration chạy tay xanh.
-- [ ] Sau seed, `GET /api/outbreaks` trả ≥ 8 campaign `is_sample=true`.
-- [ ] Nếu pipeline thật đã nối: nhập nội dung khớp campaign mẫu qua API và nhận `known_campaign` (phối hợp B-09).
-- [ ] PR merge vào `dev`.
+- [x] Test unit xanh; test integration chạy tay xanh. (1270 passed; `tests/db` integration 9 passed trên DB thật)
+- [x] Sau seed, `GET /api/outbreaks` trả ≥ 8 campaign `is_sample=true`. (Kiểm trên DB thật: 8 campaign, cửa sổ mặc định 30d. Ngày mẫu được dịch 26 ngày, xem AI_DESIGN mục 9.)
+- [x] Nếu pipeline thật đã nối: nhập nội dung khớp campaign mẫu qua API và nhận `known_campaign` (phối hợp B-09). (Đã kiểm end-to-end trên DB thật với nội dung mẫu `known-001`: `known_campaign`, `cv-don-hang-nhanh`, similarity 0,82. Nối bằng PR #55.)
+- [x] PR merge vào `dev`. (PR #53)
 
 **Bàn giao:** `PgCampaignRepository` cho B-09; API Ổ dịch cho T-11.
 
@@ -663,7 +667,9 @@ Các task T-07, T-08, T-09, T-11 và phần giao diện của T-12, T-13 chưa �
 
 - **Branch:** `feature/fe-foundation`
 - **Phụ thuộc:** T-01, T-02 (cần `docs/contracts/openapi.json` và ví dụ JSON; kiểm tra file tồn tại trên `dev`).
-- **File sở hữu:** `frontend/**`.
+- **File sở hữu:** `frontend/**`, `docs/DESIGN.md`.
+- **Mở rộng (02/12/2026, đã thống nhất với người dùng):** thêm design system theo `docs/DESIGN.md` (Montserrat, bảng màu thương hiệu, màu rủi ro, dark mode), Public Header và Application Header, Landing có hero, trang Giới thiệu, trang Quyền riêng tư và dữ liệu, mẫu trang lỗi dùng chung, trang Tổng quan. Kiến thức là mục cấp một nên route là `/kien-thuc`, không phải `/o-dich/kien-thuc`.
+- **Lệch so với mục 1 (có chủ đích):** chưa cài shadcn/ui, Recharts, Leaflet. Nền chưa dùng đến. Các thành phần UI tự viết theo cùng cách shadcn/ui (Tailwind, `clsx`, `tailwind-merge`). Recharts và Leaflet cài khi làm T-11, T-13. Phiên bản chọn để chạy được trên Node 20 của CI: React 18, React Router 7, Vite 7, Vitest 4, MSW 2.
 
 **Việc cần làm**
 1. Tạo app Vite React + TypeScript trong `frontend/`, bật `strict`. Cài Tailwind CSS, shadcn/ui, React Router, TanStack Query, Recharts, Leaflet + React-Leaflet, Vitest, React Testing Library, MSW, `openapi-typescript`, ESLint. Theo tài liệu chính thức hiện hành của từng công cụ; nếu lệnh khởi tạo tương tác, hướng dẫn Teammate chạy tay rồi tiếp tục.
@@ -679,12 +685,12 @@ Các task T-07, T-08, T-09, T-11 và phần giao diện của T-12, T-13 chưa �
 - Script check-no-msw cho kết quả đúng với build mẫu.
 
 **Tiêu chí hoàn thành**
-- [ ] `npm run lint`, `typecheck`, `test -- --run`, `build` xanh (cwd `frontend`).
-- [ ] `npm run gen:api` sinh `src/types/api.ts` không lỗi.
-- [ ] Với `VITE_ENABLE_MSW=true`, `npm run dev` (Teammate chạy tay) hiển thị trang chủ và 3 khu vực; nhờ Teammate xác nhận bằng ảnh chụp.
-- [ ] PR merge vào `dev`.
+- [x] `npm run lint`, `typecheck`, `test -- --run`, `build` xanh (cwd `frontend`). (02/12/2026: lint và typecheck sạch, 60 test pass, build kèm kiểm tra không có MSW: OK)
+- [x] `npm run gen:api` sinh `src/types/api.ts` không lỗi. (13 path từ `docs/contracts/openapi.json`)
+- [x] Với `VITE_ENABLE_MSW=true`, `npm run dev` hiển thị trang chủ và 3 khu vực. Người dùng đã xác nhận nội dung (02/12/2026). Agent đã chụp qua Playwright ở 390px, 768px, 1440px; ảnh ở `.playwright-mcp/aegis/`, không commit.
+- [x] PR merge vào `dev`. (PR #57, squash `d38f190`, 02/12/2026)
 
-**Bàn giao:** khung FE cho T-08, T-09, T-11, T-12, T-13.
+**Bàn giao:** khung FE cho T-08, T-09, T-11, T-12, T-13. Hook API trong `frontend/src/services/queries.ts`, thành phần dùng chung theo `docs/DESIGN.md` §6.
 
 ---
 
@@ -692,6 +698,7 @@ Các task T-07, T-08, T-09, T-11 và phần giao diện của T-12, T-13 chưa �
 
 - **Branch:** `feature/fe-analysis-ui`
 - **Phụ thuộc:** T-07. Để chạy thật cần T-05 (kiểm tra: `POST /api/reports/analyze` có trên `dev`); trước đó dùng MSW.
+- **Bổ sung (02/12/2026, người dùng yêu cầu):** cảnh báo trước khi rời trang khi đang tải ảnh lên hoặc đang chờ kết quả phân tích, gồm cả bấm logo (luôn về Landing), mục điều hướng và đóng tab. T-07 chưa làm phần này.
 - **File sở hữu:** `frontend/src/pages/{Analysis,AnalysisResult}*`, `frontend/src/components/analysis/**`, `frontend/src/hooks/useReportPolling.ts`.
 
 **Việc cần làm**
@@ -714,10 +721,10 @@ Các task T-07, T-08, T-09, T-11 và phần giao diện của T-12, T-13 chưa �
 - Render 4 trạng thái + legit (D1: `insufficient_evidence` + `risk_level=low` + `none_detected` hiển thị thông điệp "không thấy dấu hiệu rõ ràng"); `StubBanner` chỉ khi `is_stub`; spans được tô sáng; nhãn Blocklist hiển thị.
 
 **Tiêu chí hoàn thành**
-- [ ] `lint`, `typecheck`, `test -- --run`, `build` xanh.
-- [ ] Với backend `AI_MODE=stub` (T-05): gửi text + 3 ảnh, thấy kết quả với `StubBanner`. Ảnh chụp đính kèm PR.
-- [ ] Cuối 29/11 (cổng G1) nếu B-08 đã merge: gửi nội dung thật và thấy kết quả thật (không có `StubBanner`).
-- [ ] PR merge vào `dev`.
+- [x] `lint`, `typecheck`, `test -- --run`, `build` xanh.
+- [x] Với backend `AI_MODE=stub` (T-05): gửi text + 3 ảnh, thấy kết quả với `StubBanner`. (02/12/2026: chạy qua giao diện với backend local và DB Supabase, 3 ảnh tải được từ signed URL. Ảnh chụp lưu cục bộ ở `.playwright-mcp/verify/`, không commit.)
+- [x] Cuối 29/11 (cổng G1) nếu B-08 đã merge: gửi nội dung thật và thấy kết quả thật (không có `StubBanner`). (02/12/2026, `AI_MODE=real`: mẫu dev `multi-003` với 3 ảnh trả `known_campaign`, 3 đoạn tô sáng, 2 entity `reported`. Mẫu test `variant-009`, `blrep-010`, `blmiss-010` chạy đúng trên giao diện. Đúng 3 mẫu, chưa phải số liệu độ chính xác; số liệu cả tập thuộc B-13.)
+- [x] PR merge vào `dev`. (PR #59, squash `a8cc646`, 02/12/2026)
 
 **Bàn giao:** luồng Phân tích cho B-08 (kiểm thử e2e), T-12 (thêm Assistant/Đóng góp).
 
@@ -739,9 +746,9 @@ Các task T-07, T-08, T-09, T-11 và phần giao diện của T-12, T-13 chưa �
 - Validate client từng loại; render đủ 3 trạng thái; disclaimer luôn có ở `no_report_found`; lỗi 422 hiển thị đúng; URL nhập không trở thành liên kết.
 
 **Tiêu chí hoàn thành**
-- [ ] `lint`, `typecheck`, `test`, `build` xanh.
-- [ ] Với backend T-06 đã seed: tra được cả 3 trạng thái (ảnh chụp vào PR).
-- [ ] PR merge vào `dev`.
+- [x] `lint`, `typecheck`, `test`, `build` xanh.
+- [x] Với backend T-06 đã seed: tra được cả 3 trạng thái (ảnh chụp vào PR). (02/12/2026: `reported`, `pending_verification`, `no_report_found` và lỗi định dạng đã thử qua giao diện với backend local và DB đã seed. Ảnh chụp lưu cục bộ, không commit.)
+- [x] PR merge vào `dev`. (PR #58, squash `fe2feb8`, 02/12/2026)
 
 ---
 
@@ -761,9 +768,9 @@ Các task T-07, T-08, T-09, T-11 và phần giao diện của T-12, T-13 chưa �
 - Lọc gọi đúng tham số; `count_hidden` hiển thị đúng thông điệp; badge "Dữ liệu mẫu"; chi tiết 404 hiển thị trạng thái không tìm thấy.
 
 **Tiêu chí hoàn thành**
-- [ ] `lint`, `typecheck`, `test`, `build` xanh.
-- [ ] Với backend T-10 đã seed: mở danh sách và chi tiết campaign (ảnh chụp vào PR).
-- [ ] PR merge vào `dev`.
+- [x] `lint`, `typecheck`, `test`, `build` xanh.
+- [x] Với backend T-10 đã seed: mở danh sách và chi tiết campaign (ảnh chụp vào PR). (02/12/2026: backend local và DB đã seed 8 campaign, danh sách 8 thẻ, lọc 7d còn 3, chi tiết `ho-tro-hoan-tien-gia` có timeline 3 mốc và 3 thực thể, id lạ hiện "Không tìm thấy". Ảnh chụp lưu cục bộ ở `.playwright-mcp/verify/`, không commit.)
+- [x] PR merge vào `dev`. (PR #62, squash `16f4873`, 02/12/2026)
 
 ---
 
@@ -789,10 +796,10 @@ Các task T-07, T-08, T-09, T-11 và phần giao diện của T-12, T-13 chưa �
 - Tích hợp (chạy tay, `integration`): gọi thật qua `curl` đến hai endpoint của Bro.
 
 **Tiêu chí hoàn thành**
-- [ ] Test backend và frontend xanh.
-- [ ] Hỏi Assistant về một report thật và nhận trả lời có trích dẫn (ảnh chụp/`curl`).
+- [x] Test backend và frontend xanh. *Chỉ phần frontend (nhánh `feature/fe-assistant-ui`): `lint`, `typecheck`, `test` (283 test, 21 file) và `build` đều xanh, kiểm tra trực quan bằng MSW. Test backend đã xanh ở PR backend riêng; chưa kiểm chứng với backend thật.*
+- [x] Hỏi Assistant về một report thật và nhận trả lời có trích dẫn (ảnh chụp/`curl`). (02/12/2026, `AI_MODE=real`: hỏi hai câu qua giao diện với báo cáo mẫu `blrep-010`, trả lời có căn cứ, không còn nhãn `[E..]`, trích dẫn bấm được. Ảnh chụp lưu cục bộ ở `.playwright-mcp/verify/`, không commit.)
 - [ ] Từ chối đóng góp vẫn xem được kết quả; đồng ý tạo bản ghi `received`, chưa xuất hiện trong `GET /api/outbreaks`.
-- [ ] PR merge vào `dev`.
+- [x] PR merge vào `dev`. (PR #51 phần backend, PR #63 squash `1ddc287` phần giao diện, 02/12/2026)
 - [ ] **Cổng G2** (cuối 01/12): ghi tình trạng P0 và báo Teammate; đóng băng tính năng.
 
 ---

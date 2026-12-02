@@ -1,7 +1,8 @@
 """Sinh thống kê khu vực giả lập cho B-12: data/sample/outbreaks/region_stats.sample.json.
 
-Đầu vào là một file JSON gồm danh sách `{"code": ..., "name": ...}`. Danh sách mã tỉnh/thành do
-T-13 chốt trong data/sample/geo/regions.json (D8). Script không tự tạo danh sách mã.
+Đầu vào là data/sample/geo/regions.json (D8): đối tượng `{"version": ..., "regions": [{"code": ..., "name": ...,
+...}]}`. Script cũng nhận một mảng `[{"code": ..., "name": ...}]` thuần (dùng cho test). Script không tự
+tạo danh sách mã.
 
 Đầu ra là mảng `RegionStats` theo docs/contracts/platform.md. Khu vực có ít hơn K_MIN_REPORTERS
 người báo cáo khác nhau bị ẩn: `report_count = null` và `count_hidden = true`.
@@ -37,6 +38,8 @@ logger = logging.getLogger(__name__)
 def load_regions(path: Path) -> list[dict[str, str]]:
     """Đọc và kiểm tra danh sách khu vực. Mã phải duy nhất."""
     data = json.loads(path.read_text(encoding="utf-8"))
+    if isinstance(data, dict):
+        data = data.get("regions")
     if not isinstance(data, list) or not data:
         raise ValueError(f"{path}: cần một mảng khu vực không rỗng")
     regions: list[dict[str, str]] = []
@@ -106,7 +109,7 @@ def main(argv: list[str] | None = None) -> int:
         "--regions",
         type=Path,
         required=True,
-        help="File JSON danh sách {code, name} do T-13 chốt (data/sample/geo/regions.json).",
+        help="File regions.json (data/sample/geo/regions.json).",
     )
     parser.add_argument("--out", type=Path, default=DEFAULT_OUT)
     parser.add_argument("--period", choices=PERIODS, default="30d")

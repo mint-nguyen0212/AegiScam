@@ -139,7 +139,7 @@ def test_region_stats_sample_matches_contract() -> None:
     codes = [s.code for s in stats]
     assert len(codes) == len(set(codes))
 
-    regions = json.loads(REGIONS_FILE.read_text(encoding="utf-8"))
+    regions = json.loads(REGIONS_FILE.read_text(encoding="utf-8"))["regions"]
     assert set(codes) == {r["code"] for r in regions}
 
 
@@ -189,6 +189,16 @@ def test_load_regions_rejects_duplicate_codes(tmp_path: Path) -> None:
     )
     with pytest.raises(ValueError, match="trùng mã"):
         gen.load_regions(path)
+
+
+def test_load_regions_reads_object_with_regions_key(tmp_path: Path) -> None:
+    path = tmp_path / "regions.json"
+    doc = {
+        "version": "1.0",
+        "regions": [{"code": "01", "name": "A", "type": "city", "aliases": []}],
+    }
+    path.write_text(json.dumps(doc), encoding="utf-8")
+    assert gen.load_regions(path) == [{"code": "01", "name": "A"}]
 
 
 def test_main_writes_valid_deterministic_file(tmp_path: Path) -> None:

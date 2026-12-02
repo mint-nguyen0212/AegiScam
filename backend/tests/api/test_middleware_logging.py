@@ -1,6 +1,7 @@
 """Middleware: request_id, log không chứa body hay query, và lỗi không lộ ra ngoài."""
 
 import logging
+from collections.abc import Callable
 
 import pytest
 from fastapi.testclient import TestClient
@@ -28,22 +29,25 @@ def test_log_has_method_path_status_and_no_query_value(
     request_log: pytest.LogCaptureFixture,
 ) -> None:
     client = TestClient(create_app())
-    client.get("/api/blocklist/lookup", params={"type": "phone", "value": "0912345678"})
+    client.get("/api/knowledge/topics", params={"q": "0912345678"})
 
-    assert "method=GET path=/api/blocklist/lookup status=501" in request_log.text
+    assert "method=GET path=/api/knowledge/topics status=501" in request_log.text
     assert "duration_ms=" in request_log.text
     assert "0912345678" not in request_log.text
 
 
-def test_log_never_contains_request_body(request_log: pytest.LogCaptureFixture) -> None:
-    client = TestClient(create_app())
+def test_log_never_contains_request_body(
+    request_log: pytest.LogCaptureFixture, make_client: Callable[..., TestClient]
+) -> None:
+    # Dùng bản giả của DB và Storage (conftest), không đọc cấu hình thật trong backend/.env.
+    client = make_client()
     response = client.post(
         "/api/reports/analyze",
         data={"text": "NOI-DUNG-NHAY-CAM-ABC123"},
     )
 
-    assert response.status_code == 501
-    assert "path=/api/reports/analyze status=501" in request_log.text
+    assert response.status_code == 202
+    assert "path=/api/reports/analyze status=202" in request_log.text
     assert "NOI-DUNG-NHAY-CAM-ABC123" not in request_log.text
 
 

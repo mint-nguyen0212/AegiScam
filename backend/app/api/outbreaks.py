@@ -1,10 +1,16 @@
-"""Route Ổ dịch. Khung T-03: route trả 501 cho đến khi T-10 và T-13 cài đặt."""
+"""Route Ổ dịch (T-10 cài danh sách và chi tiết; bản đồ và khu vực là P1, T-13, vẫn trả 501).
 
-from typing import Annotated
+Chỉ campaign `approved` được công khai (kiro.md §4 mục 6). Campaign không công khai trả 404
+`not_found`. Số đếm dưới 5 người báo cáo bị ẩn (kiro.md §4 mục 10).
+"""
 
-from fastapi import APIRouter, Path, Query
+from typing import Annotated, Final
 
-from app.core.errors import error_responses, not_implemented
+from fastapi import APIRouter, Depends, Path, Query
+
+from app.core.deps import get_campaign_repository
+from app.core.errors import AppError, error_responses, not_implemented
+from app.repositories.campaigns import PgCampaignRepository
 from app.schemas.ai_enums import AudienceGroup, ScenarioFamily
 from app.schemas.common import Page, Period
 from app.schemas.outbreaks import (
@@ -14,6 +20,7 @@ from app.schemas.outbreaks import (
     RegionCampaigns,
     RegionStats,
 )
+from app.services.outbreaks import to_campaign_detail, to_list_item
 
 router = APIRouter(tags=["outbreaks"])
 
@@ -23,21 +30,39 @@ GroupQuery = Annotated[AudienceGroup | None, Query()]
 PageQuery = Annotated[int, Query(ge=1)]
 PageSizeQuery = Annotated[int, Query(ge=1, le=100)]
 CodePath = Annotated[str, Path()]
+CampaignIdPath = Annotated[str, Path(min_length=1, max_length=100)]
+RepositoryDep = Annotated[PgCampaignRepository, Depends(get_campaign_repository)]
+
+_DEFAULT_PERIOD: Final = "30d"
+_NOT_FOUND_MESSAGE: Final = "Không tìm thấy chiến dịch."
 
 
 @router.get(
     "/api/outbreaks",
     response_model=Page[OutbreakListItem],
-    responses=error_responses(404, 422, 501),
+    responses=error_responses(404, 422, 503),
 )
 async def list_outbreaks(
-    period: PeriodQuery = "30d",
+    repository: RepositoryDep,
+    period: PeriodQuery = _DEFAULT_PERIOD,
     scenario: ScenarioQuery = None,
     group: GroupQuery = None,
     page: PageQuery = 1,
     page_size: PageSizeQuery = 20,
 ) -> Page[OutbreakListItem]:
-    raise not_implemented()
+    result = await repository.list_public(
+        period=period,
+        scenario=scenario,
+        group=group,
+        page=page,
+        page_size=page_size,
+    )
+    return Page[OutbreakListItem](
+        items=[to_list_item(campaign) for campaign in result.items],
+        total=result.total,
+        page=page,
+        page_size=page_size,
+    )
 
 
 @router.get(
@@ -46,7 +71,7 @@ async def list_outbreaks(
     responses=error_responses(404, 422, 501),
 )
 async def outbreak_map(
-    period: PeriodQuery = "30d",
+    period: PeriodQuery = _DEFAULT_PERIOD,
     scenario: ScenarioQuery = None,
     group: GroupQuery = None,
 ) -> MapResponse:
@@ -56,10 +81,13 @@ async def outbreak_map(
 @router.get(
     "/api/outbreaks/campaigns/{campaign_id}",
     response_model=CampaignDetail,
-    responses=error_responses(404, 422, 501),
+    responses=error_responses(404, 422, 503),
 )
-async def campaign_detail(campaign_id: CodePath) -> CampaignDetail:
-    raise not_implemented()
+async def campaign_detail(campaign_id: CampaignIdPath, repository: RepositoryDep) -> CampaignDetail:
+    record = await repository.get_public_detail(campaign_id, entity_limit=10)
+    if record is None:
+        raise AppError("not_found", _NOT_FOUND_MESSAGE, 404)
+    return to_campaign_detail(record)
 
 
 @router.get(
@@ -67,7 +95,7 @@ async def campaign_detail(campaign_id: CodePath) -> CampaignDetail:
     response_model=RegionStats,
     responses=error_responses(404, 422, 501),
 )
-async def region_stats(code: CodePath, period: PeriodQuery = "30d") -> RegionStats:
+async def region_stats(code: CodePath, period: PeriodQuery = _DEFAULT_PERIOD) -> RegionStats:
     raise not_implemented()
 
 
@@ -78,7 +106,7 @@ async def region_stats(code: CodePath, period: PeriodQuery = "30d") -> RegionSta
 )
 async def region_campaigns(
     code: CodePath,
-    period: PeriodQuery = "30d",
+    period: PeriodQuery = _DEFAULT_PERIOD,
     page: PageQuery = 1,
     page_size: PageSizeQuery = 20,
 ) -> RegionCampaigns:

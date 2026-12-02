@@ -128,5 +128,6 @@ def test_build_pipeline_rejects_unknown_mode(mode: str) -> None:
 
 
 def test_build_pipeline_real_never_returns_stub() -> None:
-    with pytest.raises(NotImplementedError, match="B-08"):
+    # B-08: real cần provider và entity_lookup. Thiếu thì ném ValueError, không trả stub.
+    with pytest.raises(ValueError, match="provider"):
         build_pipeline(mode="real", entity_lookup=None, campaigns=None)

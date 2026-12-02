@@ -4,10 +4,10 @@ Toàn bộ số liệu trong thư mục này là **dữ liệu giả lập**. Kh
 
 ## Trạng thái
 
-Chưa có `region_stats.sample.json`. Việc sinh file đang bị chặn vì chưa có `data/sample/geo/regions.json`
-(danh sách mã tỉnh/thành do T-13 chốt, D8). Không tự tạo danh sách mã thay cho file đó.
+Đã có `region_stats.sample.json` (34 tỉnh/thành theo `data/sample/geo/regions.json`, kỳ `30d`, seed 1).
+File này sinh bằng script, không sửa tay. Khi `regions.json` đổi thì sinh lại.
 
-## Cách sinh khi đã có danh sách mã
+## Cách sinh
 
 Chạy từ thư mục gốc repo:
 
@@ -15,7 +15,7 @@ Chạy từ thư mục gốc repo:
 python eval/gen/generate_region_stats.py --regions data/sample/geo/regions.json --period 30d
 ```
 
-Đầu vào là mảng JSON `[{"code": "...", "name": "..."}]`. Đầu ra là mảng `RegionStats`
+Đầu vào là `regions.json` (`{"version": "1.0", "regions": [{"code": "...", "name": "...", ...}]}`). Đầu ra là mảng `RegionStats`
 (`docs/contracts/platform.md`).
 
 ## Quy tắc

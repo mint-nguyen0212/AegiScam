@@ -1,0 +1,7 @@
+{
+  "error": {
+    "code": "session_scope_mismatch",
+    "message": "Phiên trò chuyện này thuộc báo cáo hoặc chiến dịch khác.",
+    "details": null
+  }
+}

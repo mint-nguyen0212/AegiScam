@@ -1,50 +1,56 @@
 ---
 slug: vay-ung-tien
-title: Vay tiền online: phí trước và bẫy kép
+title: Vay tiền online: phí trước, lỗi tài khoản và bẫy kép
 scenario_family: loan_scam
-summary: Quảng cáo vay không thế chấp rồi yêu cầu chuyển trước phí hồ sơ hoặc phí giải ngân, sau đó nhắm vào người đã mất tiền.
+summary: Quảng cáo vay nhanh không thế chấp rồi đòi phí giải ngân, dựng lỗi sai số tài khoản để ép nạp ký quỹ, và tiếp tục giăng bẫy kép giả danh chuyên gia thu hồi tiền.
 is_sample: true
 ---
 
 ## Kịch bản thường gặp
 
-Quảng cáo cho vay nhanh, không thế chấp, duyệt hồ sơ trong vài phút xuất hiện trên mạng xã hội. Sau khi bạn đăng ký, người "tư vấn" chuyển sang nhắn tin riêng. Hồ sơ được báo là đã duyệt, nhưng bạn phải chuyển trước một loại phí, như phí hồ sơ, phí bảo hiểm khoản vay hoặc phí giải ngân. Nếu bạn chuyển tiền, họ tạo thêm một lỗi và yêu cầu nạp tiếp.
+Kẻ gian chạy quảng cáo video ngắn trên Facebook, TikTok với lời mời cho vay tiêu dùng siêu tốc, không thế chấp, không thẩm định, lãi suất thấp và giải ngân trong vài phút. Khi bạn để lại thông tin, người tự xưng "chuyên viên tín dụng" sẽ kết bạn Zalo, gửi hợp đồng điện tử có con dấu giả và thông báo hồ sơ đã được phê duyệt.
 
-Bẫy kép: sau khi mất tiền, bạn được một người tự xưng là chuyên viên hỗ trợ "lấy lại tiền" hoặc "gỡ nợ" liên hệ. Thường đó là cùng một nhóm lừa đảo.
+Tuy nhiên, trước khi giải ngân, đối tượng yêu cầu bạn chuyển trước phí hồ sơ, phí bảo hiểm khoản vay hoặc tiền chứng minh khả năng trả nợ vào tài khoản cá nhân. Một chiêu thức rất phổ biến là **bẫy lỗi chuyển khoản**: kẻ gian thông báo bạn nhập sai một chữ số tài khoản nhận tiền khiến khoản vay bị hệ thống "đóng băng", buộc bạn phải nạp thêm tiền ký quỹ sửa lỗi và đe dọa nếu hủy hồ sơ sẽ bị phạt hợp đồng hoặc ghi nợ xấu CIC.
+
+**Bẫy kép sau khi mất tiền:** Nhiều nạn nhân sau khi bị lừa tiếp tục gặp quảng cáo hoặc tin nhắn từ người tự xưng "luật sư an ninh mạng", "chuyên gia tài chính" cam kết thu hồi 100% tiền bị lừa vay online nếu đóng trước phí mở hồ sơ kỹ thuật. Thực chất đây thường là cùng một đường dây lừa đảo nhắm lại nạn nhân lần hai.
 
 Tin nhắn mẫu (giả lập):
 
-> "Hồ sơ của bạn đã duyệt, hạn mức 50 triệu đồng. Vui lòng chuyển 1.500.000 đồng phí giải ngân vào tài khoản 999900000333 để nhận tiền trong 5 phút."
+> "B ơi hợp đồng vay 50tr của b duyệt xong rồi mà hệ thống báo b nhập sai 1 số tài khoản nhận tiền nên khoản vay bị đóng băng rồi. B ck 3.000.000đ ký quỹ sửa lỗi vào stk 999920018834 (nd: MOKHOA-HD) để kỹ thuật mở khóa giải ngân 53tr về luôn trong 10p nhé, hủy ngang là vẫn bị tính phí hợp đồng với báo nợ xấu CIC đó b."
 
 ## Dấu hiệu nhận biết
 
-- Cho vay không thế chấp, duyệt nhanh, lãi suất thấp bất thường.
-- Chuyển từ mạng xã hội sang nhắn tin riêng hoặc ứng dụng chat.
-- Yêu cầu chuyển trước phí hồ sơ, phí bảo hiểm hoặc phí giải ngân vào tài khoản cá nhân.
-- Báo lỗi thông tin nhận tiền rồi yêu cầu nạp thêm.
-- Ứng dụng vay đòi quyền đọc danh bạ, tin nhắn hoặc ảnh không liên quan đến khoản vay.
-- Đe dọa gửi thông tin cho người thân nếu không trả tiền.
+- Quảng cáo vay nhanh không thế chấp, duyệt hồ sơ dễ dàng bất thường rồi chuyển sang trao đổi riêng qua Zalo, Telegram.
+- Yêu cầu người vay chuyển trước phí hồ sơ, phí bảo hiểm khoản vay hoặc tiền ký quỹ vào tài khoản cá nhân trước khi nhận được tiền vay.
+- Báo lỗi sai thông tin nhận giải ngân, đóng băng khoản vay và đe dọa tính nợ xấu CIC hoặc kiện tụng nếu dừng giao dịch.
+- Yêu cầu gửi ảnh hai mặt CCCD qua tin nhắn cá nhân hoặc cài ứng dụng vay ngoài kho chính thức đòi quyền truy cập danh bạ, tin nhắn, thư viện ảnh (nguy cơ bị quấy rối, khủng bố tinh thần người thân).
+- Xuất hiện tài khoản lạ tự xưng luật sư, chuyên gia thu hồi vốn hứa lấy lại tiền đã mất với điều kiện đóng phí trước.
 
 ## Checklist trước khi vay
 
-- Đơn vị cho vay có giấy phép hoạt động không? Kiểm tra trên trang của cơ quan quản lý.
-- Hợp đồng vay có ghi rõ lãi suất, phí, lịch trả và bên cho vay không?
-- Có yêu cầu chuyển tiền trước khi giải ngân không? Nếu có, dừng lại.
-- Ứng dụng có xin quyền vượt quá nhu cầu của khoản vay không?
+- Tổ chức cho vay có nằm trong danh sách ngân hàng, công ty tài chính được Ngân hàng Nhà nước cấp phép không?
+- Có bất kỳ yêu cầu chuyển tiền trước khi giải ngân vào tài khoản cá nhân nào không? Nếu có, hãy dừng lại ngay.
+- Hợp đồng vay có ghi rõ tên pháp nhân, lãi suất thực tế, tổng chi phí và lịch trả nợ minh bạch không?
+- Ứng dụng vay có yêu cầu quyền đọc danh bạ, ảnh hoặc tin nhắn không cần thiết cho việc thẩm định không?
 
 ## Cách xác minh
 
-1. Chỉ đăng ký qua trang hoặc ứng dụng chính thức của tổ chức tín dụng hoặc công ty tài chính được cấp phép.
-2. Gọi số tổng đài công bố trên trang chính thức để hỏi về hồ sơ. Không dùng số trong tin nhắn.
-3. Kiểm tra số tài khoản và số điện thoại tại [Tra cứu](/tra-cuu). Không có báo cáo không có nghĩa là an toàn.
-4. Gửi nội dung nghi ngờ vào [Phân tích](/phan-tich) để nhận gợi ý ban đầu.
+1. Chỉ đăng ký vay trực tiếp qua ứng dụng hoặc website chính thức của ngân hàng, công ty tài chính được cấp phép.
+2. Gọi số tổng đài công bố trên trang chính thức của tổ chức tín dụng để kiểm tra thông tin hồ sơ; không dùng số điện thoại trong tin nhắn quảng cáo.
+3. Kiểm tra số tài khoản nhận phí và số điện thoại tư vấn tại [Tra cứu](/tra-cuu). Không có báo cáo không có nghĩa là an toàn.
+4. Gửi đoạn chat hoặc ảnh hợp đồng nghi ngờ vào [Phân tích](/phan-tich) để nhận cảnh báo ban đầu.
 
 ## Nếu bạn đã chuyển phí
 
-1. Ngừng chuyển thêm tiền. Mọi yêu cầu nạp thêm để "hoàn tất" hồ sơ thường là lừa đảo.
-2. Liên hệ ngân hàng để yêu cầu tạm khóa giao dịch nếu còn kịp.
-3. Gỡ ứng dụng vay lạ, đổi mật khẩu và kiểm tra các quyền đã cấp.
-4. Giữ lại đoạn chat, biên lai, số tài khoản và trình báo cơ quan công an nơi bạn cư trú.
-5. Cảnh giác với người tự xưng hỗ trợ lấy lại tiền. Nếu cần hỗ trợ, hãy tự liên hệ qua kênh chính thức.
+1. Ngừng chuyển thêm tiền ngay lập tức; mọi yêu cầu nạp thêm để "sửa sai số tài khoản" hay "mở khóa giải ngân" đều là lừa đảo.
+2. Liên hệ tổng đài ngân hàng qua số chính thức để thông báo giao dịch và kiểm tra hướng hỗ trợ.
+3. Nếu đã cài ứng dụng vay lạ, gỡ ứng dụng, thu hồi các quyền đã cấp và đổi mật khẩu các tài khoản quan trọng.
+4. Lưu lại đoạn chat, ảnh hợp đồng giả, biên lai chuyển khoản và trình báo tại cơ quan công an nơi cư trú hoặc qua ứng dụng VNeID.
+5. Cảnh giác tuyệt đối với mọi lời mời "thu hồi tiền bị lừa đảo" có thu phí trước trên mạng xã hội.
+
+## Nguồn tham khảo
+
+- Công an tỉnh Lâm Đồng — Cảnh báo thủ đoạn lừa đảo vay tiền online trên mạng xã hội và chiêu báo sai số tài khoản (04/2026).
+- Công an TP. Cần Thơ — Cảnh giác "bẫy kép" lừa đảo vay tiền online và mạo danh chuyên gia hỗ trợ tài chính thu hồi tiền (11/2026).
 
 Nội dung giáo dục. Ví dụ, số tài khoản và số tiền trong bài là dữ liệu mẫu giả lập.

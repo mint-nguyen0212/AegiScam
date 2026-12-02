@@ -35,3 +35,6 @@ Thumbs.db
 
 # --- Kết quả tạm của eval ---
 eval/results/*.tmp
+
+# Ảnh chụp, snapshot và log của Playwright MCP khi kiểm tra giao diện
+.playwright-mcp/
