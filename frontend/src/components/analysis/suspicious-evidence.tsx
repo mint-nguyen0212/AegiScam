@@ -2,6 +2,7 @@ import { Quote } from "lucide-react";
 
 import { Card } from "@/components/ui/layout";
 
+import { textEvidenceAnchorId } from "./anchors";
 import {
   buildSegments,
   collectEvidenceTexts,
@@ -59,7 +60,11 @@ export function SuspiciousEvidence({ report, spans }: { report: ReportResponse; 
       </div>
 
       {highlighted.map((source) => (
-        <figure key={source.id} className="space-y-2 rounded-control border border-line bg-surface-raised/60 p-4">
+        <figure
+          key={source.id}
+          id={textEvidenceAnchorId(source.id)}
+          className="scroll-mt-24 space-y-2 rounded-control border border-line bg-surface-raised/60 p-4"
+        >
           <figcaption className="text-caption font-semibold text-subtle">{sourceLabel(source)}</figcaption>
           <HighlightedText source={source} ranges={ranges.get(source.id)} />
           {source.quality === "low" ? (

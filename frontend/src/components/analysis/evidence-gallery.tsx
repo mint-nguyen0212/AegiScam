@@ -5,6 +5,8 @@ import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/layout";
 import type { Schemas } from "@/services/api";
 
+import { imageEvidenceAnchorId } from "./anchors";
+
 type EvidenceView = Schemas["EvidenceView"];
 
 function Thumbnail({ evidence, number, onRefresh }: { evidence: EvidenceView; number: number; onRefresh?: () => void }) {
@@ -54,7 +56,7 @@ export function EvidenceGallery({ evidences, onRefresh }: { evidences: readonly 
       <h2 className="text-card font-semibold">Ảnh đã gửi ({images.length})</h2>
       <ul className="grid grid-cols-3 gap-2 lg:grid-cols-2">
         {images.map((evidence, index) => (
-          <li key={evidence.evidence_id}>
+          <li key={evidence.evidence_id} id={imageEvidenceAnchorId(evidence.evidence_id)} className="scroll-mt-24">
             <Thumbnail evidence={evidence} number={index + 1} onRefresh={onRefresh} />
           </li>
         ))}

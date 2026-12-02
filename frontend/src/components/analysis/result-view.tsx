@@ -1,11 +1,14 @@
 import { ShieldCheck } from "lucide-react";
 import type { ReactNode } from "react";
 
+import { AssistantSection } from "@/components/assistant/assistant-section";
+import { ContributeSection } from "@/components/contribute/contribute-section";
 import { Disclaimer, StubBanner } from "@/components/feedback/notices";
 import { RiskBadge } from "@/components/feedback/badges";
 import { Card } from "@/components/ui/layout";
 import type { Schemas } from "@/services/api";
 
+import { RESULT_SUMMARY_ID } from "./anchors";
 import { CampaignSection } from "./campaign-section";
 import { EditDraftLink } from "./edit-draft-link";
 import { EntitySection } from "./entity-section";
@@ -83,13 +86,16 @@ export function ResultView({ report, onRefresh }: { report: ReportResponse; onRe
   const actions = result.requested_actions ?? [];
   const tactics = result.psychological_tactics ?? [];
   const created = new Date(report.created_at);
+  // T-12: Trợ lý và Đóng góp chỉ có nghĩa với kết quả thật. Kết quả mô phỏng (stub) không có nút giả.
+  const showFollowUp = report.status === "completed" && result.model_info.is_stub === false;
 
   return (
+    <>
     <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_320px]">
       <div className="min-w-0 space-y-6">
         <StubBanner isStub={result.model_info.is_stub} />
 
-        <Card className="space-y-4">
+        <Card id={RESULT_SUMMARY_ID} className="scroll-mt-24 space-y-4">
           <div className="flex flex-wrap items-center gap-2">
             <AnalysisStatusBadge status={result.analysis_status} />
             <RiskBadge level={result.risk_level} />
@@ -152,5 +158,14 @@ export function ResultView({ report, onRefresh }: { report: ReportResponse; onRe
         </Card>
       </aside>
     </div>
+    {showFollowUp ? (
+      <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_320px]">
+        <div className="min-w-0 space-y-6">
+          <AssistantSection key={report.report_id} report={report} />
+          <ContributeSection key={`contribute-${report.report_id}`} reportId={report.report_id} />
+        </div>
+      </div>
+    ) : null}
+    </>
   );
 }
