@@ -14,12 +14,6 @@ function Placeholder({ eyebrow, title, feature, task }: { eyebrow: string; title
   );
 }
 
-export const AnalyzePage = () => (
-  <Placeholder eyebrow="Phân tích" title="Phân tích bằng chứng" feature="nhập bằng chứng" task="T-08" />
-);
-export const ReportPage = () => (
-  <Placeholder eyebrow="Phân tích" title="Kết quả phân tích" feature="kết quả phân tích" task="T-08" />
-);
 export const LookupPage = () => (
   <Placeholder eyebrow="Tra cứu" title="Tra cứu Blocklist" feature="tra cứu Blocklist" task="T-09" />
 );

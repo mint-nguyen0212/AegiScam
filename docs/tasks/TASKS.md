@@ -721,9 +721,9 @@ Các task T-07, T-08, T-09, T-11 và phần giao diện của T-12, T-13 chưa �
 - Render 4 trạng thái + legit (D1: `insufficient_evidence` + `risk_level=low` + `none_detected` hiển thị thông điệp "không thấy dấu hiệu rõ ràng"); `StubBanner` chỉ khi `is_stub`; spans được tô sáng; nhãn Blocklist hiển thị.
 
 **Tiêu chí hoàn thành**
-- [ ] `lint`, `typecheck`, `test -- --run`, `build` xanh.
-- [ ] Với backend `AI_MODE=stub` (T-05): gửi text + 3 ảnh, thấy kết quả với `StubBanner`. Ảnh chụp đính kèm PR.
-- [ ] Cuối 29/11 (cổng G1) nếu B-08 đã merge: gửi nội dung thật và thấy kết quả thật (không có `StubBanner`).
+- [x] `lint`, `typecheck`, `test -- --run`, `build` xanh.
+- [x] Với backend `AI_MODE=stub` (T-05): gửi text + 3 ảnh, thấy kết quả với `StubBanner`. (02/12/2026: chạy qua giao diện với backend local và DB Supabase, 3 ảnh tải được từ signed URL. Ảnh chụp lưu cục bộ ở `.playwright-mcp/verify/`, không commit.)
+- [x] Cuối 29/11 (cổng G1) nếu B-08 đã merge: gửi nội dung thật và thấy kết quả thật (không có `StubBanner`). (02/12/2026, `AI_MODE=real`: mẫu dev `multi-003` với 3 ảnh trả `known_campaign`, 3 đoạn tô sáng, 2 entity `reported`. Mẫu test `variant-009`, `blrep-010`, `blmiss-010` chạy đúng trên giao diện. Đúng 3 mẫu, chưa phải số liệu độ chính xác; số liệu cả tập thuộc B-13.)
 - [ ] PR merge vào `dev`.
 
 **Bàn giao:** luồng Phân tích cho B-08 (kiểm thử e2e), T-12 (thêm Assistant/Đóng góp).

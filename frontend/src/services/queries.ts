@@ -55,14 +55,19 @@ export function useAnalyze() {
   });
 }
 
-export function useReport(reportId: string | undefined) {
+/** `poll=false` dừng việc poll (màn hình đã bỏ cuộc sau 120 giây, D5). Mặc định poll khi còn `processing`. */
+export function useReport(reportId: string | undefined, options: { poll?: boolean } = {}) {
+  const { poll = true } = options;
   return useQuery<ReportResponse, ApiError>({
     queryKey: queryKeys.report(reportId ?? ""),
     queryFn: ({ signal }) =>
       apiRequest<ReportResponse>(`/api/reports/${encodeURIComponent(reportId ?? "")}`, { signal }),
     enabled: Boolean(reportId),
+    // `dataUpdateCount` đã là 1 sau lần tải đầu, nên trừ 1 để lần poll đầu tiên đúng 1,5 giây.
     refetchInterval: (query) =>
-      query.state.data?.status === "processing" ? reportPollInterval(query.state.dataUpdateCount) : false,
+      poll && query.state.data?.status === "processing"
+        ? reportPollInterval(Math.max(0, query.state.dataUpdateCount - 1))
+        : false,
     retry: false,
   });
 }
