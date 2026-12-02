@@ -143,7 +143,7 @@ export function ResultView({ report, onRefresh }: { report: ReportResponse; onRe
           <p className="text-body-sm text-muted">
             Thiếu ảnh hoặc muốn thêm nội dung? Bạn có thể chỉnh lại và phân tích lại. Kết quả mới là một báo cáo mới.
           </p>
-          <EditDraftLink variant="secondary" className="w-full whitespace-normal">
+          <EditDraftLink variant="secondary" className="h-auto min-h-10 w-full py-2 text-center whitespace-normal">
             Chỉnh bằng chứng và phân tích lại
           </EditDraftLink>
           <p className="text-caption text-subtle">

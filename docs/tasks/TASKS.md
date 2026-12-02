@@ -721,7 +721,7 @@ Các task T-07, T-08, T-09, T-11 và phần giao diện của T-12, T-13 chưa �
 - Render 4 trạng thái + legit (D1: `insufficient_evidence` + `risk_level=low` + `none_detected` hiển thị thông điệp "không thấy dấu hiệu rõ ràng"); `StubBanner` chỉ khi `is_stub`; spans được tô sáng; nhãn Blocklist hiển thị.
 
 **Tiêu chí hoàn thành**
-- [ ] `lint`, `typecheck`, `test -- --run`, `build` xanh.
+- [x] `lint`, `typecheck`, `test -- --run`, `build` xanh.
 - [ ] Với backend `AI_MODE=stub` (T-05): gửi text + 3 ảnh, thấy kết quả với `StubBanner`. Ảnh chụp đính kèm PR.
 - [ ] Cuối 29/11 (cổng G1) nếu B-08 đã merge: gửi nội dung thật và thấy kết quả thật (không có `StubBanner`).
 - [ ] PR merge vào `dev`.
