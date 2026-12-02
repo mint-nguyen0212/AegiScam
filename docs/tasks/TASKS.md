@@ -1,4 +1,4 @@
-# Task AegiScam (gộp)
+﻿# Task AegiScam (gộp)
 
 File này thay thế `BRO_TASKS.md` và `TEAMMATE_TASKS.md`. Hai file cũ giữ lại con trỏ về đây. ID `B-xx` và `T-xx` không đổi, để tham chiếu trong PR và tài liệu cũ vẫn đúng.
 
