@@ -769,7 +769,7 @@ Các task T-07, T-08, T-09, T-11 và phần giao diện của T-12, T-13 chưa �
 
 **Tiêu chí hoàn thành**
 - [x] `lint`, `typecheck`, `test`, `build` xanh.
-- [ ] Với backend T-10 đã seed: mở danh sách và chi tiết campaign (ảnh chụp vào PR).
+- [x] Với backend T-10 đã seed: mở danh sách và chi tiết campaign (ảnh chụp vào PR). (02/12/2026: backend local và DB đã seed 8 campaign, danh sách 8 thẻ, lọc 7d còn 3, chi tiết `ho-tro-hoan-tien-gia` có timeline 3 mốc và 3 thực thể, id lạ hiện "Không tìm thấy". Ảnh chụp lưu cục bộ ở `.playwright-mcp/verify/`, không commit.)
 - [ ] PR merge vào `dev`.
 
 ---
