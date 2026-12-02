@@ -768,7 +768,7 @@ Các task T-07, T-08, T-09, T-11 và phần giao diện của T-12, T-13 chưa �
 - Lọc gọi đúng tham số; `count_hidden` hiển thị đúng thông điệp; badge "Dữ liệu mẫu"; chi tiết 404 hiển thị trạng thái không tìm thấy.
 
 **Tiêu chí hoàn thành**
-- [ ] `lint`, `typecheck`, `test`, `build` xanh.
+- [x] `lint`, `typecheck`, `test`, `build` xanh.
 - [ ] Với backend T-10 đã seed: mở danh sách và chi tiết campaign (ảnh chụp vào PR).
 - [ ] PR merge vào `dev`.
 

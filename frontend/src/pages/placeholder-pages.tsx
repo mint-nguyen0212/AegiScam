@@ -14,12 +14,6 @@ function Placeholder({ eyebrow, title, feature, task }: { eyebrow: string; title
   );
 }
 
-export const OutbreaksPage = () => (
-  <Placeholder eyebrow="Ổ dịch" title="Ổ dịch lừa đảo" feature="danh sách ổ dịch" task="T-11" />
-);
-export const CampaignPage = () => (
-  <Placeholder eyebrow="Ổ dịch" title="Chi tiết chiến dịch" feature="chi tiết chiến dịch" task="T-11" />
-);
 export const OutbreakMapPage = () => (
   <Placeholder eyebrow="Ổ dịch" title="Bản đồ ổ dịch" feature="bản đồ ổ dịch" task="T-13" />
 );
