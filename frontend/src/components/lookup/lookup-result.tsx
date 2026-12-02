@@ -49,11 +49,11 @@ function ValueLine({ type, data }: { type: LookupType; data: BlocklistLookupResp
     <div>
       <p className="text-caption font-semibold text-muted">{config.resultLabel}</p>
       <p className="mt-1">
-        <code className="font-mono text-card font-semibold break-all text-fg">{data.display_value}</code>
+        <code className="font-sans text-card font-semibold break-all text-fg">{data.display_value}</code>
       </p>
       {data.normalized_value !== data.display_value ? (
         <p className="mt-1 text-caption text-subtle">
-          Giá trị đã chuẩn hóa để so khớp: <code className="font-mono break-all">{data.normalized_value}</code>
+          Giá trị đã chuẩn hóa để so khớp: <code className="font-sans break-all">{data.normalized_value}</code>
         </p>
       ) : null}
     </div>

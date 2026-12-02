@@ -77,7 +77,7 @@ export function LookupForm({ type, value, error, busy, onTypeChange, onValueChan
             aria-invalid={error ? true : undefined}
             aria-describedby={error ? `${errorId} ${helpId}` : helpId}
             className={cn(
-              "h-12 min-w-0 flex-1 rounded-control border bg-surface px-4 text-body text-fg",
+              "h-12 w-full min-w-0 shrink-0 rounded-control sm:flex-1 sm:shrink border bg-surface px-4 text-body text-fg",
               "placeholder:text-subtle focus-visible:outline-2 focus-visible:outline-offset-2",
               error ? "border-risk-high" : "border-line-strong",
             )}

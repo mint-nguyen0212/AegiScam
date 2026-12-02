@@ -746,7 +746,7 @@ Các task T-07, T-08, T-09, T-11 và phần giao diện của T-12, T-13 chưa �
 - Validate client từng loại; render đủ 3 trạng thái; disclaimer luôn có ở `no_report_found`; lỗi 422 hiển thị đúng; URL nhập không trở thành liên kết.
 
 **Tiêu chí hoàn thành**
-- [ ] `lint`, `typecheck`, `test`, `build` xanh.
+- [x] `lint`, `typecheck`, `test`, `build` xanh.
 - [ ] Với backend T-06 đã seed: tra được cả 3 trạng thái (ảnh chụp vào PR).
 - [ ] PR merge vào `dev`.
 
