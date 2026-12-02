@@ -436,13 +436,28 @@ export interface components {
             /** Is Grounded */
             is_grounded: boolean;
         };
-        /** ContributeRequest */
+        /**
+         * ContributeRequest
+         * @description Yêu cầu đóng góp.
+         *
+         *     `stats_consent` là lựa chọn riêng: cho phép dùng bản ghi vào thống kê tổng hợp công khai
+         *     (k ≥ 5).
+         *     `reporter_token` là UUID ngẫu nhiên do trình duyệt tạo khi người dùng đồng ý; server chỉ lưu
+         *     băm của nó (D12), dùng để đếm số người báo cáo khác nhau.
+         */
         ContributeRequest: {
             /** Consent */
             consent: boolean;
             /** Region Code */
             region_code?: string | null;
             audience_group?: components["schemas"]["AudienceGroup"] | null;
+            /**
+             * Stats Consent
+             * @default false
+             */
+            stats_consent: boolean;
+            /** Reporter Token */
+            reporter_token?: string | null;
         };
         /** ContributeResponse */
         ContributeResponse: {
@@ -539,22 +554,31 @@ export interface components {
             /** Summary */
             summary: string;
         };
-        /** MapRegion */
+        /**
+         * MapRegion
+         * @description Một tỉnh/thành trên bản đồ của MỘT chiến dịch.
+         *
+         *     `reporter_count` là số người báo cáo khác nhau (ước tính theo thiết bị).
+         */
         MapRegion: {
             /** Code */
             code: string;
             /** Name */
             name: string;
-            /** Count */
-            count?: number | null;
+            /** Reporter Count */
+            reporter_count?: number | null;
             /** Count Hidden */
             count_hidden: boolean;
         };
         /**
          * MapResponse
-         * @description Phản hồi của GET /api/outbreaks/map (P1).
+         * @description Phản hồi của GET /api/outbreaks/map?campaign_id=&period= (P1). Luôn trả đủ 34 tỉnh/thành.
          */
         MapResponse: {
+            /** Campaign Id */
+            campaign_id: string;
+            /** Campaign Title */
+            campaign_title: string;
             /**
              * Period
              * @enum {string}
@@ -562,6 +586,8 @@ export interface components {
             period: "7d" | "30d" | "90d" | "all";
             /** Regions */
             regions: components["schemas"]["MapRegion"][];
+            /** Is Sample */
+            is_sample: boolean;
             /** Note */
             note: string;
         };
@@ -645,22 +671,32 @@ export interface components {
         };
         /**
          * RegionStats
-         * @description Phản hồi của GET /api/outbreaks/regions/{code} (P1).
+         * @description Phản hồi của GET /api/outbreaks/regions/{code}?campaign_id=&period= (P1).
+         *
+         *     Khi `count_hidden=true` thì `reporter_count`, `report_total`, `last_reported_on` đều là null.
          */
         RegionStats: {
             /** Code */
             code: string;
             /** Name */
             name: string;
+            /** Campaign Id */
+            campaign_id: string;
             /**
              * Period
              * @enum {string}
              */
             period: "7d" | "30d" | "90d" | "all";
-            /** Report Count */
-            report_count?: number | null;
+            /** Reporter Count */
+            reporter_count?: number | null;
+            /** Report Total */
+            report_total?: number | null;
+            /** Last Reported On */
+            last_reported_on?: string | null;
             /** Count Hidden */
             count_hidden: boolean;
+            /** Is Sample */
+            is_sample: boolean;
             /** Note */
             note: string;
         };
@@ -1051,10 +1087,9 @@ export interface operations {
     };
     outbreak_map_api_outbreaks_map_get: {
         parameters: {
-            query?: {
+            query: {
+                campaign_id: string;
                 period?: "7d" | "30d" | "90d" | "all";
-                scenario?: components["schemas"]["ScenarioFamily"] | null;
-                group?: components["schemas"]["AudienceGroup"] | null;
             };
             header?: never;
             path?: never;
@@ -1151,7 +1186,8 @@ export interface operations {
     };
     region_stats_api_outbreaks_regions__code__get: {
         parameters: {
-            query?: {
+            query: {
+                campaign_id: string;
                 period?: "7d" | "30d" | "90d" | "all";
             };
             header?: never;

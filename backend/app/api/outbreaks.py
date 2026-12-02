@@ -31,6 +31,7 @@ PageQuery = Annotated[int, Query(ge=1)]
 PageSizeQuery = Annotated[int, Query(ge=1, le=100)]
 CodePath = Annotated[str, Path()]
 CampaignIdPath = Annotated[str, Path(min_length=1, max_length=100)]
+CampaignIdQuery = Annotated[str, Query(min_length=1, max_length=100)]
 RepositoryDep = Annotated[PgCampaignRepository, Depends(get_campaign_repository)]
 
 _DEFAULT_PERIOD: Final = "30d"
@@ -71,9 +72,8 @@ async def list_outbreaks(
     responses=error_responses(404, 422, 501),
 )
 async def outbreak_map(
+    campaign_id: CampaignIdQuery,
     period: PeriodQuery = _DEFAULT_PERIOD,
-    scenario: ScenarioQuery = None,
-    group: GroupQuery = None,
 ) -> MapResponse:
     raise not_implemented()
 
@@ -95,7 +95,11 @@ async def campaign_detail(campaign_id: CampaignIdPath, repository: RepositoryDep
     response_model=RegionStats,
     responses=error_responses(404, 422, 501),
 )
-async def region_stats(code: CodePath, period: PeriodQuery = _DEFAULT_PERIOD) -> RegionStats:
+async def region_stats(
+    code: CodePath,
+    campaign_id: CampaignIdQuery,
+    period: PeriodQuery = _DEFAULT_PERIOD,
+) -> RegionStats:
     raise not_implemented()
 
 

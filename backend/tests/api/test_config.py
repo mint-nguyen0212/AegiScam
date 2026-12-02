@@ -14,6 +14,8 @@ _ENV_KEYS = (
     "SUPABASE_STORAGE_BUCKET",
     "SIGNED_URL_TTL_SECONDS",
     "CORS_ORIGINS",
+    "OUTBREAK_STATS_SOURCE",
+    "REPORTER_HASH_PEPPER",
 )
 
 
@@ -30,6 +32,14 @@ def test_defaults_are_safe() -> None:
     assert settings.SUPABASE_STORAGE_BUCKET == "evidence"
     assert settings.SIGNED_URL_TTL_SECONDS == 300
     assert settings.cors_origin_list == ["http://localhost:5173"]
+    assert settings.OUTBREAK_STATS_SOURCE == "sample"
+    assert settings.REPORTER_HASH_PEPPER is None
+
+
+def test_outbreak_stats_source_rejects_unknown_value(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setenv("OUTBREAK_STATS_SOURCE", "mixed")
+    with pytest.raises(ValidationError):
+        Settings(_env_file=None)
 
 
 def test_blank_values_from_env_example_become_none(monkeypatch: pytest.MonkeyPatch) -> None:

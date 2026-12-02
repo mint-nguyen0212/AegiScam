@@ -119,7 +119,7 @@ describe("Đóng góp ẩn danh: luồng đồng ý", () => {
     expect(status).toHaveTextContent(
       "Đã tiếp nhận đóng góp. Dữ liệu chưa được xác minh và chưa dùng cho thống kê công khai.",
     );
-    expect(bodies).toEqual([{ consent: true, region_code: "01", audience_group: "jobseeker" }]);
+    expect(bodies).toEqual([{ consent: true, region_code: "01", audience_group: "jobseeker", stats_consent: false }]);
     // Không cho gửi lần hai: form và hai nút biến mất.
     expect(screen.queryByRole("button", { name: "Gửi đóng góp" })).not.toBeInTheDocument();
     expect(screen.queryByRole("button", AGREE)).not.toBeInTheDocument();
@@ -132,7 +132,7 @@ describe("Đóng góp ẩn danh: luồng đồng ý", () => {
     await u.click(screen.getByRole("button", AGREE));
     await u.click(screen.getByRole("button", { name: "Gửi đóng góp" }));
     await screen.findByText(/Đã tiếp nhận đóng góp/);
-    expect(bodies).toEqual([{ consent: true, region_code: null, audience_group: null }]);
+    expect(bodies).toEqual([{ consent: true, region_code: null, audience_group: null, stats_consent: false }]);
   });
 
   it("409 already_contributed: báo đã đóng góp trước đó, không phải lỗi nặng", async () => {
@@ -194,7 +194,7 @@ describe("Đóng góp ẩn danh: luồng đồng ý", () => {
     await u.click(within(alert).getByRole("button", { name: "Thử lại" }));
 
     expect(await screen.findByText(/Đã tiếp nhận đóng góp/)).toBeInTheDocument();
-    expect(bodies.at(-1)).toEqual({ consent: true, region_code: null, audience_group: "student" });
+    expect(bodies.at(-1)).toEqual({ consent: true, region_code: null, audience_group: "student", stats_consent: false });
   });
 
   it("5xx: hiện lỗi kèm Thử lại, vẫn giữ lựa chọn từ chối", async () => {
@@ -215,7 +215,7 @@ describe("Đóng góp ẩn danh: luồng từ chối", () => {
 
     const status = await screen.findByRole("status");
     expect(status).toHaveTextContent("Đã ghi nhận lựa chọn của bạn. Kết quả phân tích không bị ảnh hưởng.");
-    expect(bodies).toEqual([{ consent: false, region_code: null, audience_group: null }]);
+    expect(bodies).toEqual([{ consent: false, region_code: null, audience_group: null, stats_consent: false }]);
     expect(screen.queryByLabelText(/Tỉnh\/thành/)).not.toBeInTheDocument();
   });
 
@@ -228,7 +228,7 @@ describe("Đóng góp ẩn danh: luồng từ chối", () => {
     await u.click(screen.getByRole("button", DECLINE));
 
     await screen.findByText(/Đã ghi nhận lựa chọn của bạn/);
-    expect(bodies).toEqual([{ consent: false, region_code: null, audience_group: null }]);
+    expect(bodies).toEqual([{ consent: false, region_code: null, audience_group: null, stats_consent: false }]);
   });
 
   it("từ chối không ảnh hưởng kết quả đang xem", async () => {
@@ -254,6 +254,6 @@ describe("Đóng góp ẩn danh: luồng từ chối", () => {
     await u.click(within(alert).getByRole("button", { name: "Thử lại" }));
     await screen.findByText(/Đã ghi nhận lựa chọn của bạn/);
     await waitFor(() => expect(bodies).toHaveLength(2));
-    for (const body of bodies) expect(body).toEqual({ consent: false, region_code: null, audience_group: null });
+    for (const body of bodies) expect(body).toEqual({ consent: false, region_code: null, audience_group: null, stats_consent: false });
   });
 });

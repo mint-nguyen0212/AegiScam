@@ -136,7 +136,7 @@ Ràng buộc (validator):
 
 Đóng góp là tùy chọn. Từ chối không ảnh hưởng kết quả phân tích cá nhân (kiro.md §4 mục 3).
 
-**`ContributeRequest`**: `consent: bool`, `region_code: str | None`, `audience_group: AudienceGroup | None`.
+**`ContributeRequest`**: `consent: bool`, `region_code: str | None`, `audience_group: AudienceGroup | None`, `stats_consent: bool = false`, `reporter_token: str | None` (D12).
 
 **`ContributeResponse`**: `status: ContributionStatus`, `message: str`.
 
@@ -152,12 +152,17 @@ Ràng buộc (validator):
 | `scenario_family` | `ScenarioFamily` | |
 | `suspect_entities_normalized` | list[str] | Thực thể kẻ lừa đảo đã chuẩn hóa |
 | `created_at` | datetime | |
+| `campaign_id` | str \| None | Snapshot campaign `approved` khớp lúc đóng góp (D12) |
+| `reporter_hash` | str \| None | SHA-256 hex của `reporter_token`, không lưu token thô (D12) |
+| `stats_consent` | bool | Ô đồng ý riêng cho thống kê công khai |
+| `is_sample` | bool | Hàng dữ liệu mẫu (D9) |
 
 **`AggregateKey`** (khóa đếm người báo cáo khác nhau, ngưỡng k ≥ 5)
 
 | Field | Kiểu |
 |---|---|
 | `period` | `"7d" \| "30d" \| "90d" \| "all"` |
+| `campaign_id` | str \| None |
 | `scenario_family` | `ScenarioFamily` \| None |
 | `region_code` | str \| None |
 | `audience_group` | `AudienceGroup` \| None |
@@ -193,8 +198,9 @@ Teammate sở hữu các file `common`, `errors`, `reports`, `blocklist`, `outbr
 | `BlocklistLookupResponse` | `type`, `normalized_value`, `display_value`, `status: BlocklistStatus`, `report_count` (\| None), `first_reported_at`, `last_reported_at`, `related_campaign_ids`, `is_sample`, `disclaimer`, `recommendations` | `GET /api/blocklist/lookup`. Khi `no_report_found`, `disclaimer` bắt buộc nói "chưa có báo cáo không có nghĩa là an toàn" |
 | `OutbreakListItem` | `id`, `title`, `scenario_family`, `status`, `first_seen`, `last_seen`, `report_count` (\| None), `count_hidden: bool`, `audience_groups`, `is_sample` | Danh sách Ổ dịch |
 | `CampaignDetail` | Kế thừa `OutbreakListItem`, thêm `summary`, `psychological_tactics`, `indicators`, `timeline: [{date, event}]`, `sample_snippets_masked`, `related_entities` (tối đa 10), `variants`, `period_note` | `GET /api/outbreaks/campaigns/{id}` |
-| `MapResponse` | `period`, `regions: [{code, name, count (\| None), hidden: bool}]`, `note` | Bản đồ (P1) |
-| `RegionStats`, `RegionCampaigns` | Thống kê và danh sách campaign theo tỉnh/thành | P1 |
+| `MapResponse` | `campaign_id`, `campaign_title`, `period`, `regions: [{code, name, reporter_count (\| None), count_hidden: bool}]`, `is_sample`, `note` | Bản đồ theo một chiến dịch (P1, D12) |
+| `RegionStats` | `code`, `name`, `campaign_id`, `period`, `reporter_count`, `report_total`, `last_reported_on` (cả ba \| None), `count_hidden`, `is_sample`, `note` | P1, D12 |
+| `RegionCampaigns` | Danh sách campaign theo tỉnh/thành | P1, chưa cài (501) |
 | `KnowledgeTopicSummary` | `slug`, `title`, `scenario_family`, `summary` | Kiến thức (P1) |
 | `KnowledgeTopic` | Kế thừa summary, thêm `body_markdown`, `is_sample` | Kiến thức (P1) |
 
@@ -246,7 +252,7 @@ Database là Supabase PostgreSQL có pgvector. Khóa chính là `uuid` với `ge
 
 **`chat_messages`**: `id`, `session_id` (FK), `role`, `content`, `created_at`.
 
-**`contributions`**: `id`, `report_id` (unique, FK), `status` (`ContributionStatus`), `region_code` (null), `audience_group` (null), `masked_summary` (null), `scenario_family` (null), `suspect_entities` (jsonb), `created_at`. Chỉ mục trên `evidences(report_id)` và `extracted_entities(report_id)`.
+**`contributions`**: `id`, `report_id` (unique, FK), `status` (`ContributionStatus`), `region_code` (null), `audience_group` (null), `masked_summary` (null), `scenario_family` (null), `suspect_entities` (jsonb), `created_at`, và từ migration `202612021500`: `campaign_id` (FK `campaigns`, `ON DELETE SET NULL`, null), `reporter_hash` (null, CHECK 64 ký tự hex), `stats_consent` (mặc định `false`), `is_sample` (mặc định `false`). Chỉ mục có điều kiện `(campaign_id, region_code, created_at)` cho truy vấn tổng hợp (D12). Chỉ mục trên `evidences(report_id)` và `extracted_entities(report_id)`.
 
 ### 5.2 Bảng do Bro tạo (B-09)
 
@@ -281,4 +287,4 @@ Database là Supabase PostgreSQL có pgvector. Khóa chính là `uuid` với `ge
 4. **`BRO_TASKS.md` trên `dev` còn ghi embedding là Gemini** (bước 0 của B-06 và các chỗ liên quan). Đây là bản cũ. Quyết định hiện tại là Voyage `voyage-4-lite`, 1024 chiều (D3). PR #7 sửa phần này, nhưng chưa merge. Tài liệu này dùng Voyage.
 5. **`flags` và `limitations` là danh sách chuỗi tự do.** Nên chốt danh sách giá trị hợp lệ, ít nhất cho `matching_unavailable`, để UI xử lý đúng.
 6. **`SuspiciousSpan.text` và `ExtractedEntity` không được schema ép đã che PII.** Đây là trách nhiệm của pipeline (kiro.md §12).
-7. **Giữ bản ghi đóng góp sau khi report bị purge (chưa quyết).** `contributions.report_id` là `ON DELETE SET NULL`, nên bản ghi còn lại sau khi report bị xóa. Nội dung còn gồm tóm tắt đã che, tỉnh/thành, nhóm đối tượng và thực thể kẻ lừa đảo. Cần đánh giá nguy cơ nhận diện ngược khi tổ hợp hiếm, rồi mới quyết định giữ hay xóa. Chưa triển khai.
+7. **Giữ bản ghi đóng góp sau khi report bị purge (chưa quyết).** `contributions.report_id` là `ON DELETE SET NULL`, nên bản ghi còn lại sau khi report bị xóa. Nội dung còn gồm tóm tắt đã che, tỉnh/thành, nhóm đối tượng và thực thể kẻ lừa đảo. Cần đánh giá nguy cơ nhận diện ngược khi tổ hợp hiếm, rồi mới quyết định giữ hay xóa. Chưa triển khai. Lưu ý: `campaign_id`, `reporter_hash` và `stats_consent` nằm trong cùng bản ghi nên cũng còn lại sau purge; thống kê tổng hợp tiếp tục đếm các hàng này, vì vậy quyết định giữ hay xóa cũng ảnh hưởng số liệu bản đồ.

@@ -11,7 +11,12 @@ from pydantic_settings import BaseSettings, SettingsConfigDict
 
 BACKEND_DIR = Path(__file__).resolve().parents[2]
 
-_BLANK_AS_NONE_FIELDS = ("DATABASE_URL", "SUPABASE_URL", "SUPABASE_SERVICE_ROLE_KEY")
+_BLANK_AS_NONE_FIELDS = (
+    "DATABASE_URL",
+    "SUPABASE_URL",
+    "SUPABASE_SERVICE_ROLE_KEY",
+    "REPORTER_HASH_PEPPER",
+)
 
 
 class Settings(BaseSettings):
@@ -24,6 +29,11 @@ class Settings(BaseSettings):
     SUPABASE_SERVICE_ROLE_KEY: SecretStr | None = None
     SUPABASE_STORAGE_BUCKET: str = "evidence"
     SIGNED_URL_TTL_SECONDS: int = Field(default=300, ge=1)
+    # Nguồn thống kê bản đồ Ổ dịch (D12): "sample" chỉ đọc hàng is_sample=true, "live" chỉ đọc
+    # hàng thật. Không bao giờ trộn hai nguồn.
+    OUTBREAK_STATS_SOURCE: Literal["sample", "live"] = "sample"
+    # Muối tùy chọn khi băm reporter_token (SHA-256). Đổi giá trị này làm mất khả năng khử trùng.
+    REPORTER_HASH_PEPPER: SecretStr | None = None
     # Danh sách origin, ngăn cách bằng dấu phẩy. Dùng str để tắt cơ chế parse JSON mặc định.
     CORS_ORIGINS: str = "http://localhost:5173"
 
