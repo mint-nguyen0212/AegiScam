@@ -199,7 +199,7 @@ eval/                             [Bro]
 data/sample/campaigns/            [Bro]  taxonomy, campaign, entity giả lập
 data/sample/eval/{dev,test}/      [Bro]
 data/sample/images/               [Bro]
-data/sample/outbreaks/            [Bro]  thống kê giả lập
+data/sample/outbreaks/            [Bro]  đóng góp giả lập cho bản đồ (D12)
 data/sample/knowledge/            [Bro soạn nội dung]
 data/sample/blocklist/            [Teammate]  min_seed.json (fixture tối thiểu)
 data/sample/geo/                  [Teammate]
@@ -341,7 +341,7 @@ Lịch tổng:
 | Getter DI trong `backend/app/core/deps.py`: `get_pipeline`, `get_entity_lookup`, `get_campaign_repository`, `get_report_reader`, `get_chat_store`, `get_contribution_store` (T-03 tạo khung, các task sau nối bản thật) + đăng ký router của Bro trong `main.py` | `backend/app/core/deps.py`, `backend/app/main.py` | T-03, T-04, T-05, T-10, T-12 | B-10, B-11 (router `Depends(...)` các getter này) |
 | `apply_min_reporters(counts, k=5)` | `backend/app/ai/privacy/thresholds.py` | B-11 | T-13 |
 | Nội dung kiến thức | `data/sample/knowledge/*.md` | B-12 | T-13 |
-| Thống kê khu vực giả lập | `data/sample/outbreaks/region_stats.sample.json` | B-12 | T-13 |
+| Đóng góp giả lập cho bản đồ (D12, `is_sample=true`) + seeder | `data/sample/outbreaks/contributions.sample.json`, `eval/gen/generate_contributions_sample.py`, `backend/scripts/seed_sample_contributions.py` | B-12 / T-13D | T-13 (API tổng hợp qua bảng `contributions`) |
 | `BedrockProxyProvider` + handler Lambda | `backend/app/ai/providers/bedrock_proxy.py`, `aws/lambda_proxy/handler.py` | B-04 | B-06, B-08 (qua `build_pipeline`) |
 | Workflow keepalive và gitleaks | `.github/workflows/keepalive.yml`, `.github/workflows/secrets.yml` | Teammate (PR `docs/apply-decisions-1`) | Vận hành (Render, Supabase) |
 | Phần README AI/Data/AWS | `docs/submission/README_AI_SECTION.md` | B-14 | T-15 |
