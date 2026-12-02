@@ -1,0 +1,149 @@
+@import "tailwindcss";
+
+/* Montserrat là font duy nhất (docs/DESIGN.md). Năm weight tự lưu trong assets/, không tải từ CDN. */
+@font-face {
+  font-family: "Montserrat";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("../assets/fonts/montserrat_woff2/montserrat-v31-latin_latin-ext_vietnamese-regular.woff2")
+    format("woff2");
+}
+@font-face {
+  font-family: "Montserrat";
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url("../assets/fonts/montserrat_woff2/montserrat-v31-latin_latin-ext_vietnamese-500.woff2")
+    format("woff2");
+}
+@font-face {
+  font-family: "Montserrat";
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url("../assets/fonts/montserrat_woff2/montserrat-v31-latin_latin-ext_vietnamese-600.woff2")
+    format("woff2");
+}
+@font-face {
+  font-family: "Montserrat";
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url("../assets/fonts/montserrat_woff2/montserrat-v31-latin_latin-ext_vietnamese-700.woff2")
+    format("woff2");
+}
+@font-face {
+  font-family: "Montserrat";
+  font-style: normal;
+  font-weight: 800;
+  font-display: swap;
+  src: url("../assets/fonts/montserrat_woff2/montserrat-v31-latin_latin-ext_vietnamese-800.woff2")
+    format("woff2");
+}
+
+@theme {
+  --font-sans: "Montserrat", ui-sans-serif, system-ui, "Segoe UI", Roboto, sans-serif;
+
+  /* Thương hiệu */
+  --color-brand-black: #000000;
+  --color-brand-pink: #fb2576;
+  --color-brand-navy: #150050;
+  --color-brand-purple: #3f0071;
+
+  /* Nền và bề mặt (dark mode mặc định) */
+  --color-canvas: #000000;
+  --color-surface: #0b0b12;
+  --color-surface-raised: #12111d;
+  --color-line: rgb(255 255 255 / 0.08);
+  --color-line-strong: rgb(255 255 255 / 0.16);
+
+  /* Chữ. Tỉ lệ tương phản trên nền đen và surface được kiểm bằng src/design/tokens.test.ts (≥ 4.5:1) */
+  --color-fg: #f7f7f8;
+  --color-muted: #b4b4c0;
+  --color-subtle: #8a8a99;
+
+  /* Mức rủi ro. Nhãn luôn dùng chữ đen trên nền màu, kèm chữ và biểu tượng */
+  --color-risk-low: #22c55e;
+  --color-risk-medium: #f59e0b;
+  --color-risk-high: #ef4444;
+
+  /* Thang cỡ chữ (docs/DESIGN.md §3) */
+  --text-caption: 0.8125rem;
+  --text-caption--line-height: 1.25rem;
+  --text-body: 1rem;
+  --text-body--line-height: 1.625rem;
+  --text-body-sm: 0.875rem;
+  --text-body-sm--line-height: 1.375rem;
+  --text-card: 1.125rem;
+  --text-card--line-height: 1.5rem;
+  --text-section: clamp(1.5rem, 1.25rem + 1vw, 1.75rem);
+  --text-section--line-height: 1.25;
+  --text-page: clamp(2rem, 1.6rem + 1.6vw, 2.5rem);
+  --text-page--line-height: 1.15;
+  --text-hero: clamp(2.25rem, 1.4rem + 3.6vw, 4rem);
+  --text-hero--line-height: 1.08;
+
+  --radius-control: 0.625rem;
+  --radius-card: 1rem;
+
+  --shadow-glow: 0 0 0 1px rgb(251 37 118 / 0.35), 0 8px 32px -8px rgb(251 37 118 / 0.45);
+}
+
+@layer base {
+  html {
+    color-scheme: dark;
+    background-color: var(--color-canvas);
+    -webkit-text-size-adjust: 100%;
+  }
+
+  body {
+    @apply bg-canvas font-sans text-body text-fg antialiased;
+    min-height: 100dvh;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    @apply text-fg;
+    letter-spacing: -0.02em;
+  }
+
+  ::selection {
+    background-color: rgb(251 37 118 / 0.35);
+    color: #ffffff;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-brand-pink);
+    outline-offset: 2px;
+  }
+}
+
+@layer utilities {
+  /* Nền hero: quầng sáng navy, purple và hồng trên nền đen, kèm lưới mờ */
+  .bg-hero-glow {
+    background-image:
+      radial-gradient(60% 55% at 78% 8%, rgb(63 0 113 / 0.55) 0%, transparent 70%),
+      radial-gradient(45% 45% at 12% 30%, rgb(21 0 80 / 0.75) 0%, transparent 70%),
+      radial-gradient(35% 30% at 60% 85%, rgb(251 37 118 / 0.14) 0%, transparent 70%);
+  }
+
+  .bg-grid-faint {
+    background-image:
+      linear-gradient(rgb(255 255 255 / 0.04) 1px, transparent 1px),
+      linear-gradient(90deg, rgb(255 255 255 / 0.04) 1px, transparent 1px);
+    background-size: 56px 56px;
+    mask-image: radial-gradient(ellipse 70% 60% at 50% 30%, #000 30%, transparent 75%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}

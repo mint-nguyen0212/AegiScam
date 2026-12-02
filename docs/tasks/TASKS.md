@@ -41,7 +41,7 @@ Quyết định dưới đây ghi đè các mục cũ khi có mâu thuẫn.
 | T-04 | Đã xong | DB, migration, Storage, repository báo cáo | 27/11 | T-03 | Xong | PR #25, #26, #27 | — | — |
 | T-05 | Backend (sub-agent) | API phân tích: upload nhiều ảnh, chạy nền, kết quả | 28/11 | T-04, B-03 | Xong | PR #40 (`d6f7372`) | W1 | Sub-agent |
 | T-06 | Backend (sub-agent) | Blocklist backend: chuẩn hóa, tra cứu, `EntityLookup`, seed | 28/11 | T-04 | Xong | PR #41 (`64c6a2a`) | W1 | Sub-agent |
-| T-07 | Frontend (thảo luận) | Frontend nền tảng, MSW, API client | 27/11 | T-01, T-02 | Chưa | — | W1 (thảo luận) | Thảo luận (bạn và tôi) |
+| T-07 | Frontend (thảo luận) | Frontend nền tảng mở rộng: design system, header, Landing, Giới thiệu, Quyền riêng tư, lỗi, MSW, API client | 27/11 | T-01, T-02 | Xong | Chờ mở PR vào `dev` (nhánh `feature/fe-foundation`), `docs/DESIGN.md` | W1 (thảo luận) | Agent (đã thảo luận với bạn) |
 | T-08 | Frontend (thảo luận) | Frontend: Phân tích và Kết quả | 28–29/11 | T-07, T-05 (để chạy thật) | Chưa | — | W3 (thảo luận) | Thảo luận (bạn và tôi) |
 | T-09 | Frontend (thảo luận) | Frontend: Tra cứu Blocklist | 29/11 | T-07, T-06 | Chưa | — | W2 (thảo luận) | Thảo luận (bạn và tôi) |
 | T-10 | Backend (sub-agent) | `PgCampaignRepository` và API Ổ dịch | 30/11 | T-04, B-09 | Xong, còn mở | PR #53 (squash), seed 8 campaign trên DB | W4 | Sub-agent |
@@ -667,7 +667,9 @@ Các task T-07, T-08, T-09, T-11 và phần giao diện của T-12, T-13 chưa �
 
 - **Branch:** `feature/fe-foundation`
 - **Phụ thuộc:** T-01, T-02 (cần `docs/contracts/openapi.json` và ví dụ JSON; kiểm tra file tồn tại trên `dev`).
-- **File sở hữu:** `frontend/**`.
+- **File sở hữu:** `frontend/**`, `docs/DESIGN.md`.
+- **Mở rộng (02/12/2026, đã thống nhất với người dùng):** thêm design system theo `docs/DESIGN.md` (Montserrat, bảng màu thương hiệu, màu rủi ro, dark mode), Public Header và Application Header, Landing có hero, trang Giới thiệu, trang Quyền riêng tư và dữ liệu, mẫu trang lỗi dùng chung, trang Tổng quan. Kiến thức là mục cấp một nên route là `/kien-thuc`, không phải `/o-dich/kien-thuc`.
+- **Lệch so với mục 1 (có chủ đích):** chưa cài shadcn/ui, Recharts, Leaflet. Nền chưa dùng đến. Các thành phần UI tự viết theo cùng cách shadcn/ui (Tailwind, `clsx`, `tailwind-merge`). Recharts và Leaflet cài khi làm T-11, T-13. Phiên bản chọn để chạy được trên Node 20 của CI: React 18, React Router 7, Vite 7, Vitest 4, MSW 2.
 
 **Việc cần làm**
 1. Tạo app Vite React + TypeScript trong `frontend/`, bật `strict`. Cài Tailwind CSS, shadcn/ui, React Router, TanStack Query, Recharts, Leaflet + React-Leaflet, Vitest, React Testing Library, MSW, `openapi-typescript`, ESLint. Theo tài liệu chính thức hiện hành của từng công cụ; nếu lệnh khởi tạo tương tác, hướng dẫn Teammate chạy tay rồi tiếp tục.
@@ -683,12 +685,12 @@ Các task T-07, T-08, T-09, T-11 và phần giao diện của T-12, T-13 chưa �
 - Script check-no-msw cho kết quả đúng với build mẫu.
 
 **Tiêu chí hoàn thành**
-- [ ] `npm run lint`, `typecheck`, `test -- --run`, `build` xanh (cwd `frontend`).
-- [ ] `npm run gen:api` sinh `src/types/api.ts` không lỗi.
-- [ ] Với `VITE_ENABLE_MSW=true`, `npm run dev` (Teammate chạy tay) hiển thị trang chủ và 3 khu vực; nhờ Teammate xác nhận bằng ảnh chụp.
+- [x] `npm run lint`, `typecheck`, `test -- --run`, `build` xanh (cwd `frontend`). (02/12/2026: lint và typecheck sạch, 60 test pass, build kèm kiểm tra không có MSW: OK)
+- [x] `npm run gen:api` sinh `src/types/api.ts` không lỗi. (13 path từ `docs/contracts/openapi.json`)
+- [x] Với `VITE_ENABLE_MSW=true`, `npm run dev` hiển thị trang chủ và 3 khu vực. Người dùng đã xác nhận nội dung (02/12/2026). Agent đã chụp qua Playwright ở 390px, 768px, 1440px; ảnh ở `.playwright-mcp/aegis/`, không commit.
 - [ ] PR merge vào `dev`.
 
-**Bàn giao:** khung FE cho T-08, T-09, T-11, T-12, T-13.
+**Bàn giao:** khung FE cho T-08, T-09, T-11, T-12, T-13. Hook API trong `frontend/src/services/queries.ts`, thành phần dùng chung theo `docs/DESIGN.md` §6.
 
 ---
 
@@ -696,6 +698,7 @@ Các task T-07, T-08, T-09, T-11 và phần giao diện của T-12, T-13 chưa �
 
 - **Branch:** `feature/fe-analysis-ui`
 - **Phụ thuộc:** T-07. Để chạy thật cần T-05 (kiểm tra: `POST /api/reports/analyze` có trên `dev`); trước đó dùng MSW.
+- **Bổ sung (02/12/2026, người dùng yêu cầu):** cảnh báo trước khi rời trang khi đang tải ảnh lên hoặc đang chờ kết quả phân tích, gồm cả bấm logo (luôn về Landing), mục điều hướng và đóng tab. T-07 chưa làm phần này.
 - **File sở hữu:** `frontend/src/pages/{Analysis,AnalysisResult}*`, `frontend/src/components/analysis/**`, `frontend/src/hooks/useReportPolling.ts`.
 
 **Việc cần làm**
