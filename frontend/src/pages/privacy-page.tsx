@@ -1,3 +1,5 @@
+import { ClearReporterTokenControl } from "@/components/contribute/clear-reporter-token";
+
 import { Bullets, ContentPage, Strong, type ContentSection } from "./content-page";
 
 /**
@@ -15,6 +17,7 @@ const SECTIONS: ContentSection[] = [
           "Thông tin cá nhân trong nội dung bạn gửi được che trước khi lưu.",
           "Ảnh gốc nằm trong kho lưu trữ riêng tư. Báo cáo có thời hạn lưu 30 ngày.",
           "Đóng góp dữ liệu cho cộng đồng là tùy chọn. Từ chối không ảnh hưởng tới kết quả phân tích của bạn.",
+          "Đóng góp mặc định không được dùng cho thống kê công khai. Chỉ khi bạn bật ô đồng ý riêng, chọn tỉnh/thành và báo cáo khớp một chiến dịch đã biết thì đóng góp mới có thể được tính vào thống kê tổng hợp.",
           "Hệ thống không thu vị trí GPS và không tự lấy vị trí thiết bị.",
         ]}
       />
@@ -38,7 +41,8 @@ const SECTIONS: ContentSection[] = [
         </p>
         <p>
           <Strong>Khi đóng góp (nếu bạn đồng ý):</Strong> tỉnh hoặc thành phố và nhóm đối tượng, nếu bạn tự chọn. Cả hai
-          đều không bắt buộc.
+          đều không bắt buộc. Nếu bạn bật ô thống kê, trình duyệt gửi thêm một mã ngẫu nhiên của thiết bị (xem mục
+          “Mã ẩn danh trên thiết bị”).
         </p>
       </>
     ),
@@ -104,12 +108,23 @@ const SECTIONS: ContentSection[] = [
         <Bullets
           items={[
             "Nếu bạn từ chối, hệ thống không ghi gì thêm. Kết quả phân tích của bạn giữ nguyên.",
-            "Nếu bạn đồng ý, hệ thống chỉ lưu: tóm tắt đã che toàn bộ thông tin cá nhân, nhóm kịch bản, số điện thoại, tài khoản, đường dẫn của kẻ lừa đảo đã chuẩn hóa, và tỉnh, thành phố, nhóm đối tượng nếu bạn chọn.",
-            "Đóng góp ở trạng thái “đã tiếp nhận”. Dữ liệu này chưa được xác minh, không được công khai, chưa dùng cho thống kê công khai và không tự tạo chiến dịch mới.",
+            <>
+              <Strong>Nếu bạn đồng ý, hệ thống lưu:</Strong> bản tóm tắt đã che toàn bộ thông tin cá nhân, nhóm kịch bản,
+              số điện thoại, tài khoản và đường dẫn của kẻ lừa đảo (đã chuẩn hóa), tỉnh/thành và nhóm đối tượng nếu bạn
+              chọn, và chiến dịch đã biết mà báo cáo khớp (nếu có). Nếu bạn bật ô thống kê, hệ thống lưu thêm giá trị băm
+              của mã ngẫu nhiên trên thiết bị, không lưu chính mã đó.
+            </>,
+            "Hệ thống không lưu ảnh gốc và không lưu văn bản gốc trong bản ghi đóng góp. Không có GPS, địa chỉ cụ thể, tên trường hay phường, xã.",
+            "Đóng góp ở trạng thái “đã tiếp nhận”. Dữ liệu này chưa được xác minh và không được công khai. Đóng góp không bao giờ tự tạo chiến dịch mới và không làm thay đổi số liệu của chiến dịch gốc.",
             "Mỗi báo cáo chỉ đóng góp được một lần.",
             "Bản ghi đóng góp chỉ chứa dữ liệu đã che và có thể được giữ lại sau khi báo cáo gốc hết thời hạn lưu.",
           ]}
         />
+        <p>
+          <Strong>Khi nào đóng góp được dùng cho thống kê công khai?</Strong> Mặc định là không. Đóng góp chỉ có thể được
+          tính khi đủ cả bốn điều kiện: bạn bật ô đồng ý riêng cho thống kê (không bật sẵn), bạn chọn tỉnh/thành, báo cáo
+          của bạn khớp một chiến dịch đã biết và đã được duyệt, và tỉnh/thành đó có ít nhất 5 người báo cáo khác nhau.
+        </p>
       </>
     ),
   },
@@ -120,10 +135,30 @@ const SECTIONS: ContentSection[] = [
       <Bullets
         items={[
           "Thống kê khu vực chỉ ở cấp tỉnh hoặc thành phố. Hệ thống không thu GPS, địa chỉ cụ thể hay phường, xã.",
-          "Một khu vực chỉ hiển thị số liệu khi có ít nhất 5 người báo cáo khác nhau. Dưới ngưỡng này số liệu bị ẩn.",
-          "Số liệu luôn ghi rõ khoảng thời gian và được diễn đạt là số lượt báo cáo hệ thống ghi nhận.",
+          "Thống kê trên bản đồ Ổ dịch cho biết một chiến dịch đang được cộng đồng phát hiện tập trung ở tỉnh/thành nào. Số liệu chính là số người báo cáo khác nhau, kèm tổng số lượt báo cáo hệ thống ghi nhận, và luôn ghi rõ khoảng thời gian.",
+          "Một tỉnh/thành chỉ hiển thị số liệu khi có ít nhất 5 người báo cáo khác nhau cho chiến dịch đó. Dưới ngưỡng này mọi số liệu bị ẩn, và việc ẩn do máy chủ quyết định nên số thật không được gửi tới trình duyệt.",
+          "Chỉ đóng góp đã bật ô thống kê riêng mới được tính. Đóng góp không có tỉnh/thành, không khớp chiến dịch hoặc gửi trước khi có ô này không bao giờ được tính.",
+          "Thống kê không làm thay đổi số liệu gốc của chiến dịch và không tạo chiến dịch mới từ đóng góp.",
+          "Số người báo cáo là ước tính theo thiết bị, không phải số người thật. Hai hạn chế đã biết: một người dùng nhiều thiết bị hoặc trình duyệt có thể được tính nhiều lần; và hai khoảng thời gian lồng nhau (ví dụ 7 ngày và 30 ngày) có thể để lộ phần chênh lệch của một nhóm nhỏ.",
         ]}
       />
+    ),
+  },
+  {
+    id: "ma-an-danh",
+    title: "Mã ẩn danh trên thiết bị",
+    body: (
+      <>
+        <Bullets
+          items={[
+            "Khi bạn gửi đóng góp có bật ô thống kê, trình duyệt tạo một mã ngẫu nhiên (không liên quan tới tài khoản, email, số điện thoại hay địa chỉ IP) và lưu trên thiết bị này. Hệ thống không tạo mã khi bạn chỉ xem trang, từ chối hoặc đóng góp mà không bật ô thống kê.",
+            "Máy chủ chỉ lưu giá trị băm một chiều của mã, dùng để đếm số người báo cáo khác nhau. Không thể từ giá trị băm suy ra bạn là ai.",
+            "Xóa dữ liệu trình duyệt hoặc xóa mã bằng nút bên dưới sẽ khiến lần đóng góp sau tạo mã mới, nên được tính như một người báo cáo khác.",
+            "Xóa mã chỉ ngắt liên hệ với các đóng góp gửi sau đó. Các đóng góp đã gửi vẫn nằm trong thống kê ẩn danh, vì hệ thống không biết chúng thuộc về mã nào của bạn.",
+          ]}
+        />
+        <ClearReporterTokenControl />
+      </>
     ),
   },
   {
@@ -150,7 +185,7 @@ export function PrivacyPage() {
           nào khi đóng góp dữ liệu.
         </p>
       }
-      updated="02/12/2026"
+      updated="03/12/2026"
       sections={SECTIONS}
     />
   );
