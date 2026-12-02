@@ -17,6 +17,10 @@ export type OutbreakListQuery = NonNullable<
 >;
 export type OutbreakPage = Schemas["Page_OutbreakListItem_"];
 export type CampaignDetail = Schemas["CampaignDetail"];
+export type OutbreakMapResponse = Schemas["MapResponse"];
+export type MapRegion = Schemas["MapRegion"];
+export type RegionStats = Schemas["RegionStats"];
+export type OutbreakMapPeriod = OutbreakMapResponse["period"];
 export type KnowledgeTopicSummary = Schemas["KnowledgeTopicSummary"];
 export type KnowledgeTopic = Schemas["KnowledgeTopic"];
 export type ChatRequest = Schemas["ChatRequest"];
@@ -35,6 +39,9 @@ export const queryKeys = {
   blocklist: (query: BlocklistLookupQuery) => ["blocklist", query.type, query.value] as const,
   outbreaks: (query: OutbreakListQuery) => ["outbreaks", query] as const,
   campaign: (campaignId: string) => ["campaign", campaignId] as const,
+  outbreakMap: (campaignId: string, period: OutbreakMapPeriod) => ["outbreak-map", campaignId, period] as const,
+  regionStats: (code: string, campaignId: string, period: OutbreakMapPeriod) =>
+    ["region-stats", code, campaignId, period] as const,
   knowledgeTopics: ["knowledge", "topics"] as const,
   knowledgeTopic: (slug: string) => ["knowledge", "topic", slug] as const,
 };
@@ -97,6 +104,46 @@ export function useCampaign(campaignId: string | undefined) {
         signal,
       }),
     enabled: Boolean(campaignId),
+  });
+}
+
+export interface OutbreakMapParams {
+  campaignId: string | undefined;
+  period: OutbreakMapPeriod;
+}
+
+/**
+ * Bản đồ của MỘT chiến dịch (D12). Đổi kỳ thì giữ dữ liệu kỳ trước trong lúc tải để bản đồ không nháy;
+ * đổi chiến dịch thì KHÔNG giữ, vì số của chiến dịch cũ không được hiện dưới tên chiến dịch mới.
+ */
+export function useOutbreakMap({ campaignId, period }: OutbreakMapParams) {
+  return useQuery<OutbreakMapResponse, ApiError>({
+    queryKey: queryKeys.outbreakMap(campaignId ?? "", period),
+    queryFn: ({ signal }) =>
+      apiRequest<OutbreakMapResponse>("/api/outbreaks/map", {
+        query: { campaign_id: campaignId, period },
+        signal,
+      }),
+    enabled: Boolean(campaignId),
+    placeholderData: (previousData, previousQuery) =>
+      previousQuery?.queryKey[1] === campaignId ? previousData : undefined,
+  });
+}
+
+export interface RegionStatsParams extends OutbreakMapParams {
+  code: string | null | undefined;
+}
+
+/** Chi tiết một tỉnh/thành. Chỉ gọi khi người dùng chọn tỉnh (`code` khác rỗng). */
+export function useRegionStats({ code, campaignId, period }: RegionStatsParams) {
+  return useQuery<RegionStats, ApiError>({
+    queryKey: queryKeys.regionStats(code ?? "", campaignId ?? "", period),
+    queryFn: ({ signal }) =>
+      apiRequest<RegionStats>(`/api/outbreaks/regions/${encodeURIComponent(code ?? "")}`, {
+        query: { campaign_id: campaignId, period },
+        signal,
+      }),
+    enabled: Boolean(code) && Boolean(campaignId),
   });
 }
 

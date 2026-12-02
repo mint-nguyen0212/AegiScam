@@ -8,6 +8,7 @@ import { analysisHandlers } from "./analysis-handlers";
 import { assistantHandlers } from "./assistant-handlers";
 import { knowledgeHandlers } from "./knowledge-handlers";
 import { outbreakHandlers } from "./outbreak-handlers";
+import { outbreakMapHandlers } from "./outbreak-map-handlers";
 
 import blocklistNoReport from "@examples/blocklist_no_report_found.json";
 import blocklistPending from "@examples/blocklist_pending_verification.json";
@@ -23,7 +24,6 @@ import errorReportNotFound from "@examples/error_report_not_found.json";
 import errorValidation from "@examples/error_validation_error.json";
 import outbreakDetail from "@examples/outbreak_campaign_detail.json";
 import outbreakList from "@examples/outbreak_list.json";
-import outbreakMap from "@examples/outbreak_map.json";
 import reportAccepted from "@examples/report_accepted.json";
 import reportCompleted from "@examples/report_completed_known_campaign.json";
 
@@ -94,6 +94,8 @@ export const handlers = [
   ...assistantHandlers,
   // Ổ dịch có lọc, phân trang và 404 (T-11); đứng trước hai handler tĩnh `/api/outbreaks` bên dưới.
   ...outbreakHandlers,
+  // Bản đồ Ổ dịch theo chiến dịch: đủ 34 tỉnh/thành, ô dưới ngưỡng bị ẩn, chi tiết từng tỉnh (T-13F).
+  ...outbreakMapHandlers,
   // Kiến thức: danh sách và bài theo slug, slug lạ trả 404 (T-13G).
   ...knowledgeHandlers,
 
@@ -118,7 +120,6 @@ export const handlers = [
   }),
 
   http.get(api("/api/outbreaks"), () => HttpResponse.json(outbreakList)),
-  http.get(api("/api/outbreaks/map"), () => HttpResponse.json(outbreakMap)),
   http.get(api("/api/outbreaks/campaigns/:campaignId"), () => HttpResponse.json(outbreakDetail)),
   http.post(api("/api/assistant/chat"), () => HttpResponse.json(chatResponse)),
   http.post(api("/api/reports/:reportId/contribute"), () => HttpResponse.json(contributeReceived)),
