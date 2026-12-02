@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 import { Outlet, ScrollRestoration } from "react-router";
 
 import { ErrorBoundary } from "@/components/feedback/states";
+import { AnchorLink } from "@/components/ui/anchor-link";
 import { Container } from "@/components/ui/layout";
 
 import { SiteFooter } from "./site-footer";
@@ -9,12 +10,12 @@ import { SiteHeader, type HeaderVariant } from "./site-header";
 
 function SkipLink() {
   return (
-    <a
-      href="#noi-dung"
+    <AnchorLink
+      targetId="noi-dung"
       className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:rounded-control focus:bg-brand-pink focus:px-4 focus:py-2 focus:font-semibold focus:text-brand-black"
     >
       Bỏ qua đến nội dung
-    </a>
+    </AnchorLink>
   );
 }
 
@@ -23,7 +24,7 @@ function Shell({ variant, children }: { variant: HeaderVariant; children: ReactN
     <div className="flex min-h-dvh flex-col">
       <SkipLink />
       <SiteHeader variant={variant} />
-      <main id="noi-dung" className="flex-1">
+      <main id="noi-dung" tabIndex={-1} className="flex-1 focus:outline-none">
         <ErrorBoundary>{children}</ErrorBoundary>
       </main>
       <SiteFooter />
