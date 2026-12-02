@@ -698,6 +698,7 @@ Các task T-07, T-08, T-09, T-11 và phần giao diện của T-12, T-13 chưa �
 
 - **Branch:** `feature/fe-analysis-ui`
 - **Phụ thuộc:** T-07. Để chạy thật cần T-05 (kiểm tra: `POST /api/reports/analyze` có trên `dev`); trước đó dùng MSW.
+- **Bổ sung (02/12/2026, người dùng yêu cầu):** cảnh báo trước khi rời trang khi đang tải ảnh lên hoặc đang chờ kết quả phân tích, gồm cả bấm logo (luôn về Landing), mục điều hướng và đóng tab. T-07 chưa làm phần này.
 - **File sở hữu:** `frontend/src/pages/{Analysis,AnalysisResult}*`, `frontend/src/components/analysis/**`, `frontend/src/hooks/useReportPolling.ts`.
 
 **Việc cần làm**

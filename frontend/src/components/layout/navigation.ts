@@ -12,8 +12,9 @@ export const APP_NAV: readonly NavItem[] = [
   { to: "/kien-thuc", label: "Kiến thức" },
 ];
 
-/** Public Header: Giới thiệu, Kiến thức, kèm nút hành động "Kiểm tra ngay". */
+/** Public Header: Tổng quan, Giới thiệu, Kiến thức, kèm nút hành động "Kiểm tra ngay". */
 export const PUBLIC_NAV: readonly NavItem[] = [
+  { to: "/tong-quan", label: "Tổng quan" },
   { to: "/gioi-thieu", label: "Giới thiệu" },
   { to: "/kien-thuc", label: "Kiến thức" },
 ];

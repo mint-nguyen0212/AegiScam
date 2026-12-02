@@ -5,12 +5,12 @@ import { cn } from "@/lib/cn";
 
 /**
  * Logo chính thức AegiScam (`frontend/assets/logo/aegiscam_logo.svg`). Dùng nguyên file, không
- * vẽ lại, không đổi màu. Tỉ lệ gốc 381.45 × 65.11.
+ * vẽ lại, không đổi màu. Tỉ lệ gốc 381.45 × 65.11. Bấm vào logo luôn về Landing (`/`).
  */
-export function Logo({ className, to = "/" }: { className?: string; to?: string }) {
+export function Logo({ className }: { className?: string }) {
   return (
     <Link
-      to={to}
+      to="/"
       className={cn("inline-flex shrink-0 items-center rounded-md py-2", className)}
       aria-label="AegiScam, về trang chủ"
     >

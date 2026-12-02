@@ -56,7 +56,8 @@ export function SiteHeader({ variant }: { variant: HeaderVariant }) {
   return (
     <header className="sticky top-0 z-40 border-b border-line bg-black/70 backdrop-blur-xl">
       <Container className="flex h-16 items-center gap-6">
-        <Logo to={variant === "app" ? "/tong-quan" : "/"} />
+        {/* Logo luôn về Landing, ở cả trang public và trang ứng dụng. */}
+        <Logo />
 
         <nav aria-label="Điều hướng chính" className="hidden flex-1 md:block">
           <ul className={cn("flex items-center", variant === "app" ? "justify-end lg:justify-center" : "justify-end")}>

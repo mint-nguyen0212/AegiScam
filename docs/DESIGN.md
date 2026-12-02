@@ -57,7 +57,9 @@ Tiêu đề dùng `letter-spacing: -0.02em` (hero `-0.03em`). Khi thêm cỡ ch�
 
 - Header ngang dùng chung, cao 64px, dính trên cùng, nền đen 70% có blur, viền dưới mờ. Không có sidebar.
 - **Application Header:** Tổng quan, Phân tích, Tra cứu, Ổ dịch, Kiến thức. Mục đang chọn có chữ trắng đậm và gạch chân hồng.
-- **Public Header:** logo, Giới thiệu, Kiến thức, nút "Kiểm tra ngay".
+- **Public Header:** logo, Tổng quan, Giới thiệu, Kiến thức, nút "Kiểm tra ngay".
+- **Logo** luôn dẫn về Landing (`/`), ở cả trang public và trang ứng dụng.
+- Cảnh báo khi rời trang lúc đang tải ảnh lên hoặc đang chờ kết quả phân tích (kể cả khi bấm logo hay mục điều hướng) chưa làm. Việc này thuộc T-08.
 - Không có đăng nhập, tài khoản, avatar hay menu cá nhân.
 - Dưới 768px, mục điều hướng gom vào menu mở bằng nút. Menu đóng khi chọn mục, chuyển trang hoặc nhấn Escape. Nút "Kiểm tra ngay" vẫn hiện trên mobile.
 - Nội dung tối đa 1200px, lề 20px trên mobile và 32px từ 640px.

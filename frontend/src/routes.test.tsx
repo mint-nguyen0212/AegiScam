@@ -38,11 +38,16 @@ describe("route", () => {
 });
 
 describe("header", () => {
-  it("trang public có Giới thiệu, Kiến thức và nút Kiểm tra ngay, không có đăng nhập", async () => {
+  it("trang public có Tổng quan, Giới thiệu, Kiến thức và nút Kiểm tra ngay, không có đăng nhập", async () => {
     renderRoute("/");
     const banner = await screen.findByRole("banner");
     const nav = within(banner).getByRole("navigation", { name: "Điều hướng chính" });
-    expect(within(nav).getAllByRole("link").map((link) => link.textContent)).toEqual(["Giới thiệu", "Kiến thức"]);
+    expect(within(nav).getAllByRole("link").map((link) => link.textContent)).toEqual([
+      "Tổng quan",
+      "Giới thiệu",
+      "Kiến thức",
+    ]);
+    expect(within(nav).getByRole("link", { name: "Tổng quan" })).toHaveAttribute("href", "/tong-quan");
     expect(within(banner).getByRole("link", { name: "Kiểm tra ngay" })).toHaveAttribute("href", "/phan-tich");
     expect(within(banner).queryByText(/đăng nhập|tài khoản/i)).not.toBeInTheDocument();
   });
@@ -54,6 +59,24 @@ describe("header", () => {
     const links = within(nav).getAllByRole("link");
     expect(links.map((link) => link.textContent)).toEqual(["Tổng quan", "Phân tích", "Tra cứu", "Ổ dịch", "Kiến thức"]);
     expect(within(nav).getByRole("link", { name: "Ổ dịch" })).toHaveAttribute("aria-current", "page");
+  });
+
+  it.each(["/", "/gioi-thieu", "/tong-quan", "/o-dich", "/kien-thuc/phishing"])(
+    "logo trên header của %s luôn về Landing",
+    async (path) => {
+      renderRoute(path);
+      const banner = await screen.findByRole("banner");
+      expect(within(banner).getByRole("link", { name: "AegiScam, về trang chủ" })).toHaveAttribute("href", "/");
+    },
+  );
+
+  it("bấm logo từ trang ứng dụng chuyển về Landing", async () => {
+    const user = userEvent.setup();
+    const { router } = renderRoute("/tra-cuu");
+    const banner = await screen.findByRole("banner");
+    await user.click(within(banner).getByRole("link", { name: "AegiScam, về trang chủ" }));
+    expect(router.state.location.pathname).toBe("/");
+    expect(await screen.findByRole("heading", { level: 1, name: /Kiểm tra trước khi/ })).toBeInTheDocument();
   });
 
   it("nút menu trên mobile mở và đóng danh sách điều hướng", async () => {
