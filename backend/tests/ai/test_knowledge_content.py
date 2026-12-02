@@ -1,34 +1,22 @@
-"""Kiểm tra nội dung kiến thức và thống kê khu vực giả lập (B-12).
+"""Kiểm tra nội dung kiến thức giả lập (B-12).
 
 - Bài kiến thức: frontmatter hợp lệ theo `KnowledgeTopic`, slug duy nhất, đủ mục bắt buộc,
   chỉ dùng dữ liệu giả lập (số điện thoại 0900000xxx, tài khoản 9999xxxxxxxx, domain .example).
-- Thống kê khu vực: chỉ kiểm tra khi đã có data/sample/geo/regions.json (D8). Khi thiếu,
-  các test này bị bỏ qua vì phần đó đang bị chặn.
-- Script `eval/gen/generate_region_stats.py`: kiểm tra bằng danh sách mã giả trong fixture,
-  không phải danh sách tỉnh/thành thật.
 """
 
 from __future__ import annotations
 
-import importlib.util
-import json
 import re
 from pathlib import Path
-from types import ModuleType
 from typing import Any
 
 import pytest
-from pydantic import BaseModel, ConfigDict, model_validator
 
 from app.schemas.ai_enums import ScenarioFamily
 from app.schemas.knowledge import KnowledgeTopic
 
 REPO_ROOT = Path(__file__).resolve().parents[3]
 KNOWLEDGE_DIR = REPO_ROOT / "data" / "sample" / "knowledge"
-OUTBREAKS_DIR = REPO_ROOT / "data" / "sample" / "outbreaks"
-REGIONS_FILE = REPO_ROOT / "data" / "sample" / "geo" / "regions.json"
-REGION_STATS_FILE = OUTBREAKS_DIR / "region_stats.sample.json"
-GENERATOR_FILE = REPO_ROOT / "eval" / "gen" / "generate_region_stats.py"
 
 EXPECTED_TOPICS: dict[str, ScenarioFamily] = {
     "tuyen-dung-gia": ScenarioFamily.FAKE_RECRUITMENT,
@@ -46,28 +34,6 @@ SAMPLE_PHONE = re.compile(r"^0900000\d{3}$")
 BANK_ACCOUNT_CANDIDATE = re.compile(r"(?<!\d)\d{12}(?!\d)")
 URL_HOST = re.compile(r"https?://([^/\s)]+)")
 INTERNAL_LINK = re.compile(r"\]\((/[^)\s]*)\)")
-
-
-class LegacyRegionStats(BaseModel):
-    """Hình dạng hàng của region_stats.sample.json (tổng hợp toàn hệ thống, chưa theo chiến dịch).
-
-    Tạm giữ ở đây để test bộ sinh cũ chạy được sau khi `RegionStats` công khai đổi sang số theo
-    chiến dịch (D12). T-13D thay bộ sinh này và xóa lớp này cùng `region_stats.sample.json`.
-    """
-
-    model_config = ConfigDict(extra="forbid")
-
-    code: str
-    name: str
-    period: str
-    report_count: int | None
-    count_hidden: bool
-    note: str
-
-    @model_validator(mode="after")
-    def _hidden_iff_null(self) -> LegacyRegionStats:
-        assert (self.report_count is None) == self.count_hidden
-        return self
 
 
 def parse_topic_file(path: Path) -> tuple[dict[str, Any], str]:
@@ -143,100 +109,3 @@ def test_topic_internal_links_point_to_known_routes(path: Path) -> None:
         assert any(link == r or link.startswith(r + "/") for r in KNOWN_ROUTES), (
             f"{path.name}: liên kết nội bộ không tồn tại: {link}"
         )
-
-
-@pytest.mark.skipif(
-    not REGIONS_FILE.exists(),
-    reason="Bị chặn: chưa có data/sample/geo/regions.json (T-13, D8), chưa sinh region_stats",
-)
-def test_region_stats_sample_matches_contract() -> None:
-    assert REGION_STATS_FILE.exists(), "regions.json đã có nhưng chưa sinh region_stats.sample.json"
-    rows = json.loads(REGION_STATS_FILE.read_text(encoding="utf-8"))
-    assert isinstance(rows, list) and rows
-    stats = [LegacyRegionStats.model_validate(row) for row in rows]
-
-    assert all("Dữ liệu mẫu" in s.note for s in stats)
-    assert any(s.count_hidden for s in stats), "cần ít nhất một ô dưới ngưỡng k=5"
-    assert any(not s.count_hidden for s in stats)
-    codes = [s.code for s in stats]
-    assert len(codes) == len(set(codes))
-
-    regions = json.loads(REGIONS_FILE.read_text(encoding="utf-8"))["regions"]
-    assert set(codes) == {r["code"] for r in regions}
-
-
-def _load_generator() -> ModuleType:
-    spec = importlib.util.spec_from_file_location("generate_region_stats", GENERATOR_FILE)
-    assert spec is not None and spec.loader is not None
-    module = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(module)
-    return module
-
-
-gen = _load_generator()
-
-# Mã giả chỉ dùng trong test. Đây không phải danh sách tỉnh/thành thật.
-FIXTURE_REGIONS = [
-    {"code": "TEST-A", "name": "Khu vực thử A"},
-    {"code": "TEST-B", "name": "Khu vực thử B"},
-    {"code": "TEST-C", "name": "Khu vực thử C"},
-    {"code": "TEST-D", "name": "Khu vực thử D"},
-]
-
-
-def test_generator_hides_counts_below_threshold() -> None:
-    counts = {"TEST-A": 4, "TEST-B": 5, "TEST-C": 0, "TEST-D": 60}
-    rows = gen.to_region_stats(FIXTURE_REGIONS, counts, period="30d")
-    stats = {row["code"]: LegacyRegionStats.model_validate(row) for row in rows}
-
-    assert stats["TEST-A"].report_count is None and stats["TEST-A"].count_hidden
-    assert stats["TEST-B"].report_count == 5 and not stats["TEST-B"].count_hidden
-    assert stats["TEST-C"].report_count is None and stats["TEST-C"].count_hidden
-    assert stats["TEST-D"].report_count == 60 and not stats["TEST-D"].count_hidden
-
-
-def test_generator_rejects_missing_count_and_bad_period() -> None:
-    with pytest.raises(ValueError, match="thiếu số liệu"):
-        gen.to_region_stats(FIXTURE_REGIONS, {"TEST-A": 9}, period="30d")
-    full = {r["code"]: 9 for r in FIXTURE_REGIONS}
-    with pytest.raises(ValueError, match="period"):
-        gen.to_region_stats(FIXTURE_REGIONS, full, period="365d")
-
-
-def test_load_regions_rejects_duplicate_codes(tmp_path: Path) -> None:
-    path = tmp_path / "regions.json"
-    path.write_text(
-        json.dumps([{"code": "TEST-A", "name": "x"}, {"code": "TEST-A", "name": "y"}]),
-        encoding="utf-8",
-    )
-    with pytest.raises(ValueError, match="trùng mã"):
-        gen.load_regions(path)
-
-
-def test_load_regions_reads_object_with_regions_key(tmp_path: Path) -> None:
-    path = tmp_path / "regions.json"
-    doc = {
-        "version": "1.0",
-        "regions": [{"code": "01", "name": "A", "type": "city", "aliases": []}],
-    }
-    path.write_text(json.dumps(doc), encoding="utf-8")
-    assert gen.load_regions(path) == [{"code": "01", "name": "A"}]
-
-
-def test_main_writes_valid_deterministic_file(tmp_path: Path) -> None:
-    regions = [{"code": f"TEST-{i:02d}", "name": f"Khu vực thử {i}"} for i in range(40)]
-    regions_path = tmp_path / "regions.json"
-    regions_path.write_text(json.dumps(regions, ensure_ascii=False), encoding="utf-8")
-    out_a = tmp_path / "a.json"
-    out_b = tmp_path / "b.json"
-
-    assert gen.main(["--regions", str(regions_path), "--out", str(out_a)]) == 0
-    assert gen.main(["--regions", str(regions_path), "--out", str(out_b)]) == 0
-
-    assert out_a.read_bytes() == out_b.read_bytes()
-    rows = json.loads(out_a.read_text(encoding="utf-8"))
-    stats = [LegacyRegionStats.model_validate(row) for row in rows]
-    assert len(stats) == 40
-    assert all("Dữ liệu mẫu" in s.note for s in stats)
-    assert any(s.count_hidden for s in stats)
-    assert any(not s.count_hidden for s in stats)
