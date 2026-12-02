@@ -95,7 +95,7 @@ export function OutbreaksPage() {
           <ul className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
             {items.map((item) => (
               <li key={item.id}>
-                <OutbreakCard item={item} period={filters.period} listSearch={listSearch} />
+                <OutbreakCard item={item} listSearch={listSearch} />
               </li>
             ))}
           </ul>

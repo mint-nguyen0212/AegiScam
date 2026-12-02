@@ -3,7 +3,7 @@ import { Link } from "react-router";
 import { SampleDataBadge } from "@/components/feedback/badges";
 import type { OutbreakPage } from "@/services/queries";
 
-import { AUDIENCE_LABEL, formatDate, periodPhrase, SCENARIO_LABEL, type OutbreakPeriod } from "./labels";
+import { AUDIENCE_LABEL, formatDate, SCENARIO_LABEL } from "./labels";
 import { ReportCount } from "./report-count";
 import { Tag } from "./tag";
 
@@ -11,13 +11,12 @@ type OutbreakItem = OutbreakPage["items"][number];
 
 interface OutbreakCardProps {
   item: OutbreakItem;
-  period: OutbreakPeriod;
   /** Chuỗi query của danh sách (`?period=...`), đưa sang trang chi tiết để nút Quay lại giữ bộ lọc. */
   listSearch: string;
 }
 
 /** Thẻ một chiến dịch. Cả thẻ bấm được qua liên kết ở tiêu đề (lớp phủ `after:`), nên chỉ có một điểm dừng bàn phím. */
-export function OutbreakCard({ item, period, listSearch }: OutbreakCardProps) {
+export function OutbreakCard({ item, listSearch }: OutbreakCardProps) {
   const audiences = item.audience_groups ?? [];
   return (
     <article
@@ -64,7 +63,7 @@ export function OutbreakCard({ item, period, listSearch }: OutbreakCardProps) {
       <ReportCount
         reportCount={item.report_count}
         countHidden={item.count_hidden}
-        span={`trong ${periodPhrase(period)}`}
+        span={`từ ${formatDate(item.first_seen)} đến ${formatDate(item.last_seen)}`}
         className="mt-auto border-t border-line pt-4 text-body-sm text-muted"
       />
     </article>

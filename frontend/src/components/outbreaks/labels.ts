@@ -77,8 +77,9 @@ export const COUNT_HIDDEN_TEXT = "Chưa đủ dữ liệu để công bố số 
 
 /** Ghi chú đầu danh sách (kiro.md §4 mục 10 và 12). */
 export const OUTBREAK_NOTE =
-  "Số liệu chỉ là các lượt báo cáo hệ thống ghi nhận trong khoảng thời gian đã chọn, không phải toàn bộ vụ lừa đảo " +
-  "ngoài thực tế. Số lượng chỉ được công bố khi có từ 5 người báo cáo độc lập trở lên.";
+  "Bộ lọc thời gian chọn các chiến dịch có ghi nhận gần nhất trong khoảng đó. Số liệu là các lượt báo cáo hệ thống " +
+  "ghi nhận cho từng chiến dịch trong khoảng ngày ghi trên thẻ, không phải toàn bộ vụ lừa đảo ngoài thực tế. " +
+  "Số lượng chỉ được công bố khi có từ 5 người báo cáo độc lập trở lên.";
 
 /** Ghi chú ở trang chi tiết chiến dịch. */
 export const CAMPAIGN_NOTE =

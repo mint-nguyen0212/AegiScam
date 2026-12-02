@@ -208,12 +208,15 @@ describe("Ổ dịch: thẻ chiến dịch", () => {
     mockPage([{ id: "cv-a", report_count: 42, count_hidden: false }]);
     const { user } = await openList();
     const card = (await screen.findAllByTestId("outbreak-card"))[0]!;
-    expect(within(card).getByText("Hệ thống ghi nhận 42 lượt báo cáo trong 30 ngày gần nhất")).toBeInTheDocument();
+    expect(
+      within(card).getByText(/^Hệ thống ghi nhận 42 lượt báo cáo từ \d{2}\/\d{2}\/\d{4} đến \d{2}\/\d{2}\/\d{4}$/),
+    ).toBeInTheDocument();
     expect(within(card).queryByText(COUNT_HIDDEN_TEXT)).not.toBeInTheDocument();
 
     await user.selectOptions(screen.getByLabelText("Khoảng thời gian"), "all");
+    // Số lượng là tổng lượt báo cáo của chiến dịch, nên câu không đổi theo bộ lọc thời gian.
     expect(
-      await screen.findByText("Hệ thống ghi nhận 42 lượt báo cáo trong toàn bộ thời gian có dữ liệu"),
+      await screen.findByText(/^Hệ thống ghi nhận 42 lượt báo cáo từ \d{2}\/\d{2}\/\d{4} đến \d{2}\/\d{2}\/\d{4}$/),
     ).toBeInTheDocument();
   });
 
@@ -244,7 +247,9 @@ describe("Ổ dịch: thẻ chiến dịch", () => {
     await openList();
     await screen.findAllByTestId("outbreak-card");
     expect(screen.getAllByText(COUNT_HIDDEN_TEXT).length).toBeGreaterThan(0);
-    expect(screen.getAllByText(/^Hệ thống ghi nhận \d+ lượt báo cáo trong 30 ngày gần nhất$/).length).toBeGreaterThan(0);
+    expect(
+      screen.getAllByText(/^Hệ thống ghi nhận \d+ lượt báo cáo từ \d{2}\/\d{2}\/\d{4} đến \d{2}\/\d{2}\/\d{4}$/).length,
+    ).toBeGreaterThan(0);
   });
 
   it("is_sample=true có badge 'Dữ liệu mẫu', is_sample=false thì không", async () => {
