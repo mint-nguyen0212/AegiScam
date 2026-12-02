@@ -6,6 +6,11 @@ import { renderRoute } from "@/test/render";
 import { server } from "@/test/server";
 
 describe("route", () => {
+  // Trang bài kiến thức tải lười. Nạp trước để lần biên dịch đầu không làm quá hạn findBy.
+  beforeAll(async () => {
+    await import("@/pages/knowledge-topic-page");
+  });
+
   it.each([
     ["/", /Kiểm tra trước khi/],
     ["/gioi-thieu", /AegiScam nhận diện lừa đảo dựa trên bằng chứng/],
@@ -18,7 +23,7 @@ describe("route", () => {
     ["/o-dich/ban-do", /Bản đồ ổ dịch/],
     ["/o-dich/cv-don-hang-nhanh", /Lừa cộng tác viên đẩy đơn hàng/],
     ["/kien-thuc", /Thư viện kiến thức/],
-    ["/kien-thuc/phishing", /Bài hướng dẫn/],
+    ["/kien-thuc/nhan-dien-viec-lam-gia", /Nhận diện việc làm giả/],
   ])("%s hiển thị đúng tiêu đề", async (path, heading) => {
     renderRoute(path);
     expect(await screen.findByRole("heading", { level: 1, name: heading })).toBeInTheDocument();
@@ -42,7 +47,7 @@ describe("route", () => {
   });
 
   it("route chưa làm chỉ hiện Đang phát triển, không có dữ liệu giả", async () => {
-    renderRoute("/kien-thuc");
+    renderRoute("/o-dich/ban-do");
     expect(await screen.findByRole("heading", { name: "Đang phát triển" })).toBeInTheDocument();
     expect(screen.queryByText(/Dữ liệu mẫu/)).not.toBeInTheDocument();
   });
