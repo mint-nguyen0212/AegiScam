@@ -2,8 +2,10 @@
 
 Quy tắc:
 - Từ chối (consent=false) trả status=declined và không ghi gì. Phân tích cá nhân không đổi.
-- Đồng ý ghi một bản ghi `received`. Bản ghi không công khai, không dùng cho thống kê và không
-  tạo campaign. Router không gọi campaign, blocklist hay pipeline.
+- Đồng ý ghi một bản ghi `received`. Bản ghi không công khai và không tạo campaign. Router không
+  gọi campaign, blocklist hay pipeline. Chỉ khi người dùng bật riêng `stats_consent` và bản ghi gắn
+  được campaign đã duyệt (D12) thì mới được đếm vào thống kê tổng hợp chỉ-đọc, k >= 5.
+- Token người báo cáo chỉ được băm (SHA-256 + pepper). Token thô không được ghi log hay lưu.
 - Mỗi báo cáo chỉ đóng góp một lần. Lần sau trả 409 already_contributed (store ném
   DuplicateContributionError khi trùng report_id).
 - Báo cáo phải `completed`, nếu không trả 409 report_not_ready.
@@ -23,9 +25,11 @@ from app.ai.privacy.contribution import (
     DuplicateContributionError,
     InvalidRegionCodeError,
     build_contribution,
+    is_countable,
 )
 from app.ai.privacy.pii import safe_log_fields
-from app.core.deps import get_contribution_store, get_report_reader
+from app.core.config import Settings
+from app.core.deps import get_contribution_store, get_report_reader, get_settings
 from app.core.errors import AppError, error_responses
 from app.schemas.ai_enums import ContributionStatus, ReportStatus
 from app.schemas.contribution import ContributeRequest, ContributeResponse
@@ -34,8 +38,12 @@ router = APIRouter(tags=["contribution"])
 logger = logging.getLogger("app.contribution")
 
 RECEIVED_MESSAGE = (
-    "Cảm ơn bạn đã đóng góp. Dữ liệu đã được hệ thống tiếp nhận. Đây chưa phải dữ liệu "
-    "đã xác minh và chưa được dùng cho thống kê công khai."
+    "Đã tiếp nhận đóng góp. Dữ liệu chưa được xác minh và không được dùng cho thống kê công khai."
+)
+RECEIVED_STATS_MESSAGE = (
+    "Đã tiếp nhận đóng góp. Đóng góp này có thể được tính vào thống kê tổng hợp công khai theo "
+    "chiến dịch và tỉnh/thành, chỉ hiển thị khi có ít nhất 5 người báo cáo khác nhau. "
+    "Dữ liệu chưa được xác minh."
 )
 DECLINED_MESSAGE = "Bạn đã chọn không đóng góp. Kết quả phân tích cá nhân vẫn được giữ nguyên."
 _NOT_FOUND_MESSAGE = "Không tìm thấy báo cáo"
@@ -73,6 +81,7 @@ async def contribute(
     body: ContributeRequest,
     reader: Annotated[ReportReader, Depends(get_report_reader)],
     store: Annotated[ContributionStore, Depends(get_contribution_store)],
+    settings: Annotated[Settings, Depends(get_settings)],
 ) -> ContributeResponse:
     started = time.perf_counter()
     canonical = _canonical_report_id(report_id)
@@ -88,7 +97,12 @@ async def contribute(
         )
 
     try:
-        record = build_contribution(report, body)
+        pepper = (
+            settings.REPORTER_HASH_PEPPER.get_secret_value()
+            if settings.REPORTER_HASH_PEPPER is not None
+            else None
+        )
+        record = build_contribution(report, body, reporter_pepper=pepper)
     except InvalidRegionCodeError as exc:
         raise AppError(
             "validation_error",
@@ -111,4 +125,5 @@ async def contribute(
         ) from exc
 
     _log_outcome(canonical, ContributionStatus.RECEIVED, started)
-    return ContributeResponse(status=ContributionStatus.RECEIVED, message=RECEIVED_MESSAGE)
+    message = RECEIVED_STATS_MESSAGE if is_countable(record) else RECEIVED_MESSAGE
+    return ContributeResponse(status=ContributionStatus.RECEIVED, message=message)

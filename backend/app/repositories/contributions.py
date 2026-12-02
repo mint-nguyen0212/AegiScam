@@ -1,6 +1,7 @@
 """Repository đóng góp trên Postgres (T-12). Cài Protocol `ContributionStore` của interfaces.py.
 
-Chỉ ghi bản ghi `received`. Hàm ghi không đụng campaign, Blocklist hay thống kê (kiro.md §4 mục 14).
+Chỉ ghi bản ghi `received`. Hàm ghi không đụng campaign, Blocklist hay bộ đếm có sẵn (kiro.md §4
+mục 14); `campaign_id` chỉ là snapshot của campaign đã duyệt, dùng cho thống kê chỉ-đọc (D12).
 Mỗi báo cáo có tối đa một bản ghi (ràng buộc unique trên `report_id`). Vi phạm được đổi thành
 `DuplicateContributionError`. Mọi giá trị đi vào SQL qua tham số. Kết nối đồng bộ chạy trong
 thread, cùng lý do với reports.py.
@@ -23,11 +24,16 @@ from app.schemas.contribution import AggregateKey, ContributionRecord
 
 T = TypeVar("T")
 
+# `campaign_id` đi qua subselect: campaign không tồn tại hoặc chưa `approved` cho NULL thay vì lỗi
+# khóa ngoại, nên đóng góp vẫn được lưu nhưng không được đếm vào thống kê theo chiến dịch.
 _INSERT_SQL = """
 INSERT INTO contributions
     (report_id, status, region_code, audience_group, masked_summary,
-     scenario_family, suspect_entities, created_at)
-VALUES (%s, %s, %s, %s, %s, %s, %s, %s)
+     scenario_family, suspect_entities, created_at,
+     campaign_id, reporter_hash, stats_consent, is_sample)
+VALUES (%s, %s, %s, %s, %s, %s, %s, %s,
+        (SELECT id FROM campaigns WHERE id = %s AND status = 'approved'),
+        %s, %s, %s)
 """
 
 # Số ngày của từng kỳ. "all" không có điều kiện thời gian.
@@ -52,14 +58,21 @@ def _parse_uuid(value: str) -> str | None:
 
 
 def _count_query(key: AggregateKey, now: datetime) -> tuple[str, tuple[Any, ...]]:
-    """Dựng câu đếm. Các mảnh SQL là hằng số; giá trị người dùng chọn đi vào tham số."""
-    clauses = ["status = %s"]
+    """Dựng câu đếm. Các mảnh SQL là hằng số; giá trị người dùng chọn đi vào tham số.
+
+    Chỉ tính hàng đủ điều kiện (D12): `received`, có `stats_consent`, có `reporter_hash`, và là dữ
+    liệu thật (`is_sample` false) để không trộn hàng mẫu với hàng thật.
+    """
+    clauses = ["status = %s", "stats_consent", "reporter_hash IS NOT NULL", "NOT is_sample"]
     params: list[Any] = [ContributionStatus.RECEIVED.value]
 
     days = _PERIOD_DAYS.get(key.period)
     if days is not None:
         clauses.append("created_at >= %s")
         params.append(now - timedelta(days=days))
+    if key.campaign_id is not None:
+        clauses.append("campaign_id = %s")
+        params.append(key.campaign_id)
     if key.scenario_family is not None:
         clauses.append("scenario_family = %s")
         params.append(key.scenario_family.value)
@@ -70,7 +83,7 @@ def _count_query(key: AggregateKey, now: datetime) -> tuple[str, tuple[Any, ...]
         clauses.append("audience_group = %s")
         params.append(key.audience_group.value)
 
-    query = "SELECT count(*) FROM contributions WHERE " + " AND ".join(clauses)
+    query = "SELECT count(DISTINCT reporter_hash) FROM contributions WHERE " + " AND ".join(clauses)
     return query, tuple(params)
 
 
@@ -105,6 +118,10 @@ class PgContributionStore:
             contribution.scenario_family.value,
             Jsonb(list(contribution.suspect_entities_normalized)),
             contribution.created_at,
+            contribution.campaign_id,
+            contribution.reporter_hash,
+            contribution.stats_consent,
+            contribution.is_sample,
         )
 
         def job(conn: _Connection) -> None:
@@ -118,9 +135,9 @@ class PgContributionStore:
             raise DuplicateContributionError(contribution.report_id) from exc
 
     async def count_distinct_reporters(self, key: AggregateKey) -> int:
-        """Đếm bản ghi `received` khớp khóa. Mỗi báo cáo chỉ có một bản ghi, nên đếm dòng
-        tương đương đếm người báo cáo khác nhau. Ngưỡng k ≥ 5 do người gọi áp dụng.
-        Chưa được gọi trong MVP (kiro.md D8)."""
+        """Đếm số người báo cáo khác nhau (`COUNT(DISTINCT reporter_hash)`) trong các bản ghi
+        đủ điều kiện khớp khóa, kể cả `campaign_id` khi có (D12). Ngưỡng k ≥ 5 do người gọi
+        áp dụng."""
         query, params = _count_query(key, datetime.now(UTC))
 
         def job(conn: _Connection) -> int:
