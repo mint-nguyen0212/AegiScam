@@ -1,21 +1,22 @@
 import type { RouteObject } from "react-router";
 
+import { AnalysisDraftLayout } from "@/components/analysis/draft-layout";
 import { AppLayout, PublicLayout } from "@/components/layout/layouts";
 import { AboutPage } from "@/pages/about-page";
+import { AnalyzePage } from "@/pages/analyze-page";
 import { ErrorPage, RouteErrorPage } from "@/pages/error-page";
 import { LandingPage } from "@/pages/landing-page";
 import { LookupPage } from "@/pages/lookup-page";
 import { OverviewPage } from "@/pages/overview-page";
 import {
-  AnalyzePage,
   CampaignPage,
   KnowledgePage,
   KnowledgeTopicPage,
   OutbreakMapPage,
   OutbreaksPage,
-  ReportPage,
 } from "@/pages/placeholder-pages";
 import { PrivacyPage } from "@/pages/privacy-page";
+import { ReportPage } from "@/pages/report-page";
 
 /**
  * Bản đồ route (docs/DESIGN.md §5). Public dùng PublicLayout, ứng dụng dùng AppLayout.
@@ -37,8 +38,15 @@ export const routes: RouteObject[] = [
     errorElement: <RouteErrorPage />,
     children: [
       { path: "tong-quan", element: <OverviewPage /> },
-      { path: "phan-tich", element: <AnalyzePage /> },
-      { path: "phan-tich/:reportId", element: <ReportPage /> },
+      {
+        // Giữ bản nháp trong bộ nhớ giữa trang nhập và trang kết quả (T-08).
+        path: "phan-tich",
+        element: <AnalysisDraftLayout />,
+        children: [
+          { index: true, element: <AnalyzePage /> },
+          { path: ":reportId", element: <ReportPage /> },
+        ],
+      },
       { path: "tra-cuu", element: <LookupPage /> },
       { path: "o-dich", element: <OutbreaksPage /> },
       { path: "o-dich/ban-do", element: <OutbreakMapPage /> },

@@ -30,6 +30,17 @@ describe("route", () => {
     expect(screen.getByRole("link", { name: /Về trang chủ/ })).toHaveAttribute("href", "/");
   });
 
+  it("Phân tích và Kết quả là màn hình thật, không còn là placeholder (T-08)", async () => {
+    const { unmount } = renderRoute("/phan-tich");
+    expect(await screen.findByRole("button", { name: "Phân tích" })).toBeDisabled();
+    expect(screen.queryByRole("heading", { name: "Đang phát triển" })).not.toBeInTheDocument();
+    unmount();
+
+    renderRoute("/phan-tich/abc");
+    expect(await screen.findByRole("heading", { name: "Không tìm thấy báo cáo" })).toBeInTheDocument();
+    expect(screen.queryByRole("heading", { name: "Đang phát triển" })).not.toBeInTheDocument();
+  });
+
   it("route chưa làm chỉ hiện Đang phát triển, không có dữ liệu giả", async () => {
     renderRoute("/o-dich");
     expect(await screen.findByRole("heading", { name: "Đang phát triển" })).toBeInTheDocument();

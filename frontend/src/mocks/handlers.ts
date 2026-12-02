@@ -4,6 +4,8 @@
  */
 import { http, HttpResponse } from "msw";
 
+import { analysisHandlers } from "./analysis-handlers";
+
 import blocklistNoReport from "@examples/blocklist_no_report_found.json";
 import blocklistPending from "@examples/blocklist_pending_verification.json";
 import blocklistReported from "@examples/blocklist_reported.json";
@@ -85,6 +87,9 @@ function lookupResponse(type: LookupKind, rawValue: string): Response {
 }
 
 export const handlers = [
+  // Luồng Phân tích có trạng thái (processing → completed), đứng trước để ghi đè handler tĩnh bên dưới.
+  ...analysisHandlers,
+
   http.get(api("/health"), () => HttpResponse.json({ status: "ok", ai_mode: "stub", db: "ok" })),
 
   http.post(api("/api/reports/analyze"), () => HttpResponse.json(reportAccepted, { status: 202 })),
