@@ -1,26 +1,16 @@
-# Thống kê khu vực giả lập (B-12)
+# Đóng góp giả lập cho bản đồ Ổ dịch (T-13D, D12)
 
-Toàn bộ số liệu trong thư mục này là **dữ liệu giả lập**. Không phản ánh báo cáo thật của người dùng.
+Toàn bộ dữ liệu trong thư mục này là **dữ liệu giả lập** (D9). Không phản ánh báo cáo thật của người dùng.
+Chi tiết cách sinh, cách nạp và rủi ro: xem mục "Đóng góp giả lập cho bản đồ" trong `data/sample/README.md`.
 
-## Trạng thái
+## Tệp
 
-Đã có `region_stats.sample.json` (34 tỉnh/thành theo `data/sample/geo/regions.json`, kỳ `30d`, seed 1).
-File này sinh bằng script, không sửa tay. Khi `regions.json` đổi thì sinh lại.
+`contributions.sample.json`: mảng các hàng cho bảng `contributions`. Mỗi hàng có `campaign_id`, `region_code`,
+`reporter_hash` (SHA-256 của chuỗi giả `sample-reporter-<n>`), `created_at`, `audience_group`, `scenario_family`,
+`masked_summary`, `status = "received"`, `stats_consent = true`, `is_sample = true`. Không có `report_id`.
 
-## Cách sinh
-
-Chạy từ thư mục gốc repo:
+Tệp do script sinh, không sửa tay. Sinh lại khi `campaigns.sample.json` hoặc `regions.json` đổi:
 
 ```powershell
-python eval/gen/generate_region_stats.py --regions data/sample/geo/regions.json --period 30d
+python eval/gen/generate_contributions_sample.py
 ```
-
-Đầu vào là `regions.json` (`{"version": "1.0", "regions": [{"code": "...", "name": "...", ...}]}`). Đầu ra là mảng `RegionStats`
-(`docs/contracts/platform.md`).
-
-## Quy tắc
-
-- Khu vực có ít hơn 5 người báo cáo khác nhau (k ≥ 5) bị ẩn: `report_count = null`, `count_hidden = true`.
-- Mỗi dòng có ghi chú bắt đầu bằng "Dữ liệu mẫu". Schema `RegionStats` chưa có trường `is_sample`,
-  nên việc thêm trường này cần PR `contract`.
-- Số liệu ghi rõ khoảng thời gian bằng `period` (`7d`, `30d`, `90d`, `all`).

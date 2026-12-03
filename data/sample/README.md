@@ -23,6 +23,7 @@ nạn nhân hay kẻ lừa đảo. Đặc tả đầy đủ: `docs/DATA_MAU.md`.
 | Eval test | `eval/test/*.jsonl` | 30 mẫu (3 mẫu mỗi nhóm). Chỉ dùng để đánh giá cuối (B-13). |
 | Ảnh | `images/<sample_id>_<n>.png` | Ảnh hội thoại giả, có watermark "Dữ liệu mẫu". |
 | Công cụ | `eval/gen/render_chat_image.py`, `eval/gen/validate_dataset.py` | Vẽ ảnh và kiểm tra dữ liệu. |
+| Đóng góp cho bản đồ | `outbreaks/contributions.sample.json` | Hàng mẫu cho bảng `contributions` (D12). Xem mục "Đóng góp giả lập cho bản đồ". |
 
 Quan hệ giữa các file:
 - `expected_campaign_id` trong eval phải là một `id` của `campaigns.sample.json` có trạng thái `approved`.
@@ -52,6 +53,77 @@ python data/sample/eval/gen/validate_dataset.py
 ```
 
 Validator thoát mã 0 khi PASS. Lỗi được báo kèm đường dẫn file, `sample_id` và tên field.
+
+## Đóng góp giả lập cho bản đồ (T-13D, D12)
+
+`outbreaks/contributions.sample.json` thay thống kê khu vực tổng hợp cũ. Mỗi dòng là một lượt đóng góp giả
+lập sẽ nạp vào bảng `contributions` với `is_sample = true`, nên bản đồ mẫu đi qua CÙNG đường tổng hợp với dữ
+liệu thật: API chỉ đếm hàng có `status = 'received'`, `stats_consent`, `campaign_id`, `region_code`,
+`reporter_hash` và đúng nguồn `is_sample`, rồi ẩn ô dưới 5 người báo cáo khác nhau (k ≥ 5).
+
+**Đây là dữ liệu giả lập (D9).** `reporter_hash` là SHA-256 của chuỗi giả `sample-reporter-<n>`, không có `report_id`,
+không có số điện thoại hay tài khoản. `masked_summary` là câu mẫu ngắn, không chứa chữ số, và ghi "(Dữ liệu mẫu)".
+Giao diện phải hiện nhãn "Dữ liệu mẫu" khi `OUTBREAK_STATS_SOURCE=sample`.
+
+### Phân bố
+
+Mỗi campaign đã duyệt có một kế hoạch cố định (`PLANS` trong bộ sinh), mã tỉnh/thành được chọn ngẫu nhiên có
+seed từ `geo/regions.json` (34 đơn vị). Phần lớn tỉnh/thành không có dữ liệu cho từng campaign. Các loại ô:
+
+| Loại ô | Người báo cáo khác nhau | Hiển thị |
+|---|---|---|
+| `recent` | từ 5 đến 38, có ít nhất 5 người trong 7 ngày | Hiện ở cả 7d, 30d, 90d, all. Mỗi người 1 đến 3 lượt. |
+| `edge5` | đúng 5 trong 7 ngày | Sát ngưỡng, vẫn hiện. |
+| `no7d` | ít nhất 5 trong 30 ngày, tối đa 3 trong 7 ngày | Ẩn ở 7d, hiện từ 30d. |
+| `d90only` | ít nhất 5 trong 90 ngày, tối đa 2 trong 30 ngày | Ẩn ở 7d và 30d, hiện ở 90d. |
+| `split` | 2 đến 4 trong 7 ngày, thêm 3 đến 6 trong 30 ngày | Ẩn ở 7d, hiện từ 30d. |
+| `late_split` | 2 đến 4 trong 90 ngày, thêm 3 đến 6 người cũ hơn | Ẩn ở 90d, hiện ở `all`. |
+| `all_only` | 5 đến 9, đều cũ hơn 90 ngày | Chỉ hiện ở kỳ `all`. |
+| `hidden` | 1 đến 4 người, mỗi người 2 đến 5 lượt | Luôn ẩn. Tổng lượt lớn hơn số người để chứng minh số thật không lộ ra. |
+
+`xac-minh-tai-khoan-online` có nhiều tỉnh hiện nhất (xếp hạng, thang màu). `ho-tro-hoan-tien-gia` gần như toàn ô
+ẩn, chỉ một ô hiện và chỉ ở kỳ `all` (kiểm trạng thái "chưa đủ dữ liệu" ở 7d, 30d, 90d).
+
+Tuổi của đóng góp (số ngày trước mốc neo) rơi vào bốn khoảng có chừa lề: 0,5 đến 5; 9 đến 27; 35 đến 85;
+100 đến 170. Nhờ đó các kỳ 7d/30d/90d vẫn đúng khi API chạy muộn hơn mốc neo tới khoảng hai ngày.
+
+### Cách sinh
+
+Chạy từ thư mục gốc repo. Kết quả xác định: cùng seed, cùng đầu vào, cùng mốc neo thì cùng từng byte.
+
+```powershell
+python eval/gen/generate_contributions_sample.py                  # mặc định: --anchor campaign, --seed 13
+python eval/gen/generate_contributions_sample.py --anchor now      # mốc neo là hôm nay (UTC, làm tròn đầu ngày)
+```
+
+Tham số: `--campaigns`, `--regions`, `--out`, `--seed`, `--anchor campaign|now`.
+
+- `--anchor campaign` (mặc định, là bản commit): mốc kết thúc của từng campaign là `last_seen`, hoặc ngày muộn nhất trong
+  `timeline` lúc 00:00 giờ Việt Nam. API tính kỳ 7d/30d/90d theo `now()`, nên với mốc cũ các kỳ này có thể rỗng.
+- `--anchor now`: mốc neo là thời điểm chạy. Dùng trước Techday để mọi kỳ có số liệu. Tập dữ liệu vẫn giống hệt theo seed,
+  chỉ lệch tịnh tiến thời gian.
+
+### Cách nạp vào DB
+
+Điều kiện: đã áp migration `202612021500_contributions_campaign_stats.sql` và đã nạp campaign
+(`backend/scripts/load_campaign_seed.py`). Chạy từ thư mục `backend`:
+
+```powershell
+python scripts/seed_sample_contributions.py --dry-run              # không mở DB, chỉ in thống kê ô hiện/ẩn theo kỳ
+python scripts/seed_sample_contributions.py                        # nạp file mặc định
+python scripts/seed_sample_contributions.py --anchor now           # sinh lại trong bộ nhớ theo mốc hôm nay rồi nạp
+```
+
+Seeder chạy trong một transaction: `DELETE FROM contributions WHERE is_sample = true` rồi chèn lại toàn bộ, nên chạy lại
+cho kết quả giống nhau và không bao giờ đụng hàng thật (`is_sample = false`). Campaign chưa có trong bảng `campaigns` bị
+bỏ qua và được báo. `--file` và `--anchor` không dùng cùng nhau. Chạy lại với `--anchor now` mỗi khi mốc neo cũ quá hai
+ngày để các kỳ ngắn vẫn có số liệu.
+
+### Rủi ro đã biết
+
+Hai kỳ lồng nhau (ví dụ 7 ngày và 30 ngày) cho phép suy ra phần chênh của một nhóm nhỏ bằng phép trừ: ô ẩn ở kỳ ngắn
+nhưng hiện ở kỳ dài cho biết số người nằm ngoài kỳ ngắn. MVP chấp nhận rủi ro này (D12). Dữ liệu mẫu cố ý có các ô như vậy
+(`no7d`, `split`, `late_split`) để thử giao diện.
 
 ## Nguồn cảm hứng công khai
 
