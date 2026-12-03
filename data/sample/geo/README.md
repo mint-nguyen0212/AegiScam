@@ -10,7 +10,15 @@ Thư mục này có hai file dữ liệu được commit và một file nguồn 
 
 ## Nguồn gốc và giấy phép
 
-`Provinces.geojson` do chủ repo cung cấp. **Nguồn gốc và giấy phép của file này chưa được xác nhận.** Vì vậy file nguồn không được commit, và chưa nên coi `vn-provinces.geo.json` (dẫn xuất từ nguồn đó) là dữ liệu đã rõ giấy phép cho đến khi xác nhận xong.
+`Provinces.geojson` lấy từ kho **Free GIS Data** của Nguyễn Duy Liêm: <https://github.com/nguyenduy1133/Free-GIS-Data> (mục "Vietnam Administrative Divisions (Post-2025)", 34 tỉnh/thành, gồm quần đảo Hoàng Sa và Trường Sa). Chủ repo xác nhận nguồn này ngày 03/12/2026. Chúng tôi chưa so khớp từng byte file đang dùng với bản trên GitHub.
+
+**Điều khoản của tác giả** (trích từ mục "Copyright and Attribution" trong README kho gốc, kiểm tra ngày 03/12/2026): dữ liệu được cung cấp miễn phí cho mục đích sử dụng công cộng; tác giả đề nghị trích dẫn kho lưu trữ làm nguồn khi sử dụng hoặc phân phối. Kho gốc không kèm file giấy phép mã nguồn mở chính thức (như MIT hay CC BY) mà chỉ có đề nghị trích dẫn này. Tác giả cũng ghi rõ dữ liệu được cung cấp "as is", có thể chưa đầy đủ hoặc chưa chính xác tuyệt đối, và dữ liệu sau 2025 dựa trên kế hoạch hiện hành, có thể thay đổi.
+
+**Trích dẫn** (mẫu tiếng Việt rút gọn do tác giả đưa ra):
+
+> Nguyễn Duy Liêm. (2025). Dữ liệu GIS Việt Nam. <https://github.com/nguyenduy1133/Free-GIS-Data>
+
+**Cách chúng tôi dùng:** `vn-provinces.geo.json` là bản dẫn xuất (đã sửa thuộc tính, đơn giản hóa đường biên, chỉ giữ `code` và `name`) dùng để minh họa bản đồ. Bản đồ trên giao diện ghi chú "Đường biên đã được đơn giản hóa, chỉ mang tính minh họa". File nguồn 15,2 MiB không được commit. README chính và hồ sơ nộp phải giữ trích dẫn ở trên.
 
 `vn-provinces.geo.json` là bản đã đơn giản hóa mạnh, chỉ dùng để minh họa trên bản đồ. Đường biên không có giá trị pháp lý và không dùng để xác định ranh giới hành chính, biên giới hay chủ quyền.
 

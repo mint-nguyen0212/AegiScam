@@ -47,7 +47,7 @@ Quyết định dưới đây ghi đè các mục cũ khi có mâu thuẫn.
 | T-10 | Backend (sub-agent) | `PgCampaignRepository` và API Ổ dịch | 30/11 | T-04, B-09 | Xong, còn mở | PR #53 (squash), seed 8 campaign trên DB | W4 | Sub-agent |
 | T-11 | Frontend (thảo luận) | Frontend: Ổ dịch (danh sách, chi tiết, timeline) | 30/11 | T-07, T-10 | Xong | PR #62 (`16f4873`), chạy với backend đã seed ngày 02/12 | W4 (thảo luận) | Agent (đã thảo luận với bạn) |
 | T-12 | Tích hợp (FE cần thảo luận) | Assistant UI, Consent UI, store, tích hợp router của Bro | 01/12 | T-05, T-08, B-10, B-11 | Xong | PR #51 (store Postgres), PR #63 (`1ddc287`, giao diện Trợ lý và Đóng góp), chạy `AI_MODE=real` ngày 02/12. Còn mở: luồng từ chối đóng góp chưa chạy trực tiếp | W5 (thảo luận) | Agent (đã thảo luận với bạn) |
-| T-13 | Tích hợp (FE cần thảo luận) | [P1, cổng G1] Kiến thức và Bản đồ (bản đồ theo chiến dịch, D12) | 02/12 | B-12, B-11 | Xong, còn mở | PR #66 (contract D12), #67 (hình học 34 tỉnh), #68 (Kiến thức), #69 (ghi đóng góp), #70 (API thống kê, k ≥ 5), #71 (dữ liệu mẫu), #72 (đồng ý thống kê), #73 (bản đồ). Kiểm chứng với DB thật ngày 03/12. Còn mở: nguồn và giấy phép GeoJSON | W5 (P1, thảo luận) | Agent (đã thảo luận với bạn) |
+| T-13 | Tích hợp (FE cần thảo luận) | [P1, cổng G1] Kiến thức và Bản đồ (bản đồ theo chiến dịch, D12) | 02/12 | B-12, B-11 | Xong | PR #66 (contract D12), #67 (hình học 34 tỉnh), #68 (Kiến thức), #69 (ghi đóng góp), #70 (API thống kê, k ≥ 5), #71 (dữ liệu mẫu), #72 (đồng ý thống kê), #73 (bản đồ). Kiểm chứng với DB thật ngày 03/12. Nguồn GeoJSON: Free-GIS-Data (trích dẫn trong `data/sample/geo/README.md`) | W5 (P1, thảo luận) | Agent (đã thảo luận với bạn) |
 | T-14 | Phát hành ([HUMAN]) | Hardening, deploy, đóng băng, release | 02/12 | T-05..T-12 | Chưa | — | W6 | Bạn [HUMAN] và sub-agent |
 | T-15 | Phát hành ([HUMAN]) | Hồ sơ nộp: README, demo, video, slide, nộp | 03/12 | T-14, B-14 | Chưa | — | W7 | Bạn [HUMAN] và sub-agent |
 
@@ -834,7 +834,7 @@ Các task T-07, T-08, T-09, T-11 và phần giao diện của T-12, T-13 chưa �
 **Tiêu chí hoàn thành**
 - [x] Test xanh, `lint`/`typecheck`/`build` xanh. (Trên `dev` `53000ac` ngày 03/12/2026: backend 1446 passed, 2 skipped; ruff sạch; frontend 555 test, lint, typecheck, build đạt)
 - [x] Chọn một tỉnh hiện thống kê và campaign liên quan; một tỉnh dưới ngưỡng bị ẩn (ảnh chụp). (03/12/2026, backend thật với DB đã seed: Bắc Ninh hiện 28 người báo cáo ở kỳ 30 ngày; Hà Nội bị ẩn, thẻ chỉ có "Chưa đủ dữ liệu để công bố số lượng". Ảnh lưu cục bộ ở `.playwright-mcp/e2e-map-*.png`, không commit. Danh sách campaign theo tỉnh không làm, xem trên.)
-- [ ] README geo ghi nguồn và giấy phép. (`data/sample/geo/README.md` ghi đúng thực tế là nguồn và giấy phép của `Provinces.geojson` CHƯA xác nhận. Cần bạn cung cấp nguồn trước khi nộp.)
+- [x] README geo ghi nguồn và giấy phép. (`data/sample/geo/README.md`: nguồn là kho `nguyenduy1133/Free-GIS-Data` do bạn xác nhận 03/12/2026; điều khoản là "miễn phí cho mục đích sử dụng công cộng, đề nghị trích dẫn", không có file giấy phép chính thức; kèm trích dẫn và miễn trừ "as is". README chính và hồ sơ nộp phải giữ trích dẫn này.)
 - [x] PR merge vào `dev`. (PR #66 đến #73, 03/12/2026. Trễ mốc 12:00 02/12 do bạn quyết định tiếp tục làm T-13.)
 
 ---
