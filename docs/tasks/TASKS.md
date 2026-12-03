@@ -1023,10 +1023,10 @@ Các task T-07, T-08, T-09, T-11 và phần giao diện của T-12, T-13 chưa �
 - Toàn bộ CI xanh trên `dev` trước khi merge `main`.
 
 **Tiêu chí hoàn thành (cổng G3)**
-- [ ] Link frontend và API hoạt động; **người còn lại** mở được trên thiết bị và mạng khác và chạy trọn kịch bản Phân tích, Tra cứu, Ổ dịch.
-- [ ] `smoke.py` PASS trên URL deploy (dán đầu ra vào PR).
-- [ ] Bảng ma trận §9 có bằng chứng, không còn lỗi chặn demo.
-- [ ] Tag `v0.9` trên `main`.
+- [ ] Link frontend và API hoạt động; **người còn lại** mở được trên thiết bị và mạng khác và chạy trọn kịch bản Phân tích, Tra cứu, Ổ dịch. (Link hoạt động và smoke đạt từ máy phát triển; chưa mở từ thiết bị và mạng khác `[HUMAN]`)
+- [x] `smoke.py` PASS trên URL deploy (dán đầu ra vào PR). (03/12/2026 12:33 giờ Việt Nam, `https://aegiscam-api.onrender.com` và `https://aegiscam.vercel.app`: 17 PASS, 0 FAIL, 0 WARN; tóm tắt ở `docs/DEPLOY.md` mục 5)
+- [x] Bảng ma trận §9 có bằng chứng, không còn lỗi chặn demo. (03/12/2026 13:27: 9 PASS, 1 khác kỳ vọng do nhánh variant tắt theo cấu hình, 0 FAIL; `docs/deploy_matrix_result.md`, `backend/scripts/deploy_matrix.py`. Chưa chụp ảnh giao diện)
+- [ ] Tag `v0.9` trên `main`. (`[HUMAN]`: `main` đã có `dev` từ PR #78; còn chờ bạn gắn tag)
 
 ---
 
