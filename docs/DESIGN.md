@@ -120,3 +120,16 @@ Chỉ rút nguyên tắc, không sao chép thương hiệu, hình ảnh hay bố
 | Linear | Header cố định trong suốt có blur và viền 8%, chữ điều hướng xám nhạt cỡ 13–14px, nhiều khoảng trắng, menu thu gọn trên mobile giữ nút hành động |
 | Stripe | Phân cấp tiêu đề rõ, mô tả màu xám dịu, khoảng cách section lớn |
 | Have I Been Pwned (bảo mật) | Ô tra cứu là trung tâm của trang, kết quả có khung và màu theo mức độ, điều khoản sử dụng ngay dưới ô nhập |
+
+## 9. Bản đồ Ổ dịch (T-13F)
+
+Route `/o-dich/ban-do?campaign=<id>&period=<7d|30d|90d|all>`. Bản đồ trả lời "chiến dịch này đang được cộng đồng phát hiện tập trung ở tỉnh/thành nào" theo MỘT chiến dịch (D12). Mã nguồn: `frontend/src/components/outbreak-map/`, `frontend/src/pages/outbreak-map-page.tsx`.
+
+- Vẽ bằng SVG và `d3-geo` (phép chiếu Mercator, `fitWidth`), không có nền tile. Hình học là `frontend/src/data/vn-provinces.geo.json`, bản sao của `data/sample/geo/vn-provinces.geo.json` (có test chống lệch). Trang tải lười nên file này và d3-geo nằm ngoài bundle chính.
+- GeoJSON theo RFC 7946 có vòng ngoài ngược chiều kim đồng hồ, còn d3-geo cần cùng chiều kim đồng hồ. `rewindForD3` đảo chiều trước khi chiếu. Quên bước này thì mỗi tỉnh bị tô kín cả khung.
+- Pseudo-3D: mọi "mặt bên" (path dịch xuống 8 đơn vị, màu đậm, có bóng) vẽ trước mọi "mặt trên", nên mặt bên không che tỉnh khác. Rê chuột hoặc chọn thì mặt trên lún xuống 3 đến 4 đơn vị. Lớp bắt sự kiện là các nút trong suốt cố định nằm trên cùng, nên việc lún không làm chớp hover.
+- Màu: thang hồng 5 bậc theo phân vị của các tỉnh đang hiện (`scale.ts`), sáng dần theo số người báo cáo, bậc 4 là hồng thương hiệu. Không dùng đỏ, cam, xanh vì đó là màu mức rủi ro (§2). Tỉnh bị ẩn hoặc không có số liệu: nền xám gạch chéo. Hai chú giải luôn hiện.
+- Tooltip chỉ có tên tỉnh. `aria-label` của tỉnh chỉ có tên. Số của ô bị ẩn không bao giờ xuất hiện trong DOM, kể cả khi API lỡ gửi kèm (client bỏ số khi `count_hidden`).
+- Thẻ chi tiết: màn hình rộng là thẻ nổi có đường nối, tự lật trái/phải, trên/dưới và kẹp trong khung (`placement.ts`). Dưới 768px là panel cố định ở đáy, không có thẻ nổi và đường nối.
+- Bàn phím: mỗi tỉnh là `role="button"`, `tabindex=0`; Enter hoặc Space chọn, Esc đóng. Bảng xếp hạng là cách xem thay thế (không dựa vào màu). Vùng `aria-live="polite"` đọc nội dung thẻ khi mở.
+- Điều hướng khu vực Ổ dịch có thanh "Danh sách | Bản đồ". Trang chi tiết chiến dịch có nút "Xem trên bản đồ".

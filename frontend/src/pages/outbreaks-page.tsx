@@ -10,6 +10,7 @@ import {
   parseFilters,
   type OutbreakFilters,
 } from "@/components/outbreaks/filters";
+import { OutbreakAreaTabs } from "@/components/outbreaks/area-tabs";
 import { OutbreakCard } from "@/components/outbreaks/outbreak-card";
 import { OutbreakFiltersBar } from "@/components/outbreaks/outbreak-filters";
 import { OutbreakListSkeleton } from "@/components/outbreaks/outbreak-skeleton";
@@ -107,6 +108,7 @@ export function OutbreaksPage() {
 
   return (
     <div className="space-y-8">
+      <OutbreakAreaTabs />
       <PageHeader
         eyebrow="Ổ dịch"
         title="Ổ dịch lừa đảo"

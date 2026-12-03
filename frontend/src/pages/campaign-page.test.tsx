@@ -29,6 +29,14 @@ const section = (name: string) => {
 };
 
 describe("Chi tiết chiến dịch", () => {
+  it("có liên kết Xem trên bản đồ tới /o-dich/ban-do?campaign=<id>", async () => {
+    mockDetail();
+    await openCampaign();
+    expect(screen.getByRole("link", { name: "Xem trên bản đồ" })).toHaveAttribute(
+      "href",
+      `/o-dich/ban-do?campaign=${detailExample.id}`,
+    );
+  });
   it("hiển thị tiêu đề, badge dữ liệu mẫu, kịch bản, khoảng thời gian, tóm tắt, nhóm đối tượng và period_note nguyên văn", async () => {
     mockDetail();
     await openCampaign();
@@ -184,11 +192,12 @@ describe("Chi tiết chiến dịch", () => {
     expect(screen.getByText(/chỉ gồm các lượt báo cáo hệ thống ghi nhận/)).toBeInTheDocument();
   });
 
-  it("không có bản đồ, Kiến thức, Trợ lý hay nút Đóng góp", async () => {
+  it("chỉ có liên kết Xem trên bản đồ (T-13F), không có Kiến thức, Trợ lý hay nút Đóng góp", async () => {
     mockDetail();
     await openCampaign();
     const main = screen.getByRole("main");
-    expect(within(main).queryByRole("link", { name: /bản đồ|kiến thức/i })).not.toBeInTheDocument();
+    expect(within(main).queryByRole("link", { name: /kiến thức/i })).not.toBeInTheDocument();
+    expect(within(main).getAllByRole("link", { name: /bản đồ/i })).toHaveLength(1);
     expect(within(main).queryByRole("button", { name: /đóng góp|trợ lý|hỏi/i })).not.toBeInTheDocument();
   });
 

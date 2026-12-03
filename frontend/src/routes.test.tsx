@@ -1,4 +1,4 @@
-import { screen, within } from "@testing-library/react";
+import { screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { http, HttpResponse } from "msw";
 
@@ -46,12 +46,27 @@ describe("route", () => {
     expect(screen.queryByRole("heading", { name: "Đang phát triển" })).not.toBeInTheDocument();
   });
 
-  it("route chưa làm chỉ hiện Đang phát triển, không có dữ liệu giả", async () => {
+  it("Bản đồ ổ dịch là màn hình thật, không còn là placeholder (T-13F)", async () => {
     renderRoute("/o-dich/ban-do");
-    expect(await screen.findByRole("heading", { name: "Đang phát triển" })).toBeInTheDocument();
-    expect(screen.queryByText(/Dữ liệu mẫu/)).not.toBeInTheDocument();
+    expect(await screen.findByRole("group", { name: /Bản đồ Việt Nam/ })).toBeInTheDocument();
+    expect(screen.queryByRole("heading", { name: "Đang phát triển" })).not.toBeInTheDocument();
   });
 
+  it("thanh tab Danh sách | Bản đồ điều hướng đúng hai route và đánh dấu tab đang mở", async () => {
+    const user = userEvent.setup();
+    const { router } = renderRoute("/o-dich");
+    const tabs = await screen.findByRole("navigation", { name: "Chế độ xem Ổ dịch" });
+    expect(within(tabs).getByRole("link", { name: "Danh sách" })).toHaveAttribute("aria-current", "page");
+    expect(within(tabs).getByRole("link", { name: "Bản đồ" })).not.toHaveAttribute("aria-current");
+    await user.click(within(tabs).getByRole("link", { name: "Bản đồ" }));
+    await waitFor(() => expect(router.state.location.pathname).toBe("/o-dich/ban-do"));
+    const mapTabs = await screen.findByRole("navigation", { name: "Chế độ xem Ổ dịch" });
+    expect(within(mapTabs).getByRole("link", { name: "Bản đồ" })).toHaveAttribute("aria-current", "page");
+    expect(within(mapTabs).getByRole("link", { name: "Danh sách" })).not.toHaveAttribute("aria-current");
+    await user.click(within(mapTabs).getByRole("link", { name: "Danh sách" }));
+    await waitFor(() => expect(router.state.location.pathname).toBe("/o-dich"));
+    expect((await screen.findAllByTestId("outbreak-card")).length).toBeGreaterThan(0);
+  });
   it("Ổ dịch và Chi tiết chiến dịch là màn hình thật, không còn là placeholder (T-11)", async () => {
     const { unmount } = renderRoute("/o-dich");
     expect((await screen.findAllByTestId("outbreak-card")).length).toBeGreaterThan(0);
