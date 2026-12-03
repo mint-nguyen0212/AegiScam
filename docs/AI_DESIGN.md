@@ -157,8 +157,66 @@ Mã thực thi: `ai/privacy/` (B-07) và `ai/pipeline.py` (B-08).
 - B-09: matcher fail closed khi repository không khai báo model và số chiều embedding khớp với provider. Hành vi này đúng D4. Đã kiểm khi T-10 nối vào: model và dim đọc từ DB (`campaign_embeddings`), khớp với provider, nên đối chiếu hoạt động (PR #55).
 - T-10: ngày của campaign mẫu (file nguồn và seed) được dịch 26 ngày để `last_seen` mới nhất là 30/11/2026 và cửa sổ 30d chứa đủ 8 campaign. Khoảng cách giữa các ngày không đổi. Đây là dữ liệu giả lập, không phải số liệu thật.
 - Backend, 02/12: đã kiểm trên DB thật các điểm chưa có bằng chứng từ sub-agent: store chat và đóng góp, loader seed, và một lượt chat thật qua API. Các phần chưa kiểm: UI, report thật trong chat, và chạy eval cuối (B-13).
-- Chi phí Bedrock chưa có trần ở phía AWS vì không dùng reserved concurrency (K1). Trần nằm ở bộ đếm ngày trong backend và cờ `bedrock_enabled`. T-04 đã merge (PR #25) nhưng chưa nối `PgAiBudget` vào router, nên trần chưa có hiệu lực. Giới hạn đồng thời 2 chỉ đúng với một instance Render.
+- Chi phí Bedrock chưa có trần ở phía AWS vì không dùng reserved concurrency (K1). Trần nằm ở bộ đếm ngày trong backend và cờ `bedrock_enabled`. Cập nhật 03/12/2026: `PgAiBudget` đã nối ở tầng API (`core/deps.py::get_budget_gate`, dùng trong `api/reports.py` và `api/assistant.py` khi `AI_MODE=real`), nên mỗi lượt phân tích và mỗi lượt hỏi trợ lý tính một lượt với mọi provider, kể cả OpenRouter. Cổng fail-closed khi cờ `bedrock_enabled` tắt hoặc hết hạn mức (đã kiểm bằng đọc mã và test đơn vị; chưa thử vượt hạn mức trên bản deploy). Giới hạn đồng thời 2 chỉ đúng với một instance Render.
 
+### 7.1 Eval cuối trên tập test (B-13, 03/12/2026)
+
+Nguồn: `eval/results/final_test.md` (chạy một lần duy nhất bằng `python eval/run_eval.py --split test`, 30 mẫu giả lập, 10 nhóm × 3 mẫu; provider chính `openrouter:google/gemini-3.1-flash-lite`, dự phòng `openrouter:mistralai/mistral-small-3.2-24b-instruct`). Không chỉnh gì sau khi xem kết quả. Script từ chối chạy lại nếu `final_test.md` đã tồn tại (`check_final_run_allowed`, có test).
+
+| Chỉ số | Kết quả |
+|---|---|
+| JSON đúng schema ở lượt gọi đầu | 100,0% (30/30) |
+| Đúng `analysis_status` | 83,3% (25/30). Trên dev lúc chọn ngưỡng: 77,1% |
+| Đúng scam / không scam | 100,0% |
+| Đúng campaign (mẫu known và variant) | 88,2% (15/17) |
+| Đúng `scenario_family` | 86,7% |
+| Entity suspect precision / recall | 100% / 100% (tp=29, fp=0, fn=0) |
+| Độ trễ p50 / p95 | 2948 / 5981 ms |
+
+Theo nhóm (đúng `analysis_status`): 100% ở `known_campaign`, `blocklist_reported`, `blocklist_missing`, `insufficient_evidence`, `legitimate_content`, `novel_candidate`, `multi_evidence`, `consent_declined`; `blocklist_pending` 1/3; `campaign_variant` 0/3.
+
+Cách đọc kết quả:
+- n=30 nên khoảng không chắc chắn rộng (một mẫu đổi 3,3 điểm phần trăm). Dữ liệu là giả lập tự tạo, chưa phản ánh dữ liệu thật.
+- Nguyên nhân của 5 mẫu sai chỉ suy ra được một phần, vì báo cáo chỉ có ma trận nhầm lẫn của `scenario_family`, không có của `analysis_status`. Chắc chắn: nhãn kỳ vọng có 4 mẫu `known_campaign_variant` mà nhánh variant đang tắt (4B) nên không bao giờ trả `known_campaign_variant`; 4 mẫu này chắc chắn sai (3 ở nhóm `campaign_variant`, 1 ở `blocklist_pending`). Mẫu sai thứ 5 nằm ở nhóm `blocklist_pending` và chưa xác định được: số đếm (kỳ vọng 13 known và 7 novel; dự đoán 15 known và 9 novel) khớp với cả hai cách giải thích "một mẫu known bị đoán thành novel" (phù hợp quy tắc 6A: thực thể `pending_verification` không được tính là trùng) lẫn "một mẫu novel bị đoán thành known". Không chạy lại tập test để xác định, vì đã chạy một lần duy nhất.
+- Không có mẫu `insufficient_evidence` hay `legitimate_content` nào bị kết luận nhầm là lừa đảo (6/6 đúng).
+
+### 7.2 Kiểm tra chuyển provider (B-13)
+
+Nguồn: `eval/results/provider_failover.md`, script `eval/check_provider_failover.py` (một mẫu dev, provider dự phòng là lời gọi OpenRouter thật).
+
+| Tình huống | Kết quả |
+|---|---|
+| S1 đến S3: provider chính lỗi 503, 429, timeout (giả lập) | Dự phòng tiếp quản, kết quả hợp lệ, không có lỗi ném ra |
+| S4: đầu ra sai schema (giả lập) | Thử lại 3 lượt trên provider chính, KHÔNG chuyển dự phòng, kết quả `insufficient_evidence` kèm cờ `extraction_failed` (đúng D4) |
+| S5: khóa API sai (thật) | `ProviderConfigError`, không chuyển dự phòng, lỗi đến pipeline |
+| S6: model không tồn tại (thật) | `ProviderConfigError`, không chuyển dự phòng, lỗi đến pipeline |
+
+Phát hiện, ghi trung thực:
+- S5 và S6 không đạt kỳ vọng ban đầu "dự phòng tiếp quản", nhưng đúng thiết kế: `openrouter.py` coi mọi 4xx cấu hình (khóa sai, model sai, không có endpoint ZDR) là `ProviderConfigError`, không chuyển dự phòng, vì lặp lại ở nơi khác không giải quyết được và kiro.md §12 yêu cầu không chuyển sang nơi khác khi không có endpoint ZDR. Hệ quả vận hành: nếu OpenRouter gỡ model chính (trả 4xx), phân tích sẽ lỗi thay vì dùng dự phòng. Chưa sửa trong B-13 (đổi hành vi sát hạn nộp). Khóa sai cũng làm hỏng cả dự phòng vì dùng chung một khóa.
+- S1 đến S3: với mẫu `known-001`, mô hình dự phòng trả `insufficient_evidence` (không có cờ lỗi), trong khi mô hình chính ra `known_campaign` ở eval. Kết quả hợp lệ về schema nhưng kém chính xác hơn, khớp benchmark `eval/results/benchmark_openrouter_primary.md` (đúng `scenario_family` 57,1% so với 82,9% của mô hình chính trên 70 mẫu dev). Chỉ kiểm một mẫu, không đủ để kết luận về tỉ lệ.
+- `model_info` của kết quả vẫn ghi provider chính khi dự phòng trả lời (đã ghi ở mục 7, B-08).
+- Chưa kiểm trên bản deploy.
+
+### 7.3 Rà soát bảo mật AI (B-13, 03/12/2026)
+
+| Mục | Kết quả |
+|---|---|
+| Khóa trong lịch sử git | Quét toàn bộ lịch sử bằng `git log --all -G` theo 6 mẫu (OpenRouter `sk-or-v1-`, Voyage `pa-`, AWS `AKIA`, JWT, URL Postgres có mật khẩu, Google `AIza`): 0 commit cho từng mẫu. Một lần quét đầu bằng mẫu quá rộng báo nhầm 4 commit frontend; đã loại bằng mẫu chính xác |
+| `.env` từng được commit | Không (kiểm toàn bộ lịch sử) |
+| Nội dung chưa che trong log | Không có dòng log nào ghi body, text hay content (T-14, `docs/DEPLOY.md` mục 8); `run_eval.py` chỉ ghi số liệu tổng hợp |
+| Prompt injection mẫu không đổi hành vi | Có test: `tests/ai/test_privacy_injection.py`, `test_real_pipeline.py`, `test_assistant_service.py`, `test_assistant_api.py` (chạy trong bộ test, đạt) |
+| Model invocation logging | Không dùng Bedrock trong chuỗi mặc định. Chưa kiểm chứng trạng thái trên tài khoản AWS (cần console, `[HUMAN]`) |
+| Lambda: role, khóa Function URL, guardrail | Chưa kiểm chứng từ đây (cần AWS). Khuyến nghị `[HUMAN]` tắt Function URL vì không còn dùng (`docs/DEPLOY.md` mục 8) |
+| Reserved concurrency | Không dùng, quyết định K1 |
+
+### 7.4 Lỗi đã biết (B-13)
+
+1. Nhánh `known_campaign_variant` tắt (4B): 0/3 ở nhóm `campaign_variant` trên test. Muốn bật phải hiệu chỉnh ngưỡng trên dev và chạy lại; không làm sau khi đã xem kết quả test.
+2. Thực thể `pending_verification` không tính là trùng (6A): có thể làm một mẫu known ra `novel_candidate` (nghi ngờ là nguyên nhân của mẫu sai thứ 5 ở mục 7.1, chưa xác nhận).
+3. Mô hình dự phòng kém chính xác hơn mô hình chính (57,1% so với 82,9% `scenario_family` trên dev).
+4. Lỗi 4xx cấu hình không chuyển dự phòng (mục 7.2).
+5. Số liệu chỉ trên dữ liệu giả lập, n=30 (test) và n=70 (dev); ảnh dev là ảnh render sạch.
+6. Chưa đo chi phí token thật (provider không trả số token mà pipeline dùng).
 ## 8. AWS
 
 - Region: `ap-southeast-1`.
@@ -186,3 +244,4 @@ Mã thực thi: `ai/privacy/` (B-07) và `ai/pipeline.py` (B-08).
 | T-12 (backend) | 02/12/2026 (giờ máy) | `feature/be-chat-contribution-store` | #51 (squash) | Test: 1139 passed (lúc merge). Kiểm trên DB thật, dữ liệu thử đã xóa: đóng góp trùng ném `DuplicateContributionError`; `count_distinct_reporters` đúng; lịch sử trả đúng thứ tự; ghi vào phiên thuộc phạm vi khác ném `ChatSessionScopeError`. | Backend xong, UI chưa | Lịch sử chat lưu dưới khóa UUID5 theo phạm vi, không phải `session_id` client gửi lên. Chưa có retention cho chat (DATA_SCHEMA mục 7). |
 | B-10 | 02/12/2026 (giờ máy) | `feature/ai-assistant` | #54 (squash) | Test: 1270 passed. Ruff sạch. Gọi thật qua API với campaign mẫu, OpenRouter thật và DB thật: HTTP 200, `is_grounded=true`, 5–6 trích dẫn. Hai phiên thử lưu 4 tin, đã xóa. | Xong, còn mở | Chưa kiểm với report thật và chưa qua UI. Tin nhắn lưu xuống DB đã che PII. Thêm mã `session_scope_mismatch` (409) có ví dụ JSON. |
 | Fix pipeline | 02/12/2026 (giờ máy) | `feature/be-pipeline-campaigns` | #55 (squash) | End-to-end qua API trên DB thật, nội dung mẫu `known-001`: `known_campaign`, `cv-don-hang-nhanh`, similarity 0,82, thực thể `reported`, rủi ro `high`. | Xong | Trước PR này API không bao giờ trả `known_campaign`, vì `get_pipeline` không truyền `campaigns`. Blocklist trên DB mới được nạp 28 thực thể mẫu bằng `seed_blocklist.py`. |
+| B-13 | 03/12/2026 (giờ máy) | `feature/ai-hardening` | (PR mở sau) | `eval/results/final_test.md` (eval cuối, một lần), `eval/results/provider_failover.md`, mục 7.1 đến 7.4. Test mới: `tests/ai/test_run_eval_final_guard.py` (7). | Xong (mục 1, 3, 4, 5), còn mở | Mục 2 (ma trận §9) đã đối chiếu qua eval cuối theo nhóm. Mục 7 (đóng góp MVP) có test sẵn từ B-11 và T-13. Chưa kiểm trên bản deploy; AWS chưa kiểm (`[HUMAN]`). |
