@@ -1,0 +1,62 @@
+# Render Blueprint cho backend AegiScam (T-14). Chi tiết và checklist: docs/DEPLOY.md.
+#
+# Build từ GỐC repo (không đặt rootDir), vì backend đọc `data/sample/` nằm ngoài `backend/`
+# (services/knowledge.py, services/regions.py). Giá trị bí mật để `sync: false` và nhập tay
+# trên dashboard Render; không commit giá trị thật.
+services:
+  - type: web
+    name: aegiscam-api
+    runtime: python
+    plan: free
+    region: singapore
+    buildCommand: pip install -r backend/requirements.txt
+    startCommand: cd backend && uvicorn app.main:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /health
+    # Chỉ một instance: bộ giới hạn đồng thời và rate limit nằm trong process (docs/DEPLOY.md).
+    numInstances: 1
+    autoDeploy: false
+    envVars:
+      # CI dùng Python 3.12.
+      - key: PYTHON_VERSION
+        value: 3.12.8
+      - key: APP_ENV
+        value: production
+      - key: AI_MODE
+        value: real
+      # OpenRouter là provider chính và dự phòng (kiro.md D4, §12). Mặc định trong code là bedrock.
+      - key: AI_PROVIDER
+        value: openrouter
+      - key: AI_FALLBACK_PROVIDER
+        value: openrouter
+      - key: OPENROUTER_MODEL_ID
+        value: google/gemini-3.1-flash-lite
+      - key: OPENROUTER_FALLBACK_MODEL_ID
+        value: mistralai/mistral-small-3.2-24b-instruct
+      - key: VOYAGE_MODEL_ID
+        value: voyage-4-lite
+      # Hạn mức số lần gọi mô hình mỗi ngày (đếm trong bảng ai_usage_daily, áp cho mọi provider).
+      - key: BEDROCK_DAILY_CALL_LIMIT
+        value: "200"
+      # Bản đồ Ổ dịch đọc dữ liệu mẫu (is_sample=true). Không đặt "live" khi demo.
+      - key: OUTBREAK_STATS_SOURCE
+        value: sample
+      - key: SUPABASE_STORAGE_BUCKET
+        value: evidence
+      - key: SIGNED_URL_TTL_SECONDS
+        value: "300"
+      # Bí mật: nhập tay trên dashboard.
+      - key: DATABASE_URL
+        sync: false
+      - key: SUPABASE_URL
+        sync: false
+      - key: SUPABASE_SERVICE_ROLE_KEY
+        sync: false
+      - key: OPENROUTER_API_KEY
+        sync: false
+      - key: VOYAGE_API_KEY
+        sync: false
+      - key: REPORTER_HASH_PEPPER
+        sync: false
+      # Domain production của Vercel, không có dấu "/" cuối, nhiều origin ngăn cách bằng dấu phẩy.
+      - key: CORS_ORIGINS
+        sync: false
