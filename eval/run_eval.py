@@ -5,7 +5,10 @@ Chạy tay, không chạy trong CI. Cần `OPENROUTER_API_KEY` và `VOYAGE_API_K
     python eval/run_eval.py --split dev --env-file "<đường dẫn backend/.env>"
 
 Quy tắc:
-- Chỉ nhận `dev`. Tập `test` không dùng để chọn cấu hình (kiro.md §17).
+- `--split dev` dùng để chọn và hiệu chỉnh cấu hình. `--split test` chỉ chạy MỘT LẦN cho kết quả
+  cuối (B-13): luôn chạy đủ cả tập, ghi `eval/results/final_test.md` và từ chối chạy nếu file
+  đã tồn tại.
+  Không tinh chỉnh bất cứ thứ gì dựa trên kết quả `test` (kiro.md §17).
 - Đi qua đúng đường production: `RealPipeline`, `ProviderRouter` (retry theo D4, dự phòng khi
   throttle hoặc timeout), OpenRouter với ZDR, Voyage cho embedding, và campaign đã duyệt nạp từ
   `backend/sql/seeds/campaigns_seed.json` qua `InMemoryCampaignRepository`.
@@ -58,6 +61,8 @@ from app.services.entity_lookup import PgEntityLookup
 from app.services.normalizers import normalize_entity
 
 DEV_PATH = REPO_ROOT / "data" / "sample" / "eval" / "dev" / "dev.jsonl"
+TEST_PATH = REPO_ROOT / "data" / "sample" / "eval" / "test" / "test.jsonl"
+FINAL_TEST_PATH = REPO_ROOT / "eval" / "results" / "final_test.md"
 IMAGES_DIR = REPO_ROOT / "data" / "sample" / "images"
 BLOCKLIST_PATH = REPO_ROOT / "data" / "sample" / "campaigns" / "blocklist_entities.sample.json"
 SEED_PATH = REPO_ROOT / "backend" / "sql" / "seeds" / "campaigns_seed.json"
@@ -233,12 +238,33 @@ class RowOutcome:
         return self.result.matched_campaigns[0].campaign_id == self.expected_campaign
 
 
-def load_dev_rows(limit: int) -> list[dict[str, Any]]:
-    with DEV_PATH.open(encoding="utf-8") as handle:
+def split_path(split: str) -> Path:
+    return TEST_PATH if split == "test" else DEV_PATH
+
+
+def load_rows(split: str, limit: int) -> list[dict[str, Any]]:
+    with split_path(split).open(encoding="utf-8") as handle:
         rows = [json.loads(line) for line in handle if line.strip()]
-    if any(row.get("split") != "dev" for row in rows):
-        raise ValueError("tập dev chứa dòng không thuộc split dev")
+    if any(row.get("split") != split for row in rows):
+        raise ValueError(f"tập {split} chứa dòng không thuộc split {split}")
     return rows[:limit] if limit > 0 else rows
+
+
+def load_dev_rows(limit: int) -> list[dict[str, Any]]:
+    return load_rows("dev", limit)
+
+
+def check_final_run_allowed(args: argparse.Namespace) -> str | None:
+    """Trả về lý do từ chối nếu lần chạy `test` vi phạm quy tắc "một lần duy nhất"."""
+    if args.split != "test":
+        return None
+    if args.limit:
+        return "Tập test luôn chạy đủ cả tập, không dùng --limit."
+    if FINAL_TEST_PATH.exists():
+        return f"{FINAL_TEST_PATH.name} đã tồn tại. Tập test chỉ chạy một lần, không chạy lại."
+    if args.output and Path(args.output).resolve() != FINAL_TEST_PATH.resolve():
+        return "Kết quả của tập test chỉ được ghi vào eval/results/final_test.md."
+    return None
 
 
 def report_from_row(row: dict[str, Any]) -> ReportInput:
@@ -418,10 +444,15 @@ def render(
     )
     return "\n".join(
         [
-            f"# Eval B-09 ({date_text})",
+            f"# Eval {'cuối (B-13)' if split == 'test' else 'B-09'} ({date_text})",
             "",
-            f"Dữ liệu: tập `{split}` (dữ liệu giả lập, `data/sample/eval/dev/dev.jsonl`), "
-            f"{summary['rows']} mẫu. Tập `test` không dùng để chọn ngưỡng.",
+            f"Dữ liệu: tập `{split}` (dữ liệu giả lập, "
+            f"`data/sample/eval/{split}/{split}.jsonl`), {summary['rows']} mẫu. "
+            + (
+                "Chạy một lần duy nhất, không tinh chỉnh sau khi xem kết quả."
+                if split == "test"
+                else "Tập `test` không dùng để chọn ngưỡng."
+            ),
             f"Pipeline: `RealPipeline` có đối chiếu campaign. Provider chính: `{rig.model_label}`. "
             f"Dự phòng: `{rig.fallback_label}`. Mọi request bật ZDR và `data_collection=deny`.",
             f"Embedding: Voyage (`{rig.stored_model}`). {matching_note}",
@@ -489,6 +520,10 @@ def render(
 
 
 async def main_async(args: argparse.Namespace) -> int:
+    refusal = check_final_run_allowed(args)
+    if refusal:
+        print(f"Không chạy: {refusal}")
+        return 2
     env_file = Path(args.env_file) if args.env_file else BACKEND_DIR / ".env"
     settings = AIProviderSettings(
         _env_file=env_file,
@@ -502,7 +537,7 @@ async def main_async(args: argparse.Namespace) -> int:
         print(f"Không chạy được: {exc}. Kiểm tra file .env.")
         return 1
 
-    rows = load_dev_rows(args.limit)
+    rows = load_rows(args.split, args.limit)
     try:
         outcomes = await run_rows(rig.pipeline, rows, log)
     finally:
@@ -516,11 +551,14 @@ async def main_async(args: argparse.Namespace) -> int:
         summary=summary,
         rig=rig,
     )
-    output = (
-        Path(args.output)
-        if args.output
-        else RESULTS_DIR / f"eval_{now.strftime('%Y%m%d')}_{args.split}_b09.md"
-    )
+    if args.split == "test":
+        output = FINAL_TEST_PATH
+    else:
+        output = (
+            Path(args.output)
+            if args.output
+            else RESULTS_DIR / f"eval_{now.strftime('%Y%m%d')}_{args.split}_b09.md"
+        )
     output.parent.mkdir(parents=True, exist_ok=True)
     output.write_text(report, encoding="utf-8")
     print(report)
@@ -531,7 +569,7 @@ async def main_async(args: argparse.Namespace) -> int:
 def main(argv: list[str] | None = None) -> int:
     sys.stdout.reconfigure(encoding="utf-8", errors="replace")
     parser = argparse.ArgumentParser(description="Eval pipeline thật B-09 (chạy tay).")
-    parser.add_argument("--split", choices=["dev"], default="dev")
+    parser.add_argument("--split", choices=["dev", "test"], default="dev")
     parser.add_argument("--limit", type=int, default=0, help="Số mẫu đầu tiên (0 là tất cả).")
     parser.add_argument("--env-file", default="", help="File .env. Mặc định backend/.env.")
     parser.add_argument("--output", default="", help="Đường dẫn file kết quả .md.")
