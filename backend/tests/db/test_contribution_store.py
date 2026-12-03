@@ -110,7 +110,8 @@ async def test_save_contribution_writes_received_row_with_record_fields_only() -
     )
     assert params[6].obj == ["chuyen-tien-gap.example", "0355550001"]
     assert params[7] == CREATED
-    assert len(params) == 8
+    assert params[8:] == (None, None, False, False)
+    assert len(params) == 12
 
 
 async def test_save_contribution_stores_null_audience_and_region_when_not_chosen() -> None:
@@ -168,7 +169,7 @@ async def test_other_database_errors_are_not_converted_to_duplicate() -> None:
 
 
 async def test_count_distinct_reporters_filters_by_key_and_parameterizes() -> None:
-    store, conn, _ = _store({"SELECT count(*)": [(7,)]})
+    store, conn, _ = _store({"SELECT count(DISTINCT reporter_hash)": [(7,)]})
     key = AggregateKey(
         period="30d",
         scenario_family=ScenarioFamily.LOAN_SCAM,
@@ -182,6 +183,8 @@ async def test_count_distinct_reporters_filters_by_key_and_parameterizes() -> No
     assert count == 7
     query, params = conn.calls[0]
     assert "status = %s" in query
+    assert "stats_consent" in query
+    assert "reporter_hash IS NOT NULL" in query
     assert "created_at >= %s" in query
     assert "scenario_family = %s" in query
     assert "region_code = %s" in query
@@ -198,7 +201,7 @@ async def test_count_distinct_reporters_filters_by_key_and_parameterizes() -> No
 
 
 async def test_count_all_period_without_filters_has_no_time_cutoff() -> None:
-    store, conn, _ = _store({"SELECT count(*)": [(0,)]})
+    store, conn, _ = _store({"SELECT count(DISTINCT reporter_hash)": [(0,)]})
 
     count = await store.count_distinct_reporters(AggregateKey(period="all"))
 
@@ -206,6 +209,7 @@ async def test_count_all_period_without_filters_has_no_time_cutoff() -> None:
     query, params = conn.calls[0]
     assert "created_at" not in query
     assert params == ("received",)
+    assert "campaign_id" not in query
 
 
 async def test_count_returns_zero_when_query_returns_no_row() -> None:
@@ -235,3 +239,80 @@ def test_get_contribution_store_is_503_without_database_url(monkeypatch) -> None
 
     assert info.value.status == 503
     assert info.value.code == "service_not_configured"
+
+
+# --- Thống kê theo chiến dịch (D12) ---
+
+REPORTER_HASH = "a" * 64
+
+
+async def test_insert_resolves_campaign_by_approved_subselect_and_parameterizes() -> None:
+    store, conn, _ = _store()
+
+    await store.save_contribution(
+        _record(
+            campaign_id="cv-don-hang-nhanh",
+            reporter_hash=REPORTER_HASH,
+            stats_consent=True,
+        )
+    )
+
+    query, params = conn.calls[0]
+    # Campaign được kiểm tra ngay trong câu INSERT: không tồn tại hoặc chưa duyệt thì thành NULL.
+    assert "(SELECT id FROM campaigns WHERE id = %s AND status = 'approved')" in query
+    assert query.count("%s") == 12
+    assert "campaign_id" in query
+    assert "reporter_hash" in query
+    assert "stats_consent" in query
+    assert "is_sample" in query
+    # Giá trị không được nội suy vào SQL.
+    assert "cv-don-hang-nhanh" not in query
+    assert REPORTER_HASH not in query
+    assert params[8:] == ("cv-don-hang-nhanh", REPORTER_HASH, True, False)
+
+
+async def test_insert_passes_none_campaign_through_the_same_subselect() -> None:
+    store, conn, _ = _store()
+
+    await store.save_contribution(_record())
+
+    query, params = conn.calls[0]
+    assert "status = 'approved'" in query
+    assert params[8] is None
+    assert params[9] is None
+    assert params[10] is False
+
+
+async def test_insert_never_writes_raw_reporter_token_column() -> None:
+    store, conn, _ = _store()
+
+    await store.save_contribution(_record(reporter_hash=REPORTER_HASH, stats_consent=True))
+
+    query, _ = conn.calls[0]
+    assert "reporter_token" not in query
+
+
+async def test_count_filters_by_campaign_when_key_has_campaign() -> None:
+    store, conn, _ = _store({"SELECT count(DISTINCT reporter_hash)": [(5,)]})
+    key = AggregateKey(period="all", campaign_id="cv-don-hang-nhanh", region_code="29")
+
+    count = await store.count_distinct_reporters(key)
+
+    assert count == 5
+    query, params = conn.calls[0]
+    assert "campaign_id = %s" in query
+    assert "cv-don-hang-nhanh" not in query
+    assert params == ("received", "cv-don-hang-nhanh", "29")
+
+
+async def test_count_only_counts_eligible_real_rows() -> None:
+    store, conn, _ = _store({"SELECT count(DISTINCT reporter_hash)": [(0,)]})
+
+    await store.count_distinct_reporters(AggregateKey(period="all"))
+
+    query, _ = conn.calls[0]
+    assert "count(DISTINCT reporter_hash)" in query
+    assert "status = %s" in query
+    assert "stats_consent" in query
+    assert "reporter_hash IS NOT NULL" in query
+    assert "NOT is_sample" in query
