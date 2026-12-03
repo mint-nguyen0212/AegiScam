@@ -506,9 +506,15 @@ def render(
             "",
             "## 6. Phương pháp và giới hạn",
             "",
-            "- Ngưỡng đối chiếu chọn từ dev bằng `eval/calibrate_thresholds.py`. Chưa chạy trên "
-            "tập test. Kết quả trên dev là số trong mẫu đã dùng để chọn ngưỡng, nên lạc quan hơn "
-            "thực tế.",
+            (
+                "- Ngưỡng đối chiếu chọn từ dev bằng `eval/calibrate_thresholds.py`, "
+                "không chọn lại sau khi xem tập test. Tập test chỉ có 30 mẫu giả lập "
+                "nên khoảng không chắc chắn rộng."
+                if split == "test"
+                else "- Ngưỡng đối chiếu chọn từ dev bằng `eval/calibrate_thresholds.py`. "
+                "Chưa chạy trên tập test. Kết quả trên dev là số trong mẫu đã dùng để "
+                "chọn ngưỡng, nên lạc quan hơn thực tế."
+            ),
             "- Campaign đã duyệt và vector là dữ liệu giả lập (`is_sample=true`). Chưa đo trên dữ "
             "liệu thật.",
             "- Chi phí không đo: provider không trả số token trong phản hồi mà pipeline sử dụng.",
