@@ -32,7 +32,7 @@ Quyết định dưới đây ghi đè các mục cũ khi có mâu thuẫn.
 | B-09 | AI (sub-agent) | Matching, decision rules, seed campaign | 30/11 | B-05, B-08 | Xong, còn mở | PR #49 (`11ee374`), `eval/results/eval_20261201_dev_b09.md` | W3 | Sub-agent |
 | B-10 | AI (sub-agent) | Assistant có grounding + `api/assistant.py` | 01/12 | B-08, B-09, T-03 | Xong, còn mở | PR #54 (`7544aa9`), test 1270 passed | W4 | Sub-agent |
 | B-11 | AI (sub-agent) | Đóng góp MVP (consent, tiếp nhận `received`, k≥5 cho thống kê khu vực) + `api/contribution.py` | 01/12 | B-02, T-03, B-07, PR contract `received` | Xong, còn mở | PR #47 (`ceb07de`) | W1 | Sub-agent |
-| B-12 | AI (sub-agent) | [P1, cổng G1] Nội dung kiến thức + thống kê khu vực giả lập | 02/12 | B-05 | Đang mở | PR #38, chờ `[HUMAN]` duyệt | W1 | Sub-agent |
+| B-12 | AI (sub-agent) | [P1, cổng G1] Nội dung kiến thức + thống kê khu vực giả lập | 02/12 | B-05 | Xong | 6 bài: PR #65 (bản chỉnh sửa đã duyệt). Thống kê khu vực thay bằng `data/sample/outbreaks/contributions.sample.json` (PR #71, D12) | W1 | Sub-agent |
 | B-13 | AI (sub-agent) | Hardening AI, eval cuối, rà bảo mật AI | 02/12 | B-08..B-11 | Chưa | — | W5 | Sub-agent |
 | B-14 | AI (sub-agent) | Tài liệu nộp phần AI/Data/AWS | 02–03/12 | B-13 | Chưa | — | W6 | Sub-agent |
 | T-01 | Đã xong | Repo, Git workflow, CI, khung thư mục | 26/11 | (không) | Xong (chưa tick) | repo, CI, dev | — | — |
@@ -46,10 +46,12 @@ Quyết định dưới đây ghi đè các mục cũ khi có mâu thuẫn.
 | T-09 | Frontend (thảo luận) | Frontend: Tra cứu Blocklist | 29/11 | T-07, T-06 | Xong | PR #58 (`fe2feb8`), chạy với backend đã seed ngày 02/12 | W2 (thảo luận) | Agent (đã thảo luận với bạn) |
 | T-10 | Backend (sub-agent) | `PgCampaignRepository` và API Ổ dịch | 30/11 | T-04, B-09 | Xong, còn mở | PR #53 (squash), seed 8 campaign trên DB | W4 | Sub-agent |
 | T-11 | Frontend (thảo luận) | Frontend: Ổ dịch (danh sách, chi tiết, timeline) | 30/11 | T-07, T-10 | Xong | PR #62 (`16f4873`), chạy với backend đã seed ngày 02/12 | W4 (thảo luận) | Agent (đã thảo luận với bạn) |
-| T-12 | Tích hợp (FE cần thảo luận) | Assistant UI, Consent UI, store, tích hợp router của Bro | 01/12 | T-05, T-08, B-10, B-11 | Xong, còn mở | PR #51 (store Postgres), PR #63 (`1ddc287`, giao diện Trợ lý và Đóng góp), chạy `AI_MODE=real` ngày 02/12. Còn mở: luồng từ chối đóng góp chưa chạy trực tiếp | W5 (thảo luận) | Agent (đã thảo luận với bạn) |
-| T-13 | Tích hợp (FE cần thảo luận) | [P1, cổng G1] Kiến thức và Bản đồ | 02/12 | B-12, B-11 | Chưa | — | W5 (P1, thảo luận) | Thảo luận (bạn và tôi) |
+| T-12 | Tích hợp (FE cần thảo luận) | Assistant UI, Consent UI, store, tích hợp router của Bro | 01/12 | T-05, T-08, B-10, B-11 | Xong | PR #51 (store Postgres), PR #63 (`1ddc287`, giao diện Trợ lý và Đóng góp), chạy `AI_MODE=real` ngày 02/12. Còn mở: luồng từ chối đóng góp chưa chạy trực tiếp | W5 (thảo luận) | Agent (đã thảo luận với bạn) |
+| T-13 | Tích hợp (FE cần thảo luận) | [P1, cổng G1] Kiến thức và Bản đồ (bản đồ theo chiến dịch, D12) | 02/12 | B-12, B-11 | Xong | PR #66 (contract D12), #67 (hình học 34 tỉnh), #68 (Kiến thức), #69 (ghi đóng góp), #70 (API thống kê, k ≥ 5), #71 (dữ liệu mẫu), #72 (đồng ý thống kê), #73 (bản đồ). Kiểm chứng với DB thật ngày 03/12. Nguồn GeoJSON: Free-GIS-Data (trích dẫn trong `data/sample/geo/README.md`) | W5 (P1, thảo luận) | Agent (đã thảo luận với bạn) |
 | T-14 | Phát hành ([HUMAN]) | Hardening, deploy, đóng băng, release | 02/12 | T-05..T-12 | Chưa | — | W6 | Bạn [HUMAN] và sub-agent |
 | T-15 | Phát hành ([HUMAN]) | Hồ sơ nộp: README, demo, video, slide, nộp | 03/12 | T-14, B-14 | Chưa | — | W7 | Bạn [HUMAN] và sub-agent |
+
+Cập nhật 03/12/2026: T-13 đã merge (PR #66 đến #73). Kiểm tra trên `dev` (`53000ac`): backend 1446 test đạt, `ruff check` và `ruff format --check` sạch; frontend lint, typecheck, 555 test và build đạt.
 
 Chú thích: B-03, T-01, T-02 đã merge nhưng tick trong file chưa được cập nhật. Cần tick khi có người duyệt.
 
@@ -517,9 +519,9 @@ Các task T-07, T-08, T-09, T-11 và phần giao diện của T-12, T-13 chưa �
 - Kiểm tra `region_stats` đúng schema, có ô < 5, mọi dòng `is_sample=true`.
 
 **Tiêu chí hoàn thành**
-- [ ] 6 bài kiến thức, test xanh. *Đã có 6 bài và test xanh (PR #38). Chờ `[HUMAN]` duyệt tay trước khi tick.*
-- [ ] File thống kê tồn tại, có cả ô dưới ngưỡng. *Bị chặn: thiếu `data/sample/geo/regions.json` (T-13 bước 1) và phụ thuộc `apply_min_reporters` của B-11.*
-- [ ] PR merge vào `dev`. *Chờ duyệt PR #38.*
+- [x] 6 bài kiến thức, test xanh. (PR #65, bản chỉnh sửa đã được bạn duyệt)
+- [x] File thống kê tồn tại, có cả ô dưới ngưỡng. (Theo D12 thay `region_stats.sample.json` bằng `data/sample/outbreaks/contributions.sample.json`, 1056 dòng; có ô ẩn mỗi người 2–5 lượt. Bộ sinh `eval/gen/generate_contributions_sample.py`, PR #71)
+- [x] PR merge vào `dev`. (PR #65 và #71)
 
 **Bàn giao:** nội dung và thống kê cho T-13.
 
@@ -798,9 +800,9 @@ Các task T-07, T-08, T-09, T-11 và phần giao diện của T-12, T-13 chưa �
 **Tiêu chí hoàn thành**
 - [x] Test backend và frontend xanh. *Chỉ phần frontend (nhánh `feature/fe-assistant-ui`): `lint`, `typecheck`, `test` (283 test, 21 file) và `build` đều xanh, kiểm tra trực quan bằng MSW. Test backend đã xanh ở PR backend riêng; chưa kiểm chứng với backend thật.*
 - [x] Hỏi Assistant về một report thật và nhận trả lời có trích dẫn (ảnh chụp/`curl`). (02/12/2026, `AI_MODE=real`: hỏi hai câu qua giao diện với báo cáo mẫu `blrep-010`, trả lời có căn cứ, không còn nhãn `[E..]`, trích dẫn bấm được. Ảnh chụp lưu cục bộ ở `.playwright-mcp/verify/`, không commit.)
-- [ ] Từ chối đóng góp vẫn xem được kết quả; đồng ý tạo bản ghi `received`, chưa xuất hiện trong `GET /api/outbreaks`.
+- [x] Từ chối đóng góp vẫn xem được kết quả; đồng ý tạo bản ghi `received`, chưa xuất hiện trong `GET /api/outbreaks`. (02/12/2026 với `AI_MODE=real`: đồng ý tạo bản ghi `received`, `GET /api/outbreaks` vẫn 8 campaign. Luồng từ chối được kiểm bằng test frontend và backend, chưa chạy tay trên bản thật.)
 - [x] PR merge vào `dev`. (PR #51 phần backend, PR #63 squash `1ddc287` phần giao diện, 02/12/2026)
-- [ ] **Cổng G2** (cuối 01/12): ghi tình trạng P0 và báo Teammate; đóng băng tính năng.
+- [x] **Cổng G2** (cuối 01/12): P0 xong (B-10 PR #54, B-11 PR #47, T-12 PR #51 và #63). Sau đó bạn quyết định làm tiếp T-13 (03/12).
 
 ---
 
@@ -822,11 +824,18 @@ Các task T-07, T-08, T-09, T-11 và phần giao diện của T-12, T-13 chưa �
 - Backend: tỉnh dưới ngưỡng bị ẩn; `region_code` sai → 404; topic không tồn tại → 404; mọi phản hồi có `is_sample`.
 - Frontend: bản đồ render với dữ liệu rỗng và dữ liệu ẩn; markdown không chạy script; legend và attribution có mặt.
 
+**Thực hiện thực tế (D12, chốt 02/12/2026; ghi đè các bước 1 đến 4 ở trên khi mâu thuẫn)**
+- Bản đồ trả lời "chiến dịch này tập trung ở tỉnh/thành nào" cho MỘT chiến dịch: `GET /api/outbreaks/map?campaign_id=&period=` và `GET /api/outbreaks/regions/{code}?campaign_id=&period=`. Không còn bộ lọc `scenario`/`group`; `GET /regions/{code}/campaigns` giữ 501 (ngoài phạm vi).
+- Số liệu: người báo cáo khác nhau (ước tính theo thiết bị) qua `reporter_hash` (SHA-256 của mã ngẫu nhiên trên trình duyệt), chỉ tính đóng góp có `stats_consent` và khớp một chiến dịch đã biết. Ngưỡng k ≥ 5 áp ở backend. Nguồn `OUTBREAK_STATS_SOURCE=sample|live`, không trộn. Chi tiết ở `kiro.md` D12.
+- Hình học: `data/sample/geo/vn-provinces.geo.json` (34 tỉnh/thành, 240 KB, có Hoàng Sa và Trường Sa), dựng bằng `eval/gen/build_vn_provinces_geojson.py` từ `Provinces.geojson` (không commit). Bản đồ vẽ bằng SVG + `d3-geo`, không dùng Leaflet/MapTiler (không cần khóa bản đồ).
+- Kiến thức: `/kien-thuc` và `/kien-thuc/:slug` (đường dẫn khác bản kế hoạch ban đầu), API đọc `data/sample/knowledge`.
+- Mã tỉnh/thành theo QĐ 19/2025/QĐ-TTg (`01`..`34`; TP. Hồ Chí Minh là `29`, đã sửa từ `79`).
+
 **Tiêu chí hoàn thành**
-- [ ] Test xanh, `lint`/`typecheck`/`build` xanh.
-- [ ] Chọn một tỉnh hiện thống kê và campaign liên quan; một tỉnh dưới ngưỡng bị ẩn (ảnh chụp).
-- [ ] README geo ghi nguồn và giấy phép.
-- [ ] PR merge vào `dev` trước 12:00 02/12, nếu không kịp thì hủy task, không đẩy sang đêm đóng băng.
+- [x] Test xanh, `lint`/`typecheck`/`build` xanh. (Trên `dev` `53000ac` ngày 03/12/2026: backend 1446 passed, 2 skipped; ruff sạch; frontend 555 test, lint, typecheck, build đạt)
+- [x] Chọn một tỉnh hiện thống kê và campaign liên quan; một tỉnh dưới ngưỡng bị ẩn (ảnh chụp). (03/12/2026, backend thật với DB đã seed: Bắc Ninh hiện 28 người báo cáo ở kỳ 30 ngày; Hà Nội bị ẩn, thẻ chỉ có "Chưa đủ dữ liệu để công bố số lượng". Ảnh lưu cục bộ ở `.playwright-mcp/e2e-map-*.png`, không commit. Danh sách campaign theo tỉnh không làm, xem trên.)
+- [x] README geo ghi nguồn và giấy phép. (`data/sample/geo/README.md`: nguồn là kho `nguyenduy1133/Free-GIS-Data` do bạn xác nhận 03/12/2026; điều khoản là "miễn phí cho mục đích sử dụng công cộng, đề nghị trích dẫn", không có file giấy phép chính thức; kèm trích dẫn và miễn trừ "as is". README chính và hồ sơ nộp phải giữ trích dẫn này.)
+- [x] PR merge vào `dev`. (PR #66 đến #73, 03/12/2026. Trễ mốc 12:00 02/12 do bạn quyết định tiếp tục làm T-13.)
 
 ---
 

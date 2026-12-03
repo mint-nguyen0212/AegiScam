@@ -92,6 +92,8 @@ Các bất biến khác (số ảnh tối đa, kích thước, định dạng fi
 - `ContributeRequest.stats_consent` (mặc định `false`) là ô đồng ý riêng cho thống kê tổng hợp công khai. `reporter_token` (tùy chọn, 16 đến 64 ký tự `A-Za-z0-9_-`) là mã ngẫu nhiên do trình duyệt tạo; server chỉ lưu SHA-256 của nó (D12).
 - `ContributionRecord` là bản ghi nội bộ. `masked_summary` đã che PII của nạn nhân. Thêm `campaign_id` (snapshot campaign khớp lúc đóng góp), `reporter_hash` (SHA-256 hex 64 ký tự), `stats_consent`, `is_sample`.
 - `AggregateKey` dùng để đếm số người báo cáo khác nhau, nay có `campaign_id`. Thống kê chỉ hiển thị khi số người đó từ 5 trở lên (k ≥ 5).
+- `ContributeResponse.message` có hai giá trị khi `status=received`: mặc định `"Đã tiếp nhận đóng góp. Dữ liệu chưa được xác minh và không được dùng cho thống kê công khai."`; khi bản ghi đủ điều kiện được đếm (`stats_consent`, có `reporter_hash`, có `region_code`, có `campaign_id`): `"Đã tiếp nhận đóng góp. Đóng góp này có thể được tính vào thống kê tổng hợp công khai theo chiến dịch và tỉnh/thành, chỉ hiển thị khi có ít nhất 5 người báo cáo khác nhau. Dữ liệu chưa được xác minh."`. UI hiển thị nguyên văn `message`. Hằng số nằm ở `backend/app/api/contribution.py`.
+- `campaign_id` chỉ được gắn khi kết quả không phải stub, `analysis_status` là `known_campaign` hoặc `known_campaign_variant`, `confidence ≥ 0,5` và có campaign khớp `approved`. Thông điệp "có thể được tính" dựa trên điều kiện tính trước khi ghi; nếu campaign không còn `approved` lúc ghi thì `campaign_id` là NULL và bản ghi không được đếm.
 
 ## 6. Protocol (`interfaces.py`)
 
