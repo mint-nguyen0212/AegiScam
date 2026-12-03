@@ -157,7 +157,12 @@ def test_map_hidden_region_real_numbers_never_appear_in_response() -> None:
     assert all(region["reporter_count"] is None for region in body["regions"])
     # Mã tỉnh "17" là mã hợp lệ nên không kiểm cả chuỗi phản hồi; số thật không có trong note.
     assert "17" not in body["note"]
-    assert all("17" not in value for value in response.headers.values())
+    # `x-request-id` (UUID ngẫu nhiên) và `date` (giờ hiện tại) có thể tình cờ chứa "17", nên loại
+    # khỏi phép kiểm; các header còn lại phải không chứa số thật.
+    volatile = {"x-request-id", "date"}
+    assert all(
+        "17" not in value for name, value in response.headers.items() if name not in volatile
+    )
 
 
 def test_map_region_without_data_is_hidden(client: TestClient) -> None:
