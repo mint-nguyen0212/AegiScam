@@ -26,6 +26,7 @@ from app.core.db import ping_database
 from app.core.errors import AppError
 from app.repositories.blocklist import PgBlocklistRepository
 from app.repositories.campaigns import PgCampaignRepository, read_stored_embedding_spec
+from app.repositories.outbreak_stats import PgOutbreakStatsRepository
 from app.schemas.analysis import ModelInfo
 from app.services.analysis_runner import AllowCall, ReportStore
 from app.services.entity_lookup import PgEntityLookup
@@ -92,6 +93,17 @@ def get_campaign_repository(
     pool = get_sync_pool(settings.DATABASE_URL.get_secret_value())
     model, dim = read_stored_embedding_spec(pool)
     return PgCampaignRepository(pool, embedding_model=model, embedding_dim=dim)
+
+
+def get_outbreak_stats_repository(
+    settings: Annotated[Settings, Depends(get_settings)],
+) -> PgOutbreakStatsRepository:
+    """Repository thống kê bản đồ Ổ dịch (D12). Không có DB thì 503, không trả số giả."""
+    if settings.DATABASE_URL is None:
+        raise _not_configured()
+    from app.core.db import get_sync_pool
+
+    return PgOutbreakStatsRepository(get_sync_pool(settings.DATABASE_URL.get_secret_value()))
 
 
 def _report_repository(settings: Settings) -> "PgReportRepository":

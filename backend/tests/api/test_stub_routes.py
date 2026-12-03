@@ -14,10 +14,9 @@ _UUID = "3f1c6a2e-8d4b-4e7a-9a5e-2b7f1d9c0a11"
 
 # Route ổ dịch danh sách và chi tiết đã cài (T-10), nên không còn ở đây. Test của chúng nằm ở
 # test_outbreaks_api.py. Route kiến thức (T-13G) cũng đã cài, test ở test_knowledge_api.py.
-# Bản đồ và thống kê khu vực (P1, T-13) vẫn trả 501.
+# Bản đồ và thống kê khu vực (T-13E) cũng đã cài, test ở test_outbreak_map_api.py. Chỉ còn
+# danh sách campaign theo khu vực (ngoài phạm vi T-13) trả 501.
 STUB_REQUESTS: list[tuple[str, str, dict[str, Any]]] = [
-    ("get", "/api/outbreaks/map", {"params": {"campaign_id": "cv-don-hang-nhanh"}}),
-    ("get", "/api/outbreaks/regions/29", {"params": {"campaign_id": "cv-don-hang-nhanh"}}),
     ("get", "/api/outbreaks/regions/29/campaigns", {}),
 ]
 
@@ -55,10 +54,14 @@ def test_stub_routes_never_return_fake_data() -> None:
     # Không có DATABASE_URL thì route ổ dịch phải báo 503, không trả dữ liệu giả.
     app = create_app()
     app.dependency_overrides[get_settings] = lambda: Settings(_env_file=None, DATABASE_URL=None)
-    response = TestClient(app).get(
-        "/api/outbreaks/map", params={"campaign_id": "cv-don-hang-nhanh"}
-    )
-    assert response.status_code == 501
+    client = TestClient(app)
+    for url in ("/api/outbreaks/map", "/api/outbreaks/regions/29"):
+        response = client.get(url, params={"campaign_id": "cv-don-hang-nhanh"})
+        assert response.status_code == 503
+        body = response.json()
+        assert body["error"]["code"] == "service_not_configured"
+        assert "regions" not in body
+        assert "reporter_count" not in body
     response = TestClient(app).get("/api/outbreaks")
     assert response.status_code == 503
     assert "items" not in response.json()

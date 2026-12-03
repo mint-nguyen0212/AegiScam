@@ -468,7 +468,7 @@
             },
             "description": "Unprocessable Content"
           },
-          "501": {
+          "503": {
             "content": {
               "application/json": {
                 "schema": {
@@ -476,7 +476,7 @@
                 }
               }
             },
-            "description": "Not Implemented"
+            "description": "Service Unavailable"
           }
         }
       }
@@ -621,7 +621,7 @@
             },
             "description": "Unprocessable Content"
           },
-          "501": {
+          "503": {
             "content": {
               "application/json": {
                 "schema": {
@@ -629,7 +629,7 @@
                 }
               }
             },
-            "description": "Not Implemented"
+            "description": "Service Unavailable"
           }
         }
       }
