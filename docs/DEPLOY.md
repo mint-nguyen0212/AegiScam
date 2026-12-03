@@ -76,11 +76,15 @@ python backend\scripts\smoke.py --base-url https://<backend>.onrender.com `
 
 Các bước và ý nghĩa xem docstring đầu file. Gọi mô hình thật (phân tích và trợ lý) nên mỗi lần chạy tốn khoảng 2 lượt trong hạn mức ngày; thêm `--skip-analyze` nếu chỉ cần kiểm nhanh. Thoát mã 1 khi có FAIL.
 
-**Đã chạy ngày 03/12/2026** trên backend cục bộ với cấu hình giống bản deploy (`AI_MODE=real`, `AI_PROVIDER=openrouter`, DB Supabase thật): 17 PASS, 0 FAIL, 0 WARN. Phân tích thật bằng `google/gemini-3.1-flash-lite` mất 11 giây, trả `known_campaign` (`cv-don-hang-nhanh`); trợ lý trả lời có căn cứ (10 trích dẫn); từ chối đóng góp trả `declined`. Chưa chạy trên URL Render (chưa deploy): dán đầu ra lần chạy trên URL deploy vào mục "Bằng chứng" của PR T-14.
+**Đã chạy ngày 03/12/2026** trên backend cục bộ với cấu hình giống bản deploy (`AI_MODE=real`, `AI_PROVIDER=openrouter`, DB Supabase thật): 17 PASS, 0 FAIL, 0 WARN. Phân tích thật bằng `google/gemini-3.1-flash-lite` mất 11 giây, trả `known_campaign` (`cv-don-hang-nhanh`); trợ lý trả lời có căn cứ (10 trích dẫn); từ chối đóng góp trả `declined`. 
+
+**Đã chạy trên URL deploy thật** (03/12/2026, 12:33 giờ Việt Nam; backend `https://aegiscam-api.onrender.com`, frontend `https://aegiscam.vercel.app`, lệnh có `--with-assistant`): **17 PASS, 0 FAIL, 0 WARN**, tổng 22 giây (backend đã dậy). `/health` báo `db=ok`, `ai_mode=real`; Blocklist đủ ba trạng thái; Ổ dịch 8 chiến dịch, bản đồ 34 tỉnh (ô ẩn không có số, `is_sample=true`), chiến dịch lạ trả 404; Kiến thức 6 bài; không có endpoint liệt kê report, `report_id` ngẫu nhiên trả 404; CORS từ chối origin lạ và cho phép `aegiscam.vercel.app`; phân tích thật `known_campaign` (`cv-don-hang-nhanh`, rủi ro cao, `google/gemini-3.1-flash-lite`, 5 giây); từ chối đóng góp trả `declined`; trợ lý có căn cứ (9 trích dẫn). Bundle frontend trên Vercel trỏ đúng `https://aegiscam-api.onrender.com`, không chứa MSW, không gọi `localhost`; đường dẫn sâu `/o-dich/ban-do` trả 200 (rewrite SPA hoạt động) và có đủ ba header bảo mật.
 
 ## 6. Ma trận kiểm thử §9 (handoff) trên bản deploy
 
-Chạy thủ công trên giao diện bản deploy, dùng mẫu của `data/sample/eval/dev/dev.jsonl` (lấy chữ trong trường `text`; ảnh của nhóm đa bằng chứng ở `data/sample/images/`). Điền cột "Kết quả" bằng PASS hoặc FAIL kèm ảnh chụp.
+**Kết quả (03/12/2026, 13:27 giờ Việt Nam, `python backend/scripts/deploy_matrix.py`): 9 PASS, 1 khác kỳ vọng, 0 FAIL.** Bảng đầy đủ ở `docs/deploy_matrix_result.md`. Nhóm 2 (biến thể) trả `known_campaign` thay vì `known_campaign_variant` vì nhánh variant đang tắt theo cấu hình (4B), đúng với lưu ý đã biết bên dưới, không phải lỗi hạ tầng. Nhóm 9 xác nhận một report có 1 evidence văn bản và 2 evidence ảnh, ảnh nằm ở bucket private (URL có chữ ký trả 200, URL công khai không token trả 400). Nhóm 10: từ chối đóng góp trả `declined` và vẫn xem được kết quả trước và sau khi từ chối. Mỗi lần chạy tốn khoảng 6 lượt trong hạn mức AI ngày.
+
+Script chạy các mẫu qua API. Phần kiểm tay trên giao diện (cột "Kết quả" bên dưới và các mục dưới bảng) vẫn nên làm nếu còn thời gian; script dùng mẫu của `data/sample/eval/dev/dev.jsonl` (ảnh của nhóm đa bằng chứng ở `data/sample/images/`).
 
 | # | Nhóm | Mẫu | Kỳ vọng | Kết quả |
 |---|---|---|---|---|
