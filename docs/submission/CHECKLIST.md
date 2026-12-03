@@ -7,7 +7,7 @@ Cách đọc:
 - `[x]` chỉ khi đã kiểm chứng bằng file, lệnh hoặc kết quả ghi ở dòng "Bằng chứng". Giới hạn của bằng chứng ghi cùng dòng.
 - `[ ]` là chưa làm hoặc chưa kiểm chứng được. `[HUMAN]` là việc cần người thật (nhập khóa, đặt biến, quay video, nộp bài).
 - Kiểm tra cục bộ chạy trên nhánh `dev` tại commit `2bbb6e2` ngày 03/12/2026. Kiểm tra trên bản deploy ghi rõ thời điểm.
-- **Ma trận kiểm thử mục 9 của handoff trên bản deploy: đang chạy.** Kết quả ở `docs/DEPLOY.md` mục 6 sau khi PR kết quả được merge. Các mục phụ thuộc ma trận dưới đây để trống tick.
+- **Ma trận kiểm thử mục 9 của handoff trên bản deploy đã chạy (03/12/2026 13:27 giờ Việt Nam): 9 PASS, 1 khác kỳ vọng (nhóm biến thể, do nhánh variant tắt theo cấu hình), 0 FAIL.** Kết quả ở `docs/deploy_matrix_result.md` và `docs/DEPLOY.md` mục 6.
 
 ## Kết quả kiểm tra tổng hợp
 
@@ -26,7 +26,7 @@ Cách đọc:
 
 - [x] Trang chủ và điều hướng ba khu vực hoạt động. Bằng chứng: `frontend/src/routes.tsx`, `frontend/src/components/layout/navigation.ts` (Tổng quan, Phân tích, Tra cứu, Ổ dịch, Kiến thức); 555 test frontend đạt; giao diện deploy tải được. Giới hạn: chưa duyệt tay từng trang trên bản deploy (ma trận mục 6 của `docs/DEPLOY.md`, đang chạy).
 - [x] Phân tích văn bản chạy end-to-end trên bản deploy. Bằng chứng: smoke test 03/12/2026, phân tích thật trả `known_campaign` trong 5 giây (mẫu `known-001`).
-- [ ] Phân tích **ảnh** chạy end-to-end trên bản deploy. Lý do: smoke test chỉ gửi văn bản. Chờ ma trận mục 9 (`multi-001`, `docs/DEPLOY.md` mục 6).
+- [x] Phân tích **ảnh** chạy end-to-end trên bản deploy. Bằng chứng: ma trận mục 9 nhóm 9 (`multi-001`, 2 ảnh PNG): `known_campaign`, 11 giây, một report có 1 evidence văn bản và 2 evidence ảnh (`docs/deploy_matrix_result.md`).
 - [x] Nhiều ảnh thuộc cùng một report. Bằng chứng: `backend/tests/api/test_reports_upload.py` (`test_three_images_create_one_report_with_ordered_evidence`, `test_six_images_are_the_maximum`), `backend/tests/api/test_reports_analysis.py` (`test_images_reach_pipeline_with_bytes_in_position_order`). Giới hạn: kiểm bằng test, chưa kiểm trên bản deploy.
 - [x] Kết quả có trạng thái, giải thích, bằng chứng và khuyến nghị. Bằng chứng: `frontend/src/components/analysis/result-view.tsx` (các mục "Nội dung này đang làm gì", "Đoạn đáng ngờ trong bằng chứng", "Bạn nên làm gì", "Giới hạn của kết quả này"), `docs/contracts/examples/report_completed_known_campaign.json`, smoke test.
 - [x] Tra cứu Blocklist có đủ ba trạng thái. Bằng chứng: smoke test (đủ 3 trạng thái); GET trên API deploy lúc soạn tài liệu: `congtac-nhanh.example` là `reported`, `0900000123` là `pending_verification`, `0900000999` là `no_report_found`.
@@ -72,18 +72,18 @@ Cách đọc:
 ## 5. Phát hành và vận hành (task T-14, T-15)
 
 - [x] Deploy chạy và smoke test đạt. Bằng chứng: 17 PASS, 0 FAIL, 0 WARN (bảng đầu file); `render.yaml`, `frontend/vercel.json`, `docs/DEPLOY.md`.
-- [ ] Ma trận kiểm thử mục 9 của handoff trên bản deploy. **Đang chạy**, kết quả ở `docs/DEPLOY.md` mục 6 sau khi PR kết quả merge.
+- [x] Ma trận kiểm thử mục 9 của handoff trên bản deploy. Bằng chứng: `docs/deploy_matrix_result.md` (9 PASS, 1 khác kỳ vọng, 0 FAIL; nhóm biến thể trả `known_campaign` vì nhánh variant tắt, đã ghi trong `docs/AI_DESIGN.md` mục 7.4).
 - [ ] `[HUMAN]` Gắn tag `v0.9` trên `main` (chưa có).
 - [ ] `[HUMAN]` Merge PR `dev` vào `main` sau smoke test, rồi gắn tag `v1.0-submission` (chưa có). Không thay đổi `main` sau tag trừ khi sửa lỗi nghiêm trọng đã thỏa thuận.
 - [ ] `[HUMAN]` Đặt repo variable `BACKEND_URL` (Settings, Secrets and variables, Actions, Variables) và chạy thử workflow `keepalive`. Workflow chỉ chạy từ nhánh `main`.
 - [ ] `[HUMAN]` Kiểm tra hạn tài khoản Supabase, Vercel, Render, OpenRouter, Voyage còn hiệu lực đến sau 11/12/2026 (chung kết). Sandbox AWS hết hạn 15/12/2026.
-- [ ] Sửa `.env.example` (vùng chung, cần PR riêng): dòng 30 `OPENROUTER_MODEL_ID=mistralai/mistral-small-3.2-24b-instruct` trùng và có thể ghi đè dòng 27 (`google/gemini-3.1-flash-lite`). README đã dặn xóa dòng trùng khi sao chép.
+- [x] Sửa `.env.example`: đã xóa dòng `OPENROUTER_MODEL_ID` trùng (đang chờ PR này merge).
 
 ## Việc còn lại trước 18:00 (theo ưu tiên)
 
 | # | Việc | Ai | Ghi chú |
 |---|---|---|---|
-| 1 | Chờ kết quả ma trận mục 9 trên bản deploy, ghi vào `docs/DEPLOY.md` mục 6 và sửa lỗi chặn demo bằng PR `fix/*` | Agent chạy ma trận, trưởng nhóm duyệt | Quyết định có tick các mục "ảnh trên deploy" và "luồng từ chối" hay không |
+| 1 | Xem kết quả ma trận mục 9 (đã chạy) và quyết định có chụp thêm ảnh giao diện làm bằng chứng | Trưởng nhóm | Không chặn nộp bài |
 | 2 | Mở và merge PR hồ sơ T-15 (3 file: `README.md`, `docs/DEMO_SCRIPT.md`, `docs/submission/CHECKLIST.md`) vào `dev` | Trưởng nhóm | Cổng review vùng chung; sau đó cập nhật dòng ma trận ở trên |
 | 3 | Đối chiếu đề và thể lệ chính thức: định dạng, giới hạn tệp, yêu cầu video và slide | Trưởng nhóm | Quyết định phải quay video và slide ở mức nào |
 | 4 | Xác nhận khai báo: quyền dùng logo, tài sản có sẵn, công cụ AI (`README.md` mục 9 và 10) | Trưởng nhóm | Nếu logo không rõ nguồn, thay hoặc ghi rõ trong README trước khi gắn tag |
