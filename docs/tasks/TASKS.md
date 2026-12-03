@@ -994,6 +994,7 @@ Các task T-07, T-08, T-09, T-11 và phần giao diện của T-12, T-13 chưa �
 - **Branch:** `feature/be-fe-release-hardening`
 - **Phụ thuộc:** T-05 đến T-12 đã merge; B-13 đang chạy song song.
 - **Cập nhật MVP (30/11/2026):** trước deploy, chạy `migrate.py --dry-run` rồi áp migration `202611302345_contributions_received.sql` trên Supabase (`[HUMAN]`). Bản deploy không có Operator. Smoke test không kiểm tra hàng chờ duyệt.
+- **Cập nhật 03/12/2026:** các bước 1 đến 3 và 10 viết lại theo thực tế trong docs/DEPLOY.md (nguồn sự thật cho deploy). Khác kế hoạch ban đầu: provider là OpenRouter (AI_PROVIDER=openrouter, AI_FALLBACK_PROVIDER=openrouter), không dùng Bedrock/Lambda; không cần VITE_MAPTILER_KEY (bản đồ SVG); Render build từ gốc repo vì backend đọc data/sample/; thêm OUTBREAK_STATS_SOURCE=sample, REPORTER_HASH_PEPPER. Đã có ender.yaml, rontend/vercel.json, ackend/scripts/smoke.py (kèm test), docs/DEPLOY.md. Smoke chạy với backend cục bộ cấu hình giống deploy: 17 PASS, 0 FAIL. Các tiêu chí cổng G3 bên dưới chưa tick vì cần deploy thật ([HUMAN]).
 - **File sở hữu:** `backend/scripts/smoke.py`, cấu hình deploy, `docs/DEPLOY.md`.
 
 **Việc cần làm**
