@@ -1,0 +1,7 @@
+{
+  "error": {
+    "code": "too_many_images",
+    "message": "Tối đa 6 ảnh cho mỗi lần gửi",
+    "details": {"max_images": 6}
+  }
+}

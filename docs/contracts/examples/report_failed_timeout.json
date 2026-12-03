@@ -1,0 +1,20 @@
+{
+  "report_id": "c8e2f1a0-6d3b-4c7e-9a52-1f0e8b7d6c53",
+  "status": "failed",
+  "created_at": "2026-11-28T10:30:00Z",
+  "evidences": [
+    {
+      "evidence_id": "ev_text_01",
+      "kind": "text",
+      "order": 0,
+      "signed_url": null,
+      "text_preview_masked": "Nội dung mẫu đã che PII"
+    }
+  ],
+  "result": null,
+  "error": {
+    "code": "analysis_timeout",
+    "message": "Phân tích quá 90 giây. Vui lòng thử lại.",
+    "details": null
+  }
+}

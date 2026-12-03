@@ -1,0 +1,17 @@
+{
+  "session_id": "sess_demo_01",
+  "reply": "Không nên chuyển tiền. Tin nhắn yêu cầu nạp 500.000 đ trước khi nhận việc, và tài khoản nhận tiền đã nằm trong danh sách báo cáo. Hãy gọi hotline chính thức của công ty để xác minh.",
+  "citations": [
+    {
+      "kind": "evidence_span",
+      "ref": "ev_text_01",
+      "snippet": "Nạp 500.000 đ vào tài khoản 999912345678 để kích hoạt, chỉ còn hôm nay"
+    },
+    {
+      "kind": "campaign",
+      "ref": "cv-don-hang-nhanh",
+      "snippet": "Lừa cộng tác viên đẩy đơn hàng (dữ liệu mẫu)"
+    }
+  ],
+  "is_grounded": true
+}

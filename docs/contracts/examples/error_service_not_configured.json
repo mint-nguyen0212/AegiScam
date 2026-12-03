@@ -1,0 +1,7 @@
+{
+  "error": {
+    "code": "service_not_configured",
+    "message": "Dịch vụ này chưa được cấu hình",
+    "details": null
+  }
+}

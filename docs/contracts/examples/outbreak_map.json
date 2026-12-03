@@ -1,0 +1,11 @@
+{
+  "campaign_id": "cv-don-hang-nhanh",
+  "campaign_title": "Lừa cộng tác viên đẩy đơn hàng (dữ liệu mẫu)",
+  "period": "30d",
+  "regions": [
+    {"code": "29", "name": "TP. Hồ Chí Minh", "reporter_count": 42, "count_hidden": false},
+    {"code": "01", "name": "Hà Nội", "reporter_count": null, "count_hidden": true}
+  ],
+  "is_sample": true,
+  "note": "Số liệu là số người báo cáo khác nhau (ước tính theo thiết bị) mà hệ thống ghi nhận, chỉ hiện khi có ít nhất 5 người. Dữ liệu mẫu."
+}

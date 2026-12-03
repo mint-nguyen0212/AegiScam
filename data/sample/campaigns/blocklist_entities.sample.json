@@ -1,0 +1,282 @@
+[
+  {
+    "type": "bank_account",
+    "value": "999912345678",
+    "status": "reported",
+    "campaign_id": "cv-don-hang-nhanh",
+    "report_count": 7,
+    "first_reported_at": "2026-09-03T08:00:00Z",
+    "last_reported_at": "2026-10-15T14:30:00Z",
+    "is_sample": true
+  },
+  {
+    "type": "domain",
+    "value": "congtac-nhanh.example",
+    "status": "reported",
+    "campaign_id": "cv-don-hang-nhanh",
+    "report_count": 5,
+    "first_reported_at": "2026-09-03T09:00:00Z",
+    "last_reported_at": "2026-10-10T10:00:00Z",
+    "is_sample": true
+  },
+  {
+    "type": "phone",
+    "value": "0900000123",
+    "status": "pending_verification",
+    "campaign_id": null,
+    "report_count": 2,
+    "first_reported_at": "2026-10-01T07:45:00Z",
+    "last_reported_at": "2026-10-05T16:20:00Z",
+    "is_sample": true
+  },
+  {
+    "type": "domain",
+    "value": "daydon-tmdt.example",
+    "status": "reported",
+    "campaign_id": "cv-don-hang-nhanh",
+    "report_count": 6,
+    "first_reported_at": "2026-09-12T06:30:00Z",
+    "last_reported_at": "2026-10-14T11:20:00Z",
+    "is_sample": true
+  },
+  {
+    "type": "domain",
+    "value": "sinhtrac-nganhang.example",
+    "status": "reported",
+    "campaign_id": "bank-xac-minh-tai-khoan",
+    "report_count": 9,
+    "first_reported_at": "2026-09-09T07:15:00Z",
+    "last_reported_at": "2026-10-27T15:40:00Z",
+    "is_sample": true
+  },
+  {
+    "type": "domain",
+    "value": "dautu-loinhuan24h.example",
+    "status": "reported",
+    "campaign_id": "dau-tu-sinh-loi-24h",
+    "report_count": 8,
+    "first_reported_at": "2026-09-06T08:00:00Z",
+    "last_reported_at": "2026-10-21T13:10:00Z",
+    "is_sample": true
+  },
+  {
+    "type": "domain",
+    "value": "vaynhanh-online24.example",
+    "status": "reported",
+    "campaign_id": "vay-nhanh-khong-the-chap",
+    "report_count": 7,
+    "first_reported_at": "2026-09-11T04:50:00Z",
+    "last_reported_at": "2026-10-24T09:30:00Z",
+    "is_sample": true
+  },
+  {
+    "type": "domain",
+    "value": "quatang-trian-vn.example",
+    "status": "reported",
+    "campaign_id": "nhan-qua-trung-thuong",
+    "report_count": 6,
+    "first_reported_at": "2026-09-13T10:00:00Z",
+    "last_reported_at": "2026-10-31T16:00:00Z",
+    "is_sample": true
+  },
+  {
+    "type": "domain",
+    "value": "xacminh-taikhoan-bank.example",
+    "status": "reported",
+    "campaign_id": "xac-minh-tai-khoan-online",
+    "report_count": 11,
+    "first_reported_at": "2026-09-07T07:30:00Z",
+    "last_reported_at": "2026-10-29T17:15:00Z",
+    "is_sample": true
+  },
+  {
+    "type": "domain",
+    "value": "doidiem-thuong-nhanh.example",
+    "status": "reported",
+    "campaign_id": "xac-minh-tai-khoan-online",
+    "report_count": 9,
+    "first_reported_at": "2026-09-18T05:20:00Z",
+    "last_reported_at": "2026-10-30T12:05:00Z",
+    "is_sample": true
+  },
+  {
+    "type": "domain",
+    "value": "cong-hoantien-donhang.example",
+    "status": "reported",
+    "campaign_id": "xac-minh-tai-khoan-online",
+    "report_count": 8,
+    "first_reported_at": "2026-10-01T08:45:00Z",
+    "last_reported_at": "2026-10-30T18:20:00Z",
+    "is_sample": true
+  },
+  {
+    "type": "domain",
+    "value": "kiemtra-giaodich-antoan.example",
+    "status": "pending_verification",
+    "campaign_id": "bank-canh-bao-giao-dich",
+    "report_count": 3,
+    "first_reported_at": "2026-10-19T06:10:00Z",
+    "last_reported_at": "2026-11-01T14:00:00Z",
+    "is_sample": true
+  },
+  {
+    "type": "domain",
+    "value": "huygoi-hoivien-nhanh.example",
+    "status": "pending_verification",
+    "campaign_id": "xac-minh-tai-khoan-online",
+    "report_count": 2,
+    "first_reported_at": "2026-10-25T09:00:00Z",
+    "last_reported_at": "2026-10-30T11:30:00Z",
+    "is_sample": true
+  },
+  {
+    "type": "domain",
+    "value": "tracuudinhdanh-portal.example",
+    "status": "pending_verification",
+    "campaign_id": null,
+    "report_count": 2,
+    "first_reported_at": "2026-11-02T03:40:00Z",
+    "last_reported_at": "2026-11-08T10:15:00Z",
+    "is_sample": true
+  },
+  {
+    "type": "phone",
+    "value": "0900000201",
+    "status": "reported",
+    "campaign_id": "bank-xac-minh-tai-khoan",
+    "report_count": 8,
+    "first_reported_at": "2026-09-08T08:10:00Z",
+    "last_reported_at": "2026-10-28T10:45:00Z",
+    "is_sample": true
+  },
+  {
+    "type": "phone",
+    "value": "0900000202",
+    "status": "reported",
+    "campaign_id": "bank-canh-bao-giao-dich",
+    "report_count": 10,
+    "first_reported_at": "2026-09-06T09:30:00Z",
+    "last_reported_at": "2026-11-02T15:00:00Z",
+    "is_sample": true
+  },
+  {
+    "type": "phone",
+    "value": "0900000203",
+    "status": "reported",
+    "campaign_id": "ho-tro-hoan-tien-gia",
+    "report_count": 9,
+    "first_reported_at": "2026-09-14T07:00:00Z",
+    "last_reported_at": "2026-11-04T16:40:00Z",
+    "is_sample": true
+  },
+  {
+    "type": "phone",
+    "value": "0900000204",
+    "status": "reported",
+    "campaign_id": "vay-nhanh-khong-the-chap",
+    "report_count": 6,
+    "first_reported_at": "2026-09-15T06:20:00Z",
+    "last_reported_at": "2026-10-25T13:50:00Z",
+    "is_sample": true
+  },
+  {
+    "type": "phone",
+    "value": "0900000205",
+    "status": "reported",
+    "campaign_id": "nhan-qua-trung-thuong",
+    "report_count": 5,
+    "first_reported_at": "2026-09-19T08:00:00Z",
+    "last_reported_at": "2026-11-01T09:15:00Z",
+    "is_sample": true
+  },
+  {
+    "type": "phone",
+    "value": "0900000301",
+    "status": "pending_verification",
+    "campaign_id": "ho-tro-hoan-tien-gia",
+    "report_count": 3,
+    "first_reported_at": "2026-10-20T11:10:00Z",
+    "last_reported_at": "2026-11-03T17:25:00Z",
+    "is_sample": true
+  },
+  {
+    "type": "phone",
+    "value": "0900000302",
+    "status": "pending_verification",
+    "campaign_id": null,
+    "report_count": 1,
+    "first_reported_at": "2026-11-05T04:30:00Z",
+    "last_reported_at": "2026-11-05T04:30:00Z",
+    "is_sample": true
+  },
+  {
+    "type": "bank_account",
+    "value": "999920014502",
+    "status": "reported",
+    "campaign_id": "dau-tu-sinh-loi-24h",
+    "report_count": 9,
+    "first_reported_at": "2026-09-07T10:15:00Z",
+    "last_reported_at": "2026-10-22T16:10:00Z",
+    "is_sample": true
+  },
+  {
+    "type": "bank_account",
+    "value": "999920018834",
+    "status": "reported",
+    "campaign_id": "vay-nhanh-khong-the-chap",
+    "report_count": 6,
+    "first_reported_at": "2026-09-12T07:50:00Z",
+    "last_reported_at": "2026-10-25T11:40:00Z",
+    "is_sample": true
+  },
+  {
+    "type": "bank_account",
+    "value": "999920023109",
+    "status": "reported",
+    "campaign_id": "nhan-qua-trung-thuong",
+    "report_count": 5,
+    "first_reported_at": "2026-09-16T09:05:00Z",
+    "last_reported_at": "2026-10-30T15:35:00Z",
+    "is_sample": true
+  },
+  {
+    "type": "bank_account",
+    "value": "999920027741",
+    "status": "reported",
+    "campaign_id": "ho-tro-hoan-tien-gia",
+    "report_count": 8,
+    "first_reported_at": "2026-09-18T08:25:00Z",
+    "last_reported_at": "2026-11-04T14:55:00Z",
+    "is_sample": true
+  },
+  {
+    "type": "bank_account",
+    "value": "999920031960",
+    "status": "reported",
+    "campaign_id": "bank-canh-bao-giao-dich",
+    "report_count": 10,
+    "first_reported_at": "2026-09-09T06:40:00Z",
+    "last_reported_at": "2026-11-02T17:10:00Z",
+    "is_sample": true
+  },
+  {
+    "type": "bank_account",
+    "value": "999930041205",
+    "status": "pending_verification",
+    "campaign_id": "dau-tu-sinh-loi-24h",
+    "report_count": 2,
+    "first_reported_at": "2026-10-16T12:00:00Z",
+    "last_reported_at": "2026-10-21T09:45:00Z",
+    "is_sample": true
+  },
+  {
+    "type": "bank_account",
+    "value": "999930049812",
+    "status": "pending_verification",
+    "campaign_id": null,
+    "report_count": 2,
+    "first_reported_at": "2026-11-03T05:15:00Z",
+    "last_reported_at": "2026-11-07T13:20:00Z",
+    "is_sample": true
+  }
+]

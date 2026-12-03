@@ -1,0 +1,27 @@
+name: keepalive
+
+# Gọi /health của backend Render Free mỗi 10 phút để không bị ngủ sau 15 phút không có truy cập.
+# /health có truy vấn DB, nên cũng giữ Supabase Free không bị pause.
+# GitHub chỉ chạy lịch cron và workflow_dispatch từ nhánh mặc định (main).
+
+on:
+  schedule:
+    - cron: "*/10 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Gọi /health của backend
+        env:
+          BACKEND_URL: ${{ vars.BACKEND_URL }}
+        run: |
+          if [ -z "$BACKEND_URL" ]; then
+            echo "Chưa đặt repo variable BACKEND_URL, bỏ qua lượt gọi này."
+            exit 0
+          fi
+          curl -fsS --max-time 60 "$BACKEND_URL/health"

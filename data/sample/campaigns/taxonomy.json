@@ -1,0 +1,130 @@
+{
+  "scenario_families": [
+    {
+      "id": "fake_recruitment",
+      "label_vi": "Tuyển cộng tác viên giả",
+      "description": "Quảng cáo việc nhẹ lương cao, giả mạo sàn thương mại điện tử hoặc doanh nghiệp tuyển cộng tác viên đẩy đơn, làm nhiệm vụ trực tuyến hay đóng gói hàng thời vụ qua mạng xã hội và nhóm chat, sau đó yêu cầu nạp tiền hoặc đặt cọc để nhận việc và rút hoa hồng.",
+      "typical_indicators": [
+        "yêu cầu nạp tiền hoặc đặt cọc trước khi nhận việc, làm nhiệm vụ hoặc rút hoa hồng",
+        "hứa hẹn thu nhập cao trong thời gian ngắn với công việc đơn giản tại nhà",
+        "trả khoản hoa hồng nhỏ ở những lượt đầu rồi tăng dần giá trị đơn hàng cần nạp",
+        "báo lỗi thao tác hoặc chưa đủ chỉ tiêu để giữ tiền và ép nạp thêm vào tài khoản cá nhân"
+      ],
+      "typical_tactics": [
+        "tạo niềm tin bằng khoản hoa hồng nhỏ ban đầu",
+        "hứa lợi nhuận cao",
+        "tạo cảm giác cấp bách",
+        "khai thác tâm lý tiếc tiền đã nạp"
+      ]
+    },
+    {
+      "id": "bank_or_authority_impersonation",
+      "label_vi": "Giả danh ngân hàng hoặc cơ quan chức năng",
+      "description": "Mạo danh nhân viên ngân hàng, công an, viện kiểm sát, tòa án hoặc cơ quan nhà nước qua cuộc gọi, tin nhắn hay video call để thông báo lỗi sinh trắc học, sai sót CCCD/VNeID, giao dịch bất thường hoặc liên quan vụ án, từ đó ép nạn nhân xác minh tài khoản, cài ứng dụng lạ hoặc chuyển tiền.",
+      "typical_indicators": [
+        "tự xưng là nhân viên ngân hàng hoặc cán bộ cơ quan chức năng liên hệ qua kênh không chính thức",
+        "thông báo lỗi sinh trắc học, sai dữ liệu CCCD/VNeID, giao dịch đáng ngờ hoặc liên quan vụ án",
+        "yêu cầu quay khuôn mặt qua video call, cài ứng dụng giả mạo, cung cấp mã xác thực hoặc chuyển tiền chứng minh trong sạch",
+        "đe dọa khóa tài khoản, xử lý pháp lý và yêu cầu giữ bí mật cuộc trao đổi"
+      ],
+      "typical_tactics": [
+        "lạm dụng uy tín cơ quan hoặc tổ chức",
+        "gây sợ hãi và đe dọa hậu quả nghiêm trọng",
+        "tạo áp lực thời gian buộc làm theo ngay",
+        "cô lập nạn nhân khỏi người thân và kênh xác minh chính thức"
+      ]
+    },
+    {
+      "id": "investment_scam",
+      "label_vi": "Lừa đảo đầu tư",
+      "description": "Mời chào tham gia đầu tư chứng khoán, ngoại hối, tiền mã hóa hoặc dự án tài chính sinh lời cao bất thường trong nhóm kín trên mạng xã hội, dẫn dụ nạp vốn vào nền tảng không chính thống và chặn rút tiền bằng các khoản phí phát sinh.",
+      "typical_indicators": [
+        "cam kết lợi nhuận cao bất thường, sinh lời nhanh và ít rủi ro",
+        "kéo vào nhóm kín có người tự xưng chuyên gia đọc lệnh cùng nhiều tài khoản khoe lãi",
+        "yêu cầu nạp vốn vào tài khoản cá nhân hoặc ứng dụng, trang đầu tư không chính thống",
+        "hiển thị số dư lãi ảo nhưng yêu cầu đóng thêm thuế hoặc phí mở khóa khi rút tiền"
+      ],
+      "typical_tactics": [
+        "hứa lợi nhuận cao",
+        "tạo hiệu ứng đám đông bằng bằng chứng lãi giả",
+        "gây sợ bỏ lỡ cơ hội",
+        "khai thác tâm lý muốn gỡ vốn hoặc rút khoản lãi ảo"
+      ]
+    },
+    {
+      "id": "loan_scam",
+      "label_vi": "Lừa đảo vay tiền",
+      "description": "Quảng cáo cho vay nhanh không thế chấp, thủ tục đơn giản trên mạng xã hội rồi chuyển sang nhắn tin riêng, sau khi duyệt hồ sơ hình thức thì yêu cầu chuyển trước nhiều loại phí hoặc dựng lỗi sai thông tin nhận tiền để ép nạp thêm.",
+      "typical_indicators": [
+        "quảng cáo vay nhanh, không thế chấp, lãi suất thấp và duyệt hồ sơ dễ dàng bất thường",
+        "yêu cầu chuyển trước phí hồ sơ, phí bảo hiểm khoản vay hoặc phí giải ngân vào tài khoản cá nhân",
+        "báo sai số tài khoản nhận tiền để đóng băng khoản vay và yêu cầu nạp thêm tiền mở khóa",
+        "yêu cầu gửi ảnh CCCD và thông tin tài khoản qua ứng dụng nhắn tin cá nhân thay vì kênh tổ chức tín dụng"
+      ],
+      "typical_tactics": [
+        "khai thác nhu cầu tài chính cấp bách",
+        "hứa hẹn giải ngân nhanh và thủ tục đơn giản",
+        "giả mạo hợp đồng hoặc thông báo phê duyệt để tạo lòng tin",
+        "tạo áp lực mất khoản phí đã đóng hoặc nợ xấu nếu dừng giao dịch"
+      ]
+    },
+    {
+      "id": "advance_fee",
+      "label_vi": "Lừa đảo yêu cầu trả phí trước",
+      "description": "Thông báo nạn nhân trúng thưởng, nhận quà tri ân dịp lễ Tết hoặc được hưởng khoản hỗ trợ giá trị lớn dù không tham gia chương trình, rồi yêu cầu đóng trước thuế, phí vận chuyển hoặc phí xác nhận nhiều lần.",
+      "typical_indicators": [
+        "thông báo trúng thưởng, nhận quà tri ân hoặc khoản tiền lớn dù không đăng ký tham gia",
+        "yêu cầu chuyển trước phí vận chuyển, thuế, phí xác nhận hoặc phí hoàn tất thủ tục nhận quà",
+        "phát sinh liên tiếp nhiều khoản phí tăng dần trước khi hứa bàn giao phần thưởng",
+        "yêu cầu chuyển tiền vào tài khoản cá nhân thay vì kênh chính thức của đơn vị tổ chức"
+      ],
+      "typical_tactics": [
+        "đánh vào tâm lý ham lợi bất ngờ",
+        "tạo cảm giác cấp bách với thời hạn nhận thưởng ngắn",
+        "tạo cảm giác khan hiếm hoặc cơ hội duy nhất",
+        "dẫn dụ đóng phí nhiều lần theo mức cam kết tăng dần"
+      ]
+    },
+    {
+      "id": "phishing_link",
+      "label_vi": "Lừa đảo qua liên kết giả mạo",
+      "description": "Gửi đường dẫn giả mạo trang web ngân hàng, sàn thương mại điện tử, dịch vụ công hoặc cổng hoàn tiền và đổi điểm thưởng (kể cả qua tin nhắn mạo danh thương hiệu) nhằm dẫn dụ nạn nhân tự nhập thông tin đăng nhập, dữ liệu thẻ hoặc mã OTP trên trang đích giả.",
+      "typical_indicators": [
+        "gửi đường dẫn giả mạo trang đăng nhập ngân hàng, đổi điểm thưởng sắp hết hạn hoặc cổng xử lý hoàn tiền",
+        "tên miền gần giống thương hiệu uy tín nhưng không thuộc hệ thống chính thức",
+        "thúc giục truy cập liên kết gấp để xác minh tài khoản, hủy dịch vụ hoặc nhận hoàn tiền",
+        "trang đích yêu cầu nhập mật khẩu, thông tin thẻ ngân hàng hoặc mã xác thực OTP"
+      ],
+      "typical_tactics": [
+        "mạo danh thương hiệu hoặc dịch vụ quen thuộc",
+        "tạo cảm giác cấp bách buộc truy cập liên kết ngay",
+        "đánh vào lo lắng mất tài khoản hoặc mong muốn nhận hoàn tiền, đổi thưởng",
+        "ngụy trang giao diện và quy trình xác minh trực tuyến giống thật"
+      ]
+    },
+    {
+      "id": "other_scam",
+      "label_vi": "Các hình thức lừa đảo khác",
+      "description": "Các kịch bản lừa đảo không thuộc sáu nhóm trên, trong đó nổi bật tại Việt Nam là giả danh nhân viên giao hàng (shipper), đơn vị vận chuyển hoặc nhân viên chăm sóc khách hàng báo chuyển nhầm, kích hoạt gói hội viên trừ tiền định kỳ để thao túng trực tiếp qua hội thoại, cùng các kịch bản giả người quen vay tiền gấp hay mua bán đặt cọc giả.",
+      "typical_indicators": [
+        "giả danh shipper, nhân viên hỗ trợ hoàn tiền hoặc người quen để thao túng trực tiếp ngay trong cuộc trò chuyện",
+        "báo nạn nhân chuyển nhầm vào tài khoản bảo hiểm hàng hóa hoặc gói hội viên tự động trừ tiền hàng tháng",
+        "hướng dẫn trực tiếp qua chat hoặc điện thoại để nạn nhân chuyển tiền xác minh, chia sẻ màn hình hoặc đọc mã xác thực",
+        "phối hợp nhiều tuyến đóng vai và né tránh xác minh qua tổng đài hoặc kênh liên hệ chính thức"
+      ],
+      "typical_tactics": [
+        "thao túng trực tiếp qua hội thoại",
+        "giả mạo vai trò hỗ trợ giao hàng, hoàn tiền hoặc người quen",
+        "gây hoang mang về khoản trừ tiền định kỳ để ép xử lý gấp",
+        "đánh lạc hướng trong lúc thao tác giao dịch"
+      ]
+    },
+    {
+      "id": "none_detected",
+      "label_vi": "Không phát hiện dấu hiệu",
+      "description": "Nội dung giao tiếp hợp lệ thường ngày hoặc thông tin quá ngắn, chưa có dấu hiệu lừa đảo rõ ràng.",
+      "typical_indicators": [],
+      "typical_tactics": []
+    }
+  ]
+}

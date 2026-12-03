@@ -1,0 +1,7 @@
+{
+  "error": {
+    "code": "report_not_ready",
+    "message": "Báo cáo chưa xử lý xong",
+    "details": null
+  }
+}

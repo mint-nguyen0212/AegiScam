@@ -1,0 +1,82 @@
+{
+  "report_id": "7f3c2a1e-5b9d-4e8a-9c21-3d6f0a8b1e47",
+  "analysis_status": "known_campaign",
+  "risk_level": "high",
+  "scenario_family": "fake_recruitment",
+  "summary": "Tin nhắn mời làm cộng tác viên đẩy đơn hàng, yêu cầu nạp tiền trước để nhận việc. Nội dung khớp một chiến dịch đã biết.",
+  "requested_actions": [
+    "Chuyển tiền đặt cọc để kích hoạt tài khoản",
+    "Cung cấp số tài khoản để nhận hoa hồng"
+  ],
+  "psychological_tactics": [
+    "Hứa thu nhập cao trong thời gian ngắn",
+    "Tạo cảm giác cấp bách: chỉ còn hôm nay"
+  ],
+  "urgency": "Trong hôm nay",
+  "target_audience": "jobseeker",
+  "suspicious_spans": [
+    {
+      "evidence_id": "ev_text_01",
+      "text": "Nạp 500.000 đ vào tài khoản 999912345678 để kích hoạt, chỉ còn hôm nay",
+      "reason": "Yêu cầu chuyển tiền trước khi nhận việc"
+    }
+  ],
+  "entities": [
+    {
+      "type": "bank_account",
+      "normalized_value": "999912345678",
+      "valid": true,
+      "role": "suspect",
+      "blocklist_status": "reported",
+      "campaign_ids": ["cv-don-hang-nhanh"]
+    },
+    {
+      "type": "domain",
+      "normalized_value": "congtac-nhanh.example",
+      "valid": true,
+      "role": "suspect",
+      "blocklist_status": "reported",
+      "campaign_ids": ["cv-don-hang-nhanh"]
+    }
+  ],
+  "matched_campaigns": [
+    {
+      "campaign_id": "cv-don-hang-nhanh",
+      "title": "Lừa cộng tác viên đẩy đơn hàng (dữ liệu mẫu)",
+      "similarity": 0.91,
+      "match_basis": [
+        "Trùng thực thể: tài khoản nhận tiền",
+        "Cùng kịch bản tuyển cộng tác viên"
+      ],
+      "shared_points": [
+        "Yêu cầu nạp tiền trước khi nhận việc",
+        "Hứa thu nhập cao trong thời gian ngắn"
+      ],
+      "different_points": []
+    }
+  ],
+  "explanation": "Nội dung yêu cầu nạp tiền trước để nhận việc, và tài khoản nhận tiền đã nằm trong danh sách báo cáo. Đây là dấu hiệu rõ của lừa đảo tuyển cộng tác viên.",
+  "recommendations": [
+    "Không chuyển tiền và không cung cấp mã OTP cho bất kỳ ai.",
+    "Gọi số hotline chính thức của công ty tuyển dụng để xác minh trước khi làm gì tiếp."
+  ],
+  "limitations": [
+    "Kết quả do AI hỗ trợ, cần người có thẩm quyền xác minh.",
+    "Chỉ đánh giá nội dung đã gửi, không kiểm tra trang web hay tài khoản thật."
+  ],
+  "flags": ["stub"],
+  "confidence": 0.88,
+  "evidence_summaries": [
+    {
+      "evidence_id": "ev_text_01",
+      "extracted_text_masked": "Nạp 500.000 đ vào tài khoản 999912345678 để kích hoạt, chỉ còn hôm nay",
+      "quality": "good"
+    }
+  ],
+  "model_info": {
+    "provider": "stub",
+    "model_id": "stub",
+    "mode": "stub",
+    "is_stub": true
+  }
+}

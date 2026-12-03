@@ -1,0 +1,361 @@
+[
+  {
+    "id": "cv-don-hang-nhanh",
+    "title": "Lừa cộng tác viên đẩy đơn hàng (dữ liệu mẫu)",
+    "scenario_family": "fake_recruitment",
+    "summary": "Giả mạo sàn thương mại điện tử tuyển cộng tác viên đẩy đơn tại nhà với thu nhập cao; trả hoa hồng nhỏ vài lượt đầu để tạo lòng tin rồi yêu cầu nạp tiền vào tài khoản cá nhân để hoàn thành đơn hàng giá trị lớn và rút tiền.",
+    "requested_actions": [
+      "Chuyển tiền đặt cọc để kích hoạt tài khoản cộng tác viên",
+      "Nạp tiền thanh toán trước cho các đơn hàng tăng giá trị dần",
+      "Cung cấp số tài khoản ngân hàng và ảnh giấy tờ để đăng ký nhận hoa hồng",
+      "Chuyển thêm tiền xử lý lỗi thao tác để mở khóa khoản tiền đã nạp"
+    ],
+    "psychological_tactics": [
+      "Tạo niềm tin bằng khoản hoa hồng nhỏ ban đầu",
+      "Hứa thu nhập cao trong thời gian ngắn với công việc đơn giản",
+      "Tạo cảm giác cấp bách bằng hạn mức đơn hàng trong ngày",
+      "Khai thác tâm lý tiếc tiền đã nạp để ép nạp thêm"
+    ],
+    "indicators": [
+      "Yêu cầu nạp tiền hoặc đặt cọc trước khi nhận việc hay rút hoa hồng",
+      "Tài khoản nhận tiền là tài khoản cá nhân thay vì tài khoản doanh nghiệp",
+      "Kéo người tìm việc từ bài đăng mạng xã hội sang nhóm chat riêng để giao nhiệm vụ",
+      "Liên tục báo sai cú pháp hoặc thiếu chỉ tiêu khi nạn nhân muốn rút vốn"
+    ],
+    "audience_groups": [
+      "jobseeker",
+      "student"
+    ],
+    "timeline": [
+      {
+        "date": "2026-09-29",
+        "event": "Ghi nhận các báo cáo đầu tiên về tin tuyển cộng tác viên đẩy đơn (dữ liệu mẫu)"
+      },
+      {
+        "date": "2026-10-16",
+        "event": "Mở rộng nhắm vào nhóm sinh viên và người tìm việc bán thời gian (dữ liệu mẫu)"
+      },
+      {
+        "date": "2026-11-10",
+        "event": "Ghi nhận biến thể gắn mác cộng tác viên xử lý đơn cuối năm (dữ liệu mẫu)"
+      }
+    ],
+    "status": "approved",
+    "is_sample": true
+  },
+  {
+    "id": "bank-xac-minh-tai-khoan",
+    "title": "Giả danh ngân hàng hỗ trợ xác minh tài khoản và sinh trắc học (dữ liệu mẫu)",
+    "scenario_family": "bank_or_authority_impersonation",
+    "summary": "Giả danh nhân viên ngân hàng gọi điện hoặc nhắn tin thông báo tài khoản cần cập nhật sinh trắc học, đồng bộ dữ liệu CCCD hoặc xác minh thông tin để tránh gián đoạn giao dịch, từ đó dẫn dụ nạn nhân cung cấp mã xác thực, dữ liệu khuôn mặt hoặc thông tin đăng nhập.",
+    "requested_actions": [
+      "Cung cấp thông tin CCCD, số tài khoản và thông tin đăng nhập ngân hàng số",
+      "Đọc mã xác thực OTP gửi về điện thoại để nhân viên hỗ trợ đồng bộ",
+      "Thực hiện quay khuôn mặt qua cuộc gọi video theo hướng dẫn",
+      "Cài đặt ứng dụng hỗ trợ xác minh ngoài kho ứng dụng chính thức"
+    ],
+    "psychological_tactics": [
+      "Lạm dụng uy tín nhân viên ngân hàng với giọng điệu hỗ trợ tận tình",
+      "Khai thác lo lắng bị gián đoạn chuyển khoản khi chưa cập nhật sinh trắc học",
+      "Tạo áp lực thời hạn hoàn tất xác minh ngay trong ngày",
+      "Ngụy trang quy trình xác thực phức tạp khiến nạn nhân làm theo từng bước"
+    ],
+    "indicators": [
+      "Tự xưng nhân viên ngân hàng nhưng liên hệ từ số di động cá nhân hoặc tài khoản mạng xã hội",
+      "Yêu cầu cung cấp mật khẩu, mã OTP hoặc quay khuôn mặt qua cuộc gọi video để cập nhật sinh trắc học",
+      "Hướng dẫn tải tệp cài đặt ứng dụng không qua kho ứng dụng chính thức hay ứng dụng ngân hàng",
+      "Từ chối để khách hàng tự thao tác trên ứng dụng ngân hàng chính thức hoặc ra quầy giao dịch"
+    ],
+    "audience_groups": [
+      "office_worker",
+      "elderly",
+      "small_business"
+    ],
+    "timeline": [
+      {
+        "date": "2026-10-04",
+        "event": "Ghi nhận các cuộc gọi giả danh ngân hàng mời hỗ trợ cập nhật sinh trắc học (dữ liệu mẫu)"
+      },
+      {
+        "date": "2026-10-28",
+        "event": "Xuất hiện kịch bản kết hợp gọi video thu thập cử động khuôn mặt (dữ liệu mẫu)"
+      },
+      {
+        "date": "2026-11-23",
+        "event": "Ghi nhận thêm biến thể thông báo lỗi đồng bộ CCCD gắn chip trên tài khoản (dữ liệu mẫu)"
+      }
+    ],
+    "status": "approved",
+    "is_sample": true
+  },
+  {
+    "id": "dau-tu-sinh-loi-24h",
+    "title": "Mời đầu tư tài chính sinh lời nhanh qua nhóm kín (dữ liệu mẫu)",
+    "scenario_family": "investment_scam",
+    "summary": "Lôi kéo nạn nhân vào nhóm chat kín có người tự xưng chuyên gia đọc lệnh đầu tư chứng khoán hoặc tài sản số, cam kết sinh lời cao trong 24 giờ; hiển thị số dư lãi ảo trên nền tảng giả rồi yêu cầu nộp thêm thuế và phí mở khóa khi rút vốn.",
+    "requested_actions": [
+      "Tham gia nhóm kín và mở tài khoản trên nền tảng đầu tư không chính thống",
+      "Chuyển tiền nạp vốn vào tài khoản cá nhân theo chỉ dẫn của người hỗ trợ",
+      "Tăng mức vốn đầu tư theo các gói VIP cam kết lợi nhuận cao hơn",
+      "Đóng thêm thuế thu nhập cá nhân hoặc phí xác minh dòng tiền để rút lãi ảo"
+    ],
+    "psychological_tactics": [
+      "Hứa lợi nhuận cao bất thường và sinh lời nhanh trong 24 giờ",
+      "Tạo hiệu ứng đám đông bằng nhiều tài khoản ảo khoe ảnh nhận lãi",
+      "Gây tâm lý sợ bỏ lỡ cơ hội với suất tham gia giới hạn",
+      "Khai thác tâm lý muốn rút khoản lãi ảo và gỡ số vốn đã nạp"
+    ],
+    "indicators": [
+      "Cam kết mức lợi nhuận cố định cao bất thường và khẳng định không rủi ro",
+      "Nhóm kín có chuyên gia đọc lệnh kèm nhiều thành viên liên tục gửi ảnh chuyển khoản lãi",
+      "Yêu cầu nạp vốn vào tài khoản cá nhân thay vì tài khoản định danh của tổ chức được cấp phép",
+      "Tài khoản hiển thị lãi lớn nhưng bị khóa rút tiền khi không đóng thêm phí"
+    ],
+    "audience_groups": [
+      "office_worker",
+      "small_business",
+      "elderly"
+    ],
+    "timeline": [
+      {
+        "date": "2026-10-01",
+        "event": "Ghi nhận quảng cáo mời vào nhóm chuyên gia đọc lệnh sinh lời ngắn hạn (dữ liệu mẫu)"
+      },
+      {
+        "date": "2026-10-25",
+        "event": "Xuất hiện nhiều tài khoản ảo chia sẻ biên lai rút lãi giả trong nhóm kín (dữ liệu mẫu)"
+      },
+      {
+        "date": "2026-11-17",
+        "event": "Ghi nhận các trường hợp bị chặn rút vốn với lý do đóng phí giải ngân (dữ liệu mẫu)"
+      }
+    ],
+    "status": "approved",
+    "is_sample": true
+  },
+  {
+    "id": "vay-nhanh-khong-the-chap",
+    "title": "Cho vay nhanh không thế chấp thu phí trước giải ngân (dữ liệu mẫu)",
+    "scenario_family": "loan_scam",
+    "summary": "Quảng cáo cho vay tiêu dùng lãi suất thấp, giải ngân trong ngày không cần thế chấp; sau khi duyệt hồ sơ hình thức thì yêu cầu người vay nộp trước phí hồ sơ, phí bảo hiểm khoản vay và dựng lỗi sai số tài khoản để ép nạp thêm tiền mở khóa.",
+    "requested_actions": [
+      "Gửi ảnh CCCD và thông tin tài khoản ngân hàng qua ứng dụng nhắn tin cá nhân",
+      "Chuyển trước phí hồ sơ, phí bảo hiểm khoản vay hoặc tiền chứng minh khả năng trả nợ",
+      "Nộp thêm tiền ký quỹ để sửa lỗi sai số tài khoản nhận giải ngân",
+      "Ký hợp đồng vay điện tử do đối tượng tự soạn qua tin nhắn"
+    ],
+    "psychological_tactics": [
+      "Khai thác nhu cầu tài chính cấp bách của người đang cần tiền gấp",
+      "Hứa hẹn thủ tục đơn giản, không thẩm định phức tạp và giải ngân tức thì",
+      "Giả mạo hợp đồng có con dấu và văn bản phê duyệt để tạo lòng tin",
+      "Đe dọa mất khoản phí đã đóng hoặc bị tính nợ xấu nếu hủy hồ sơ giữa chừng"
+    ],
+    "indicators": [
+      "Quảng cáo vay nhanh không thế chấp trên mạng xã hội rồi chuyển sang trao đổi qua tài khoản nhắn tin cá nhân",
+      "Yêu cầu người vay chuyển trước phí hồ sơ hoặc phí bảo hiểm trước khi nhận tiền vay",
+      "Báo hệ thống đóng băng khoản vay do sai số tài khoản nhận tiền và đòi nộp thêm tiền mở khóa",
+      "Tài khoản nhận phí là tài khoản cá nhân không trùng khớp tổ chức tín dụng hợp pháp"
+    ],
+    "audience_groups": [
+      "jobseeker",
+      "student",
+      "small_business"
+    ],
+    "timeline": [
+      {
+        "date": "2026-10-06",
+        "event": "Ghi nhận video quảng cáo vay nhanh không thế chấp thu hút người cần vốn (dữ liệu mẫu)"
+      },
+      {
+        "date": "2026-10-30",
+        "event": "Báo cáo tăng mạnh chiêu thức báo sai số tài khoản để đóng băng khoản vay (dữ liệu mẫu)"
+      },
+      {
+        "date": "2026-11-20",
+        "event": "Ghi nhận biến thể mời dịch vụ hỗ trợ thu hồi phí vay đã mất (dữ liệu mẫu)"
+      }
+    ],
+    "status": "approved",
+    "is_sample": true
+  },
+  {
+    "id": "nhan-qua-trung-thuong",
+    "title": "Thông báo trúng thưởng tri ân yêu cầu đóng phí nhận quà (dữ liệu mẫu)",
+    "scenario_family": "advance_fee",
+    "summary": "Gửi tin nhắn hoặc cuộc gọi thông báo nạn nhân may mắn trúng quà tặng giá trị lớn từ chương trình tri ân khách hàng dù không tham gia, sau đó yêu cầu chuyển trước phí vận chuyển, thuế và phí xác nhận hồ sơ nhiều lần để nhận thưởng.",
+    "requested_actions": [
+      "Cung cấp họ tên, địa chỉ và thông tin tài khoản để lập hồ sơ nhận thưởng",
+      "Chuyển trước phí vận chuyển hoặc phí bảo hiểm giao quà",
+      "Đóng thêm thuế thu nhập hoặc phí xác thực giải thưởng theo từng đợt",
+      "Thực hiện thanh toán gấp vào tài khoản cá nhân trước thời điểm hết hạn"
+    ],
+    "psychological_tactics": [
+      "Đánh vào tâm lý ham lợi bất ngờ với phần thưởng giá trị cao",
+      "Tạo cảm giác cấp bách bằng thời hạn hủy giải thưởng trong vài giờ",
+      "Tạo cảm giác khan hiếm khi nhấn mạnh chỉ có vài suất trúng thưởng",
+      "Dẫn dụ đóng phí nhiều lần theo mức tăng dần khiến nạn nhân khó dừng lại"
+    ],
+    "indicators": [
+      "Thông báo trúng quà hoặc tiền thưởng giá trị lớn dù nạn nhân không tham gia chương trình",
+      "Yêu cầu chuyển trước phí vận chuyển, thuế hoặc phí thủ tục trước khi giao phần thưởng",
+      "Phát sinh liên tiếp nhiều khoản phí mới sau mỗi lần nạn nhân chuyển tiền",
+      "Yêu cầu chuyển phí vào tài khoản cá nhân thay vì kênh chính thức của đơn vị tổ chức"
+    ],
+    "audience_groups": [
+      "elderly",
+      "other",
+      "student"
+    ],
+    "timeline": [
+      {
+        "date": "2026-10-08",
+        "event": "Ghi nhận đợt tin nhắn thông báo nhận quà tri ân dịp lễ (dữ liệu mẫu)"
+      },
+      {
+        "date": "2026-10-31",
+        "event": "Xuất hiện kịch bản gửi giấy xác nhận trúng thưởng giả kèm yêu cầu đóng thuế (dữ liệu mẫu)"
+      },
+      {
+        "date": "2026-11-27",
+        "event": "Ghi nhận tiếp diễn chiêu gọi điện thông báo trúng thưởng cuối năm (dữ liệu mẫu)"
+      }
+    ],
+    "status": "approved",
+    "is_sample": true
+  },
+  {
+    "id": "xac-minh-tai-khoan-online",
+    "title": "Gửi đường link giả mạo xác minh tài khoản và hoàn tiền trực tuyến (dữ liệu mẫu)",
+    "scenario_family": "phishing_link",
+    "summary": "Phát tán tin nhắn hoặc email chứa đường dẫn giả mạo website ngân hàng, sàn thương mại điện tử hoặc cổng xử lý hoàn tiền và đổi điểm thưởng, nhằm dẫn dụ nạn nhân truy cập trang đích giả để nhập mật khẩu, thông tin thẻ và mã OTP.",
+    "requested_actions": [
+      "Nhấn vào đường dẫn được gửi kèm trong tin nhắn hoặc email thông báo",
+      "Đăng nhập tên tài khoản và mật khẩu ngân hàng hoặc sàn thương mại điện tử trên trang web giả",
+      "Nhập số thẻ, ngày hết hạn, mã CVV và mã xác thực OTP vào biểu mẫu trực tuyến",
+      "Hoàn tất thao tác xác nhận trực tuyến trước thời điểm điểm thưởng hoặc yêu cầu hoàn tiền hết hạn"
+    ],
+    "psychological_tactics": [
+      "Mạo danh thương hiệu ngân hàng hoặc sàn thương mại điện tử quen thuộc",
+      "Tạo cảm giác cấp bách với cảnh báo khóa tài khoản hoặc hết hạn điểm thưởng, hoàn tiền",
+      "Ngụy trang giao diện trang đích giống hệ thống đăng nhập chính thức",
+      "Đánh vào mong muốn nhận hoàn tiền nhanh hoặc lo ngại mất quyền truy cập tài khoản"
+    ],
+    "indicators": [
+      "Tin nhắn hoặc email thúc giục truy cập đường dẫn lạ để đăng nhập, đổi điểm thưởng hoặc nhận hoàn tiền",
+      "Tên miền trang đích gần giống thương hiệu uy tín nhưng không thuộc hệ thống chính thức",
+      "Biểu mẫu trên trang đích yêu cầu nhập đồng thời mật khẩu đăng nhập, thông tin thẻ và mã OTP",
+      "Nội dung thông báo dùng thời hạn rất ngắn để ngăn nạn nhân tự kiểm tra trên ứng dụng chính thức"
+    ],
+    "audience_groups": [
+      "office_worker",
+      "student",
+      "small_business"
+    ],
+    "timeline": [
+      {
+        "date": "2026-10-03",
+        "event": "Ghi nhận tin nhắn mạo danh thông báo điểm thưởng sắp hết hạn kèm liên kết giả (dữ liệu mẫu)"
+      },
+      {
+        "date": "2026-10-27",
+        "event": "Xuất hiện biến thể gửi liên kết cổng xử lý hoàn tiền đơn hàng giả mạo (dữ liệu mẫu)"
+      },
+      {
+        "date": "2026-11-25",
+        "event": "Ghi nhận nhiều tên miền giả mạo mới mô phỏng giao diện xác minh tài khoản (dữ liệu mẫu)"
+      }
+    ],
+    "status": "approved",
+    "is_sample": true
+  },
+  {
+    "id": "ho-tro-hoan-tien-gia",
+    "title": "Giả danh nhân viên hỗ trợ hoàn tiền và shipper thao túng qua hội thoại (dữ liệu mẫu)",
+    "scenario_family": "other_scam",
+    "summary": "Giả danh nhân viên chăm sóc khách hàng hoặc người giao hàng gọi điện, kết bạn nhắn tin báo nạn nhân chuyển nhầm vào tài khoản bảo hiểm hay kích hoạt gói hội viên trừ tiền hàng tháng, rồi thao túng trực tiếp ngay trong hội thoại để ép chuyển tiền xác minh, đọc OTP hoặc chia sẻ màn hình.",
+    "requested_actions": [
+      "Kết bạn qua ứng dụng nhắn tin cá nhân để làm việc với nhân viên hỗ trợ hủy gói",
+      "Chia sẻ màn hình điện thoại hoặc làm theo từng bước thao tác ngân hàng trực tiếp khi đang gọi",
+      "Đọc mã xác thực OTP hoặc chuyển một khoản tiền xác minh để hoàn tất thủ tục hoàn tiền",
+      "Tiếp tục chuyển thêm tiền theo hướng dẫn của người đóng vai quản lý khi báo lỗi hoàn tiền"
+    ],
+    "psychological_tactics": [
+      "Thao túng trực tiếp từng bước ngay trong cuộc trò chuyện và cuộc gọi",
+      "Gây hoang mang bằng thông báo tự động trừ hàng triệu đồng mỗi tháng nếu không hủy ngay",
+      "Tạo độ tin cậy bằng cách đọc đúng thông tin đơn hàng và phối hợp nhiều tuyến đóng vai",
+      "Đánh lạc hướng trong lúc thao tác giao dịch để nạn nhân không kịp kiểm chứng"
+    ],
+    "indicators": [
+      "Tự xưng shipper hoặc nhân viên chăm sóc khách hàng báo chuyển nhầm vào tài khoản gói hội viên, bảo hiểm hàng hóa",
+      "Chuyển nạn nhân sang nhiều tài khoản nhắn tin cá nhân đóng vai nhân viên xử lý hoàn tiền",
+      "Hướng dẫn nạn nhân chia sẻ màn hình, đọc mã OTP hoặc chuyển tiền xác minh ngay trong hội thoại",
+      "Không dẫn qua quy trình hỗ trợ chính thức trên ứng dụng mua sắm và hối thúc xử lý ngay lập tức"
+    ],
+    "audience_groups": [
+      "office_worker",
+      "student",
+      "other"
+    ],
+    "timeline": [
+      {
+        "date": "2026-10-10",
+        "event": "Ghi nhận kịch bản giả danh shipper báo chuyển nhầm tài khoản bảo hiểm hàng hóa (dữ liệu mẫu)"
+      },
+      {
+        "date": "2026-11-03",
+        "event": "Mở rộng mô hình phối hợp nhiều tuyến đóng vai nhân viên chăm sóc khách hàng qua chat (dữ liệu mẫu)"
+      },
+      {
+        "date": "2026-11-30",
+        "event": "Ghi nhận biến thể yêu cầu chia sẻ màn hình để hướng dẫn hủy gói hội viên (dữ liệu mẫu)"
+      }
+    ],
+    "status": "approved",
+    "is_sample": true
+  },
+  {
+    "id": "bank-canh-bao-giao-dich",
+    "title": "Giả danh ngân hàng hoặc cơ quan chức năng cảnh báo giao dịch đáng ngờ (dữ liệu mẫu)",
+    "scenario_family": "bank_or_authority_impersonation",
+    "summary": "Giả danh bộ phận kiểm soát rủi ro ngân hàng hoặc cơ quan công an cảnh báo tài khoản phát sinh giao dịch bất thường, liên quan đường dây rửa tiền hoặc vụ án hình sự, rồi đe dọa phong tỏa tài sản và xử lý pháp lý để ép nạn nhân chuyển tiền kiểm tra, chứng minh trong sạch.",
+    "requested_actions": [
+      "Giữ bí mật tuyệt đối nội dung cuộc gọi và không trao đổi với người thân",
+      "Kê khai toàn bộ số dư tài khoản ngân hàng và sổ tiết kiệm hiện có",
+      "Chuyển toàn bộ tiền sang tài khoản chỉ định để kiểm tra nguồn tiền hoặc tạm giữ an toàn",
+      "Cài đặt ứng dụng phục vụ điều tra hoặc xác nhận lệnh giao dịch theo yêu cầu"
+    ],
+    "psychological_tactics": [
+      "Lạm dụng uy tín cơ quan công an và bộ phận kiểm soát rủi ro ngân hàng",
+      "Gây hoảng loạn bằng cáo buộc liên quan vụ án và đe dọa lệnh bắt, phong tỏa tài sản",
+      "Cô lập nạn nhân bằng yêu cầu giữ bí mật điều tra và giữ máy liên tục",
+      "Tạo áp lực thời gian buộc chuyển tiền ngay trong ngày để tránh bị xử lý"
+    ],
+    "indicators": [
+      "Thông báo tài khoản phát sinh giao dịch đáng ngờ hoặc đứng tên trong vụ án nghiêm trọng qua điện thoại, video call",
+      "Đe dọa phong tỏa tài sản, khởi tố nếu nạn nhân không hợp tác ngay lập tức",
+      "Yêu cầu giữ bí mật với gia đình và chuyển tiền vào tài khoản chỉ định để chứng minh trong sạch",
+      "Dàn dựng hình ảnh văn bản triệu tập hoặc khung cảnh trụ sở giả qua cuộc gọi video"
+    ],
+    "audience_groups": [
+      "elderly",
+      "office_worker",
+      "student"
+    ],
+    "timeline": [
+      {
+        "date": "2026-10-02",
+        "event": "Ghi nhận cuộc gọi giả danh bộ phận rủi ro ngân hàng cảnh báo giao dịch lạ (dữ liệu mẫu)"
+      },
+      {
+        "date": "2026-10-29",
+        "event": "Xuất hiện kịch bản kết hợp chuyển máy sang đối tượng giả danh công an đe dọa xử lý (dữ liệu mẫu)"
+      },
+      {
+        "date": "2026-11-28",
+        "event": "Ghi nhận biến thể gọi video dàn dựng trụ sở ép chuyển tiền chứng minh trong sạch (dữ liệu mẫu)"
+      }
+    ],
+    "status": "approved",
+    "is_sample": true
+  }
+]

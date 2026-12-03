@@ -1,0 +1,7 @@
+{
+  "error": {
+    "code": "unsupported_media_type",
+    "message": "Chỉ chấp nhận ảnh JPEG, PNG hoặc WEBP",
+    "details": null
+  }
+}

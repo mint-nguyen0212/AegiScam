@@ -19,21 +19,22 @@ Văn bản nội bộ giữa hai thành viên. Không ghi mật khẩu, khóa ha
 
 <!-- Hai bên thống nhất và điền: quyền sở hữu mã nguồn, quyền sử dụng sau cuộc thi -->
 
-- [ ] Chưa thống nhất
+- Cả 2 thành viên đềuu có quyền sở hữu mã nguồn và quyền sử dụng sau cuộc thi
 
 ## 4. Phân chia giải thưởng
 
-<!-- Hai bên thống nhất và điền tỉ lệ -->
-
-- [ ] Chưa thống nhất
+- Chia đều giải thưởng
 
 ## 5. Chi phí và tài khoản dùng chung
 
-<!-- Ai đứng tên các dịch vụ (Supabase, Vercel, Gemini...), cách chia sẻ khóa an toàn -->
+Đề xuất, chờ Teammate xác nhận:
+- Bro đứng tên: AWS sandbox (BTC cấp), Gemini Free (dev), Gemini Paid (chỉ embedding, ngân sách cảnh báo 5 USD). Thẻ thanh toán cho Gemini Paid là của Bro.
+- Teammate đứng tên: Supabase Free, Vercel Hobby, Render Free.
+- Khóa lưu trong trình quản lý mật khẩu, không đưa vào repo hay chat.
 
-- [ ] Chưa thống nhất
+- [x] Teammate xác nhận
 
 ## 6. Xác nhận
 
-- [ ] Bro đã đọc và đồng ý
-- [ ] Teammate đã đọc và đồng ý
+- [XÁC NHẬN] Bro đã đọc và đồng ý
+- [XÁC NHẬN] Teammate đã đọc và đồng ý

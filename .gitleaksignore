@@ -1,0 +1,4 @@
+# Báo nhầm: UUID mẫu của reporter_token trong test và ví dụ contract (không phải khóa bí mật).
+# Giá trị đã được thay bằng chuỗi entropy thấp ở commit sau; commit cũ nằm trong lịch sử PR #66.
+de1c7d90ccba3c8c80b94fa26df5726ce913553d:backend/tests/ai/test_contribution_stats_schema.py:generic-api-key:11
+de1c7d90ccba3c8c80b94fa26df5726ce913553d:docs/contracts/examples/contribute_request_accept.json:generic-api-key:6

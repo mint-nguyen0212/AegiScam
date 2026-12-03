@@ -1,0 +1,7 @@
+{
+  "error": {
+    "code": "file_too_large",
+    "message": "Ảnh vượt quá 5 MB",
+    "details": {"max_bytes": 5242880}
+  }
+}
