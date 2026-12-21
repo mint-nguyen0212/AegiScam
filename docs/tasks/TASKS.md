@@ -1,5 +1,19 @@
 ﻿# Task AegiScam (gộp)
 
+## CS311 · 22/12/2026
+
+- [x] Xác nhận 48 dòng, freeze Dev v2 / Test v2.1, lưu SHA-256 và [cấu hình khóa trước test](../cs311/results/config.lock.json).
+- [x] Calibration 15 tổ hợp trên dev, chọn K = 5 và λ = 0,02. Không kích hoạt sensitivity theo điều kiện đã đăng ký.
+- [x] Retrieval 96 lượt, generation 192 đầu ra, RAGAS 509/510 điểm. Một Faithfulness thiếu sau retry. Đã xuất [bảng, hình, lỗi và chi phí](../cs311/RESULTS.md).
+- [x] Tạo phiếu blind gồm 211 dòng với 19 bản lặp.
+- [ ] Người duyệt chấm [phiếu local](../../eval/results/rag/cs311_final/blind.csv) theo [rubric](../cs311/EVALUATION.md), kiểm tra nhất quán rồi tổng hợp offline.
+- [x] Chọn M2 local, kiểm tra API replay 32 câu, Chrome desktop/mobile và [tài liệu bàn giao](../cs311/SOLUTION_FREEZE.md).
+- [x] Đã nghiệm thu và đóng băng local cs311-v1.0.0 với các giới hạn đã ghi nhận. Dừng phát triển tính năng, chuyển sang báo cáo và bảo vệ.
+- [ ] Chờ blind_AI_review.csv riêng. Không gộp vào đánh giá của người chấm.
+- [ ] Chờ xác nhận riêng trước khi push, merge hoặc deploy.
+
+## Lịch sử MoMo Tech Contest
+
 File này thay thế `BRO_TASKS.md` và `TEAMMATE_TASKS.md`. Hai file cũ giữ lại con trỏ về đây. ID `B-xx` và `T-xx` không đổi, để tham chiếu trong PR và tài liệu cũ vẫn đúng.
 
 Trạng thái trong bảng dưới đây đối chiếu với PR đã merge trên `dev` (30/11/2026), không chỉ dựa vào tick trong file. Tick trong các mục chi tiết giữ nguyên như bản gốc. Chỉ người điều phối (không phải sub-agent) cập nhật bảng trạng thái, để tránh xung đột khi nhiều sub-agent cùng sửa.

@@ -13,6 +13,7 @@ from app.main import create_app
 
 def _client_with_db(db_ok: bool) -> TestClient:
     app = create_app()
+    app.dependency_overrides[get_settings] = lambda: Settings(_env_file=None, AI_MODE="stub")
     app.dependency_overrides[get_database_ok] = lambda: db_ok
     return TestClient(app)
 

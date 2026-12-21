@@ -1,0 +1,33 @@
+{
+  "last_id": 1301,
+  "baseline_nano": 33162630,
+  "cumulative_nano": 327393755,
+  "uncounted_events": 0,
+  "generator_cache_hits": 27,
+  "judge_cache_hits": 304,
+  "voyage": {
+    "cs311_dev": {
+      "batch_with_cache_ms": 5027.442999999039,
+      "network": [
+        {
+          "count": 2,
+          "ms": 4613.678199999413
+        }
+      ]
+    },
+    "cs311_retrieval": {
+      "batch_with_cache_ms": 2516.58099999986,
+      "network": [
+        {
+          "count": 54,
+          "ms": 1781.5965000008873
+        }
+      ]
+    },
+    "cs311_final": {
+      "batch_with_cache_ms": 32.78209999916726,
+      "network": []
+    }
+  },
+  "symmetric_new_vectors": 280
+}

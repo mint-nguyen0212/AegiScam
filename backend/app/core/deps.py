@@ -21,6 +21,7 @@ from app.ai.pipeline import build_pipeline
 from app.ai.providers.config import AIProviderSettings
 from app.ai.providers.errors import ProviderError
 from app.ai.providers.router import get_provider_router, primary_model_label
+from app.ai.retrieval.service import Retriever, preload
 from app.core.config import Settings
 from app.core.db import ping_database
 from app.core.errors import AppError
@@ -205,3 +206,19 @@ def get_chat_provider(settings: Annotated[Settings, Depends(get_settings)]) -> L
         return get_provider_router()
     except (ProviderError, ValueError) as exc:
         raise _not_configured() from exc
+
+
+def get_retriever(
+    settings: Annotated[Settings, Depends(get_settings)],
+    provider: Annotated[LLMProvider, Depends(get_chat_provider)],
+) -> Retriever | None:
+    if not settings.ASSISTANT_RAG_ENABLED or settings.AI_MODE != "real":
+        return None
+    return Retriever(
+        preload(settings.KNOWLEDGE_INDEX_VERSION),
+        provider,
+        settings.ASSISTANT_RAG_MODE,
+        settings.KNOWLEDGE_TOP_K,
+        settings.KNOWLEDGE_CAMPAIGN_LAMBDA,
+        settings.KNOWLEDGE_RETRIEVAL_TIMEOUT_SECONDS,
+    )

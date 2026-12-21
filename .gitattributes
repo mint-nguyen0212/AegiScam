@@ -6,3 +6,7 @@
 *.webp binary
 *.ttf binary
 *.otf binary
+data/rag/indexes/**/*.jsonl text eol=lf
+data/rag/indexes/**/*.npy binary
+# Preserve exact bytes covered by the official CS311 SHA-256 manifest.
+docs/cs311/results/* -text whitespace=cr-at-eol

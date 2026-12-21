@@ -1,0 +1,13 @@
+﻿metric,baseline,mode,n,mean_delta,better,tie,worse
+faithfulness,m0,m0_v2,32,-0.06300843253968254,12,4,16
+faithfulness,m0_v2,full,32,0.3147543428793429,27,2,3
+faithfulness,m1,m2,31,0.035490674200351624,11,11,9
+faithfulness,m2,m2_c,31,-0.018699669506121123,4,20,7
+answer_relevancy,m0,m0_v2,32,-0.08481667161802879,10,4,18
+answer_relevancy,m0_v2,full,32,0.031191207839818807,16,3,13
+answer_relevancy,m1,m2,32,0.03776324199171242,13,8,11
+answer_relevancy,m2,m2_c,32,-0.0015494388494774105,6,19,7
+context_precision,m1,m2,21,0.19100529099880512,12,3,6
+context_precision,m2,m2_c,21,-0.004100529098960526,0,18,3
+context_recall,m1,m2,21,0.19047619047619047,5,16,0
+context_recall,m2,m2_c,21,-0.07142857142857142,0,18,3

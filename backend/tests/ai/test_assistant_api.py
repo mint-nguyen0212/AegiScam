@@ -201,6 +201,22 @@ def test_grounded_report_answer_returns_citations(client: TestClient, harness: _
     assert set(data) == {"session_id", "reply", "citations", "is_grounded"}
 
 
+def test_knowledge_scope(client: TestClient, harness: _Harness) -> None:
+    _add_completed_report(harness)
+    harness.settings.AI_MODE = "real"
+    harness.settings.ASSISTANT_RAG_ENABLED = True
+    harness.settings.ASSISTANT_RAG_MODE = "full"
+    harness.provider.reply = "Hãy kiểm tra [E1, K1]."
+    response = client.post("/api/assistant/chat", json=_body(message=PHONE_TEXT))
+    assert response.status_code == 200
+    assert response.json()["citations"][1]["ref"] == "dau-tu#muc-kich-ban-thuong-gap"
+    assert harness.budget_calls == 1
+    assert "0901234567" not in str(harness.provider.calls)
+    harness.settings.ASSISTANT_RAG_ENABLED = False
+    response = client.post("/api/assistant/chat", json=_body())
+    assert not response.json()["citations"]
+
+
 def test_unknown_campaign_is_404(client: TestClient) -> None:
     response = client.post(
         "/api/assistant/chat",

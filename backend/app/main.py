@@ -45,6 +45,10 @@ def _include_optional_routers(
 def create_app() -> FastAPI:
     settings = get_settings()
     configure_logging()
+    if settings.ASSISTANT_RAG_ENABLED and settings.AI_MODE == "real":
+        from app.ai.retrieval.service import preload
+
+        preload(settings.KNOWLEDGE_INDEX_VERSION)
 
     app = FastAPI(title="AegiScam API", version="0.1.0")
     # Middleware được thêm sau sẽ bọc ngoài. RequestContextMiddleware thêm cuối nên ngoài cùng.

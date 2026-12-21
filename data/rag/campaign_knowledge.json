@@ -1,0 +1,146 @@
+[
+  {
+    "campaign_id": "cv-don-hang-nhanh",
+    "slug": "tuyen-dung-gia",
+    "relation_type": "primary",
+    "reviewed": true
+  },
+  {
+    "campaign_id": "cv-don-hang-nhanh",
+    "slug": "phi-truoc",
+    "relation_type": "related",
+    "reviewed": true
+  },
+  {
+    "campaign_id": "cv-don-hang-nhanh",
+    "slug": "phishing",
+    "relation_type": "related",
+    "reviewed": true
+  },
+  {
+    "campaign_id": "bank-xac-minh-tai-khoan",
+    "slug": "mao-danh-ngan-hang-co-quan",
+    "relation_type": "primary",
+    "reviewed": true
+  },
+  {
+    "campaign_id": "bank-xac-minh-tai-khoan",
+    "slug": "phishing",
+    "relation_type": "related",
+    "reviewed": true
+  },
+  {
+    "campaign_id": "bank-xac-minh-tai-khoan",
+    "slug": "mao-danh-ngan-hang-co-quan",
+    "chunk_id": "mao-danh-ngan-hang-co-quan:muc-kich-ban-thuong-gap:threat",
+    "relation_type": "none",
+    "reviewed": true
+  },
+  {
+    "campaign_id": "bank-canh-bao-giao-dich",
+    "slug": "mao-danh-ngan-hang-co-quan",
+    "relation_type": "primary",
+    "reviewed": true
+  },
+  {
+    "campaign_id": "bank-canh-bao-giao-dich",
+    "slug": "mao-danh-ngan-hang-co-quan",
+    "chunk_id": "mao-danh-ngan-hang-co-quan:muc-kich-ban-thuong-gap:identity",
+    "relation_type": "none",
+    "reviewed": true
+  },
+  {
+    "campaign_id": "bank-canh-bao-giao-dich",
+    "slug": "phishing",
+    "section_type": "verify",
+    "relation_type": "related",
+    "reviewed": true
+  },
+  {
+    "campaign_id": "bank-canh-bao-giao-dich",
+    "slug": "phishing",
+    "section_type": "incident_response",
+    "relation_type": "response",
+    "reviewed": true
+  },
+  {
+    "campaign_id": "dau-tu-sinh-loi-24h",
+    "slug": "dau-tu",
+    "relation_type": "primary",
+    "reviewed": true
+  },
+  {
+    "campaign_id": "dau-tu-sinh-loi-24h",
+    "slug": "phi-truoc",
+    "relation_type": "related",
+    "reviewed": true
+  },
+  {
+    "campaign_id": "dau-tu-sinh-loi-24h",
+    "slug": "vay-ung-tien",
+    "chunk_id": "vay-ung-tien:muc-kich-ban-thuong-gap:recovery",
+    "relation_type": "related",
+    "reviewed": true
+  },
+  {
+    "campaign_id": "vay-nhanh-khong-the-chap",
+    "slug": "vay-ung-tien",
+    "relation_type": "primary",
+    "reviewed": true
+  },
+  {
+    "campaign_id": "vay-nhanh-khong-the-chap",
+    "slug": "phi-truoc",
+    "relation_type": "related",
+    "reviewed": true
+  },
+  {
+    "campaign_id": "nhan-qua-trung-thuong",
+    "slug": "phi-truoc",
+    "relation_type": "primary",
+    "reviewed": true
+  },
+  {
+    "campaign_id": "nhan-qua-trung-thuong",
+    "slug": "phishing",
+    "relation_type": "related",
+    "reviewed": true
+  },
+  {
+    "campaign_id": "xac-minh-tai-khoan-online",
+    "slug": "phishing",
+    "relation_type": "primary",
+    "reviewed": true
+  },
+  {
+    "campaign_id": "xac-minh-tai-khoan-online",
+    "slug": "mao-danh-ngan-hang-co-quan",
+    "relation_type": "related",
+    "reviewed": true
+  },
+  {
+    "campaign_id": "xac-minh-tai-khoan-online",
+    "slug": "phi-truoc",
+    "relation_type": "related",
+    "reviewed": true
+  },
+  {
+    "campaign_id": "ho-tro-hoan-tien-gia",
+    "slug": "phi-truoc",
+    "relation_type": "related",
+    "reviewed": true
+  },
+  {
+    "campaign_id": "ho-tro-hoan-tien-gia",
+    "slug": "phishing",
+    "relation_type": "related",
+    "reviewed": true
+  },
+  {
+    "campaign_id": "ho-tro-hoan-tien-gia",
+    "slug": "mao-danh-ngan-hang-co-quan",
+    "section_type": "verify",
+    "relation_type": "related",
+    "reviewed": true
+  }
+]

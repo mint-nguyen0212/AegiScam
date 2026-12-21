@@ -20,7 +20,7 @@ MAX_ITEM_CHARS = 600
 SNIPPET_CHARS = 200
 FIXED_BLOCKLIST_NOTE = "Không có trong Blocklist không có nghĩa là an toàn."
 
-ItemKind = Literal["evidence_span", "campaign"]
+ItemKind = Literal["evidence_span", "campaign", "knowledge"]
 Scope = Literal["report", "campaign"]
 
 
@@ -34,6 +34,13 @@ class ContextItem:
     text: str
 
     def snippet(self) -> str:
+        if self.kind == "knowledge":
+            heading, _, body = self.text.partition("\n")
+            # A shared introduction can fill the whole snippet before the branch starts.
+            branch = body.find("- **")
+            if branch >= 0 and "#muc-kich-ban-thuong-gap" in self.source_id:
+                detail = body[branch + 2 :].replace("**", "")
+                return f"{heading}\n{detail}"[:SNIPPET_CHARS]
         return self.text[:SNIPPET_CHARS]
 
 
@@ -42,6 +49,11 @@ class ChatContext:
     scope: Scope
     scope_id: str
     items: tuple[ContextItem, ...]
+    scenario: str = ""
+    summary: str = ""
+    actions: tuple[str, ...] = ()
+    candidate: str | None = None
+    v2: bool = False
 
     def render(self) -> str:
         return "\n".join(f"[{item.ref}] {item.text}" for item in self.items)
@@ -143,7 +155,25 @@ def build_report_context(result: AnalysisResult) -> ChatContext:
             f"Điểm khác: {_mask(_join(match.different_points), keep)}.",
         )
     builder.add("E", "evidence_span", report_id, FIXED_BLOCKLIST_NOTE)
-    return builder.build("report", report_id)
+    context = builder.build("report", report_id)
+    if result.analysis_status == "insufficient_evidence" or result.model_info.is_stub:
+        return context
+    candidate = None
+    if (
+        result.analysis_status in ("known_campaign", "known_campaign_variant")
+        and "matching_unavailable" not in result.flags
+        and result.matched_campaigns
+    ):
+        candidate = result.matched_campaigns[0].campaign_id
+    return ChatContext(
+        "report",
+        report_id,
+        context.items,
+        str(result.scenario_family),
+        _mask(result.summary, frozenset()),
+        tuple(_mask(a, frozenset()) for a in result.requested_actions),
+        candidate,
+    )
 
 
 def _campaign_keep(values: Iterable[str]) -> frozenset[str]:
@@ -186,7 +216,16 @@ def build_campaign_context(campaign: CampaignCandidate) -> ChatContext:
             campaign_id,
             f"Thực thể liên quan (dữ liệu đã duyệt): {', '.join(campaign.entity_values)}",
         )
-    return builder.build("campaign", campaign_id)
+    context = builder.build("campaign", campaign_id)
+    return ChatContext(
+        "campaign",
+        campaign_id,
+        context.items,
+        str(campaign.scenario_family),
+        _mask(campaign.summary, frozenset()),
+        tuple(campaign.requested_actions),
+        campaign_id,
+    )
 
 
 __all__ = [

@@ -1,12 +1,16 @@
 # AegiScam
 
-AegiScam là nền tảng giúp người dùng nhận diện, tra cứu và theo dõi các kịch bản lừa đảo dựa trên bằng chứng, dữ liệu cộng đồng và AI. Người dùng dán một tin nhắn hoặc tải nhiều ảnh chụp của cùng một sự việc, hệ thống giải thích dấu hiệu đáng ngờ, đối chiếu với các chiến dịch đã ghi nhận và gợi ý bước tiếp theo. AI hỗ trợ ra quyết định, không thay thế việc xác minh của con người. Dự án tham dự **MoMo Tech Contest 2026**.
+AegiScam giúp người dùng kiểm tra tin nhắn và ảnh chụp đáng ngờ, tra cứu thực thể, đối chiếu với chiến dịch đã ghi nhận và tìm hướng xử lý. AI hỗ trợ người dùng đánh giá rủi ro. Người dùng vẫn cần xác minh qua kênh độc lập.
 
-> Toàn bộ chiến dịch, Blocklist, thống kê bản đồ và bài kiến thức trong bản demo là **dữ liệu mẫu** do nhóm tự tạo, luôn có nhãn "Dữ liệu mẫu". Hệ thống chưa được đánh giá trên dữ liệu thật.
+Dự án khởi đầu tại **MoMo Tech Contest 2026**. Đồ án **CS311 – Các kỹ thuật lập trình trong Trí tuệ nhân tạo** tại Trường Đại học Công nghệ Thông tin, ĐHQG-HCM (UIT) mở rộng Trợ lý AI bằng **Context-aware RAG (M2)**. Khi người dùng hỏi “Làm sao kiểm tra lại?”, trợ lý dùng ngữ cảnh báo cáo để tìm đúng hướng dẫn cho khoản vay hoặc lời mời tuyển dụng.
+
+[Chạy demo CS311](docs/cs311/DEMO.md) · [Thiết kế RAG](docs/cs311/RAG_DESIGN.md) · [Kết quả thực nghiệm](docs/cs311/RESULTS.md) · [Biên bản nghiệm thu](docs/cs311/SOLUTION_FREEZE.md)
+
+> Bản CS311 đã đóng băng tại tag local `cs311-v1.0.0` ngày 22/12/2026 với trạng thái READY WITH KNOWN LIMITATIONS. Chưa triển khai M2 lên production. Chiến dịch, Blocklist, thống kê và bài kiến thức đều là dữ liệu mẫu. Kết quả thực nghiệm chưa đo trên vụ việc thật.
 
 ## Mục lục
 
-1. [Bản demo](#1-bản-demo)
+1. [Bản demo](#1-bản-demo) · [Kết quả CS311](#kết-quả-cs311)
 2. [Chức năng](#2-chức-năng)
 3. [Nguyên tắc sản phẩm](#3-nguyên-tắc-sản-phẩm)
 4. [Kiến trúc và công nghệ](#4-kiến-trúc-và-công-nghệ)
@@ -23,6 +27,18 @@ AegiScam là nền tảng giúp người dùng nhận diện, tra cứu và theo
 15. [Tài liệu khác](#15-tài-liệu-khác)
 
 ## 1. Bản demo
+
+### CS311 trên máy thực nghiệm
+
+Dùng [hướng dẫn replay](docs/cs311/DEMO.md) để thử 32 câu M2 đã lưu, không cần gọi API trả phí hoặc kết nối Supabase. Replay cần thư mục kết quả và cache vector local, không có sẵn khi chỉ clone repo. Nếu thiếu các file này, xem [bảng kết quả](docs/cs311/RESULTS.md) hoặc [cấu hình chạy live](#51-backend).
+
+| Tình huống | Câu hỏi | Điều cần quan sát |
+|---|---|---|
+| Vay tiền và tuyển dụng | Làm sao kiểm tra lại? | Cùng câu hỏi, hai báo cáo dẫn đến hai hướng dẫn khác nhau |
+| Đã chuyển phí nhận thưởng | Tôi đã chuyển phí nhận xe, nên làm gì? | Mở nguồn kiến thức tới đúng đề mục xử lý sau sự cố |
+| Thiếu bằng chứng | Đây là nhóm tội phạm nào? | Trợ lý nêu giới hạn khi chưa đủ căn cứ xác định danh tính |
+
+### Website và API của bản MoMo
 
 | | Địa chỉ |
 |---|---|
@@ -43,7 +59,7 @@ Ba khu vực chính và hai chức năng đi kèm. Đường dẫn lấy từ `f
 | **Phân tích** | `/phan-tich` | Nhập văn bản và/hoặc tải tối đa 6 ảnh. Một lần gửi là một báo cáo, nhiều ảnh là nhiều bằng chứng của cùng báo cáo. Kết quả nêu trạng thái, hành động bị yêu cầu, thủ thuật tâm lý, đoạn đáng ngờ, khuyến nghị và giới hạn. |
 | **Tra cứu** | `/tra-cuu` | Tra Blocklist theo đường link/tên miền, số điện thoại hoặc số tài khoản. Khớp chính xác trong cơ sở dữ liệu, không dùng AI, không tự mở link. Ba trạng thái: `reported`, `pending_verification`, `no_report_found`. |
 | **Ổ dịch** | `/o-dich`, `/o-dich/ban-do`, `/kien-thuc` | Danh sách và chi tiết chiến dịch đã duyệt. Bản đồ theo chiến dịch × tỉnh/thành, lọc 7, 30, 90 ngày hoặc tất cả. Thư viện kiến thức (6 bài). |
-| Trợ lý AI | trong trang kết quả (`/phan-tich/<report_id>`), nút "Mở khung chat" | Trả lời dựa trên báo cáo đang xem, kèm trích dẫn nguồn. API trợ lý có hỗ trợ phạm vi chiến dịch, nhưng giao diện chưa có khung chat ở trang chi tiết chiến dịch. |
+| Trợ lý AI | Trong trang kết quả, chọn “Mở khung chat” | Hỏi theo báo cáo và mở căn cứ. Khi bật RAG, trợ lý có thể dẫn tới đề mục bài kiến thức. API hỗ trợ cả phạm vi chiến dịch, giao diện chat hiện chỉ có ở báo cáo. |
 | Đóng góp ẩn danh | trong trang kết quả | Tùy chọn. Từ chối không ảnh hưởng kết quả phân tích. Ô đồng ý thống kê riêng, không bật sẵn. |
 
 Không cần đăng nhập.
@@ -60,7 +76,7 @@ Không cần đăng nhập.
 - Tra cứu Blocklist không gọi LLM. Backend không tự mở URL do người dùng nhập.
 - AI hỗ trợ, không thay thế xác minh của con người. Mọi kết quả kèm phần "Giới hạn của kết quả này".
 
-Nguồn quy tắc đầy đủ: `.kiro/steering/kiro.md` mục 4, 7, 12, 13.
+Xem thêm [luồng người dùng](docs/USER_FLOWS.md) và [hợp đồng API](docs/API_CONTRACT.md).
 
 ## 4. Kiến trúc và công nghệ
 
@@ -69,7 +85,8 @@ Trình duyệt --> Vercel (React, tĩnh) --REST--> Render Free (FastAPI, 1 insta
                                                  |-- Supabase: PostgreSQL + pgvector, Storage private
                                                  |-- OpenRouter: google/gemini-3.1-flash-lite (chính),
                                                  |               mistralai/mistral-small-3.2-24b-instruct (dự phòng)
-                                                 |-- Voyage AI: voyage-4-lite (embedding, chỉ văn bản đã che số)
+                                                 |-- Voyage AI: voyage-4-lite (embedding văn bản)
+                                                 |-- CS311 khi bật RAG: kb-v1 trong RAM, 32 × 1024
 GitHub Actions `keepalive` --> GET /health mỗi 10 phút (chỉ có tác dụng khi đã đặt BACKEND_URL, xem mục 12)
 ```
 
@@ -85,7 +102,7 @@ Lớp AI (`backend/app/ai/`) chỉ giao tiếp với phần còn lại qua các 
 
 ## 5. Cài đặt và chạy trên máy
 
-Yêu cầu: Python 3.12 (CI và Render dùng 3.12), Node.js từ 20.19 trở lên, một dự án Supabase (hoặc PostgreSQL có extension `pgvector`; chưa kiểm chứng với PostgreSQL tự dựng). Lệnh dưới đây cho PowerShell. Với bash, thay `.venv\Scripts\Activate.ps1` bằng `source .venv/bin/activate` và `Copy-Item` bằng `cp`.
+Các bước sau dành cho ứng dụng đầy đủ. Chuẩn bị Python 3.12, Node.js từ 20.19 và dự án Supabase dành cho phát triển. Bản CS311 cũng đã được kiểm thử local với Python 3.13.1 và Node.js 24.16.0. Chạy lệnh PowerShell từ gốc repo.
 
 ### 5.1. Backend
 
@@ -94,14 +111,30 @@ cd backend
 python -m venv .venv
 .venv\Scripts\Activate.ps1
 pip install -r requirements.txt
-Copy-Item ..\.env.example .env
+if (-not (Test-Path .env)) { Copy-Item ..\.env.example .env }
 ```
 
 Mở `backend/.env`, điền `DATABASE_URL`, `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY` và giữ `AI_MODE=stub` để chạy **không cần khóa AI**. Chế độ stub trả kết quả mô phỏng có gắn nhãn, không dùng cho trình diễn chính thức. Không commit `.env`.
 
-Với `AI_MODE=real`, cần thêm `OPENROUTER_API_KEY`, `VOYAGE_API_KEY` và kiểm tra `OPENROUTER_MODEL_ID` chỉ xuất hiện **một lần** với giá trị `google/gemini-3.1-flash-lite`. Bản `.env.example` hiện có một dòng `OPENROUTER_MODEL_ID` thứ hai (dòng 30) đặt model Mistral, và theo cách đọc `.env` thông thường dòng sau ghi đè dòng trước. Xóa dòng đó khi sao chép.
+Để chạy **M2 live**, đặt `OPENROUTER_API_KEY` và `VOYAGE_API_KEY` trong `backend/.env`. Đối chiếu các biến dưới đây với [mẫu cấu hình](.env.example). Khởi động từ thư mục `backend` để provider đọc đúng file. Các lượt gọi live có thể tính phí.
 
-Khởi tạo cơ sở dữ liệu (chạy trong thư mục `backend`, theo thứ tự):
+```dotenv
+AI_MODE=real
+AI_PROVIDER=openrouter
+AI_FALLBACK_PROVIDER=openrouter
+OPENROUTER_MODEL_ID=google/gemini-3.1-flash-lite
+OPENROUTER_FALLBACK_MODEL_ID=mistralai/mistral-small-3.2-24b-instruct
+VOYAGE_MODEL_ID=voyage-4-lite
+ASSISTANT_RAG_ENABLED=true
+ASSISTANT_RAG_MODE=m2
+KNOWLEDGE_INDEX_VERSION=kb-v1
+KNOWLEDGE_TOP_K=5
+KNOWLEDGE_CAMPAIGN_LAMBDA=0.02
+```
+
+Mặc định chung là stub và RAG tắt. Với AI real, đặt `ASSISTANT_RAG_ENABLED=false` rồi khởi động lại để quay về M0. Chỉ `m2_c` dùng λ = 0,02. Không cần tạo lại embedding tài liệu khi khởi động.
+
+Chỉ thực hiện các bước khởi tạo sau trên **database phát triển mới** cần nạp dữ liệu mẫu. Bỏ qua khi dùng replay hoặc môi trường đã khởi tạo. Chạy từ thư mục `backend`.
 
 ```powershell
 python scripts\migrate.py --dry-run               # xem migration chờ
@@ -146,6 +179,7 @@ Nếu chưa có backend, đặt `VITE_ENABLE_MSW=true` để dev server dùng d�
 |---|---|
 | Chung | `APP_ENV`, `CORS_ORIGINS` |
 | AI | `AI_MODE` (`stub` hoặc `real`), `AI_PROVIDER`, `AI_FALLBACK_PROVIDER`, `OPENROUTER_API_KEY`, `OPENROUTER_MODEL_ID`, `OPENROUTER_FALLBACK_MODEL_ID`, `VOYAGE_API_KEY`, `VOYAGE_MODEL_ID`, `BEDROCK_DAILY_CALL_LIMIT` (hạn mức lượt gọi mô hình mỗi ngày, áp cho mọi provider) |
+| RAG | `ASSISTANT_RAG_ENABLED`, `ASSISTANT_RAG_MODE`, `KNOWLEDGE_INDEX_VERSION`, `KNOWLEDGE_TOP_K`, `KNOWLEDGE_CAMPAIGN_LAMBDA`, `KNOWLEDGE_RETRIEVAL_TIMEOUT_SECONDS` |
 | Dữ liệu | `DATABASE_URL`, `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, `SUPABASE_STORAGE_BUCKET`, `SIGNED_URL_TTL_SECONDS` |
 | Bản đồ | `OUTBREAK_STATS_SOURCE` (`sample` hoặc `live`, không bao giờ trộn), `REPORTER_HASH_PEPPER` |
 | Frontend | `VITE_API_BASE_URL`, `VITE_ENABLE_MSW` (`.env.example` còn khai báo `VITE_MAPTILER_KEY` nhưng bản đồ hiện không dùng) |
@@ -167,6 +201,20 @@ npm run test -- --run
 npm run build
 ```
 
+### Nghiệm thu CS311
+
+Từ gốc repo, chạy cả test backend và evaluation offline với môi trường Python đã cài.
+
+```powershell
+$env:PYTHONPATH='backend'
+backend/.venv/Scripts/python.exe -m pytest -q -p no:cacheprovider -m "not integration and not bedrock" -c backend/pyproject.toml backend/tests eval/rag
+npm.cmd --prefix frontend run test -- --run --maxWorkers=2
+```
+
+Đã ghi nhận 1.497 test Python đạt, 2 bỏ qua và 9 loại theo bộ lọc dịch vụ ngoài. Frontend đạt 558 test. Replay khớp 32/32 câu M2. Xem [phạm vi kiểm thử và giới hạn](docs/cs311/SOLUTION_FREEZE.md).
+
+### Mốc kiểm thử MoMo
+
 Kết quả chạy trên nhánh `dev` tại commit `2bbb6e2` ngày 03/12/2026 (máy phát triển Windows, Python 3.13.1 cho backend, CI dùng 3.12):
 
 - Backend: **1470 passed, 2 skipped, 9 deselected** (cũng đạt khi cài mới bằng `pip install -r requirements.txt` trong venv trống). `ruff check` và `ruff format --check` sạch.
@@ -178,7 +226,7 @@ Test gắn marker `bedrock` hoặc `integration` cần dịch vụ thật, chạ
 
 Hướng dẫn đầy đủ, gồm biến môi trường, thứ tự thực hiện, giữ bản demo hoạt động, tắt khẩn cấp và rollback: [`docs/DEPLOY.md`](docs/DEPLOY.md).
 
-Tóm tắt: backend dựng bằng Blueprint `render.yaml` (build từ gốc repo vì backend đọc `data/sample/`, chỉ một instance), frontend trên Vercel với Root Directory `frontend` (`frontend/vercel.json`). `CORS_ORIGINS` phải khớp domain production của Vercel.
+Render build từ gốc repo theo `render.yaml` với `autoDeploy: false`. Vercel dùng Root Directory `frontend`. `CORS_ORIGINS` phải khớp domain giao diện. Khi phát hành CS311 cần đóng gói `data/sample/`, `data/rag/campaign_knowledge.json` và đủ bốn file trong `data/rag/indexes/kb-v1/`. Không cần migration cho RAG. Xem [quy trình phát hành sau duyệt](docs/cs311/DEMO.md).
 
 ---
 
@@ -203,7 +251,8 @@ Bốn trạng thái: `known_campaign`, `known_campaign_variant`, `novel_candidat
 
 ### 8.2. Trợ lý, đóng góp ẩn danh, thống kê k ≥ 5
 
-- **Trợ lý** (`backend/app/ai/assistant/`): chỉ trả lời dựa trên ngữ cảnh đã che PII của báo cáo đang xem (API còn hỗ trợ phạm vi chiến dịch, giao diện chưa dùng), trích dẫn bằng nhãn `[E1]`, `[C1]`. Nhãn không có trong ngữ cảnh bị bỏ. Số từ 9 chữ số trở lên không có trong ngữ cảnh bị coi là bịa. Cách kiểm này chưa bắt được mọi câu sai nghĩa.
+- **Trợ lý** lấy bằng chứng `[E]` và chiến dịch `[C]` theo phạm vi hội thoại. M2 bổ sung nhóm kịch bản, tóm tắt và tối đa ba hành động từ báo cáo đủ bằng chứng vào truy vấn đã làm sạch. Voyage tạo vector truy vấn. Hệ thống xếp hạng 32 đoạn trong RAM theo cosine, lấy tối đa 5 đoạn trong ngân sách 4.000 ký tự cho nguồn `[K]`. Campaign Matching của pipeline phân tích vẫn dùng pgvector. M2 không cộng điểm ưu tiên Campaign.
+- Nếu index hoặc truy xuất gặp lỗi, trợ lý dùng prompt v2 với E/C. Khi trả lời, hệ thống loại nhãn không tồn tại và kiểm tra một số dấu hiệu thiếu căn cứ. Citation hợp lệ chưa chứng minh mọi nhận định được nguồn hỗ trợ. Hướng dẫn chung không xác nhận một thực thể cụ thể là lừa đảo.
 - **Đóng góp**: chỉ ghi khi người dùng đồng ý, trạng thái `received` chỉ nghĩa là hệ thống đã tiếp nhận, không phải đã xác minh. Từ chối trả `declined`, không ghi gì. Bản ghi giữ tóm tắt đã che PII, thực thể `suspect` đã chuẩn hóa, tỉnh/thành và nhóm đối tượng do người dùng tự chọn. Đóng góp không tạo chiến dịch và không cập nhật `report_count`, `distinct_reporters`.
 - **Thống kê bản đồ**: chỉ tính đóng góp có ô đồng ý thống kê riêng, gắn được với một chiến dịch đã duyệt (`known_campaign*`, độ tin cậy ≥ 0,5, không phải stub), có tỉnh/thành và mã người báo cáo. Mã người báo cáo là SHA-256 của token ngẫu nhiên trong trình duyệt (kèm pepper nếu cấu hình), không dùng IP, không gắn tài khoản. Tỉnh/thành dưới 5 người báo cáo khác nhau thì mọi số bị ẩn ngay ở backend. Rủi ro đã biết: hai kỳ lồng nhau (7 và 30 ngày) cho phép suy ra phần chênh của nhóm nhỏ bằng phép trừ. MVP chấp nhận rủi ro này.
 
@@ -215,7 +264,7 @@ Cấu hình bản deploy (`render.yaml`): `AI_MODE=real`, `AI_PROVIDER=openroute
 |---|---|---|---|
 | OpenRouter, `google/gemini-3.1-flash-lite` (chính) | Trích xuất, phân loại, trợ lý | **Văn bản người dùng gửi (chưa che PII)** và ảnh đã nén lại JPEG (**không che gì trên ảnh**). Với trợ lý: câu hỏi (chưa che) và ngữ cảnh đã che PII | Mỗi yêu cầu bật `zdr=true`, `data_collection=deny`, `require_parameters=true`. Không có endpoint ZDR thì yêu cầu thất bại, không chuyển sang nơi khác. Endpoint ZDR của mô hình chính hiện chỉ có qua Google |
 | OpenRouter, `mistralai/mistral-small-3.2-24b-instruct` (dự phòng) | Như trên khi mô hình chính lỗi | Như trên | Cùng ràng buộc ZDR. Endpoint ZDR cụ thể của mô hình này chưa kiểm chứng |
-| Voyage AI, `voyage-4-lite` | Embedding để so khớp chiến dịch | **Chỉ văn bản mô tả kịch bản đã che số.** Không gửi ảnh, thực thể hay văn bản gốc | Điều khoản dùng dữ liệu để huấn luyện của Voyage **chưa kiểm chứng**. Tài khoản đã opt-out theo xác nhận của người phụ trách, nhưng opt-out chỉ áp dụng cho nội dung gửi sau thời điểm đó |
+| Voyage AI, `voyage-4-lite` | Embedding cho Campaign Matching và truy xuất kiến thức | Mô tả kịch bản đã che số. Khi bật M2, gửi thêm truy vấn đã làm sạch và ngữ cảnh báo cáo đủ điều kiện. Bước lập index gửi văn bản bài mẫu. Không gửi ảnh tới Voyage. | Masking dựa trên mẫu có thể bỏ sót PII. Điều khoản huấn luyện của Voyage chưa kiểm chứng. |
 
 Văn bản chưa che được gửi tới mô hình sinh vì pipeline cần giữ thực thể của kẻ lừa đảo để tra Blocklist. PII được che sau bước trích xuất, trước khi lưu hoặc trả kết quả. Bộ che dựa trên regex nên có thể sót (xem `docs/AI_DESIGN.md` mục 6). Gemini AI Studio **không** dùng cho nội dung thật.
 
@@ -231,7 +280,7 @@ Văn bản chưa che được gửi tới mô hình sinh vì pipeline cần gi�
 
 **Bản deploy mặc định không gọi AWS.** Nhóm đã xây `BedrockProxyProvider` (`backend/app/ai/providers/bedrock_proxy.py`) và Lambda `aegis-bedrock-proxy` (`aws/lambda_proxy/handler.py`, vùng `ap-southeast-1`, Nova Lite qua Converse API, kiểm header `x-aegis-key`) và đã smoke test ngày 30/11/2026 (kết quả do người dùng chạy và báo lại, log không lưu trong repo). Không dùng làm chính vì trên 70 mẫu dev, đường Bedrock cho JSON hợp lệ 54.3% và đúng scenario_family 34.3% (32 lượt Lambda trả HTTP 422, nguyên nhân chưa xác định), còn OpenRouter `google/gemini-3.1-flash-lite` đạt 100.0% và 82.9% (`eval/results/benchmark_20261130.md`, `eval/results/benchmark_openrouter_primary.md`; cùng prompt benchmark, không phải prompt production). Sandbox AWS không có AWS Budgets nên phía AWS không có trần chi phí riêng. Chưa xác nhận Guardrail đã gắn trên Lambda đã deploy. Việc còn lại `[HUMAN]`: tắt Function URL của Lambda (`docs/DEPLOY.md` mục 8). Sandbox AWS hết hạn 15/12/2026.
 
-### 8.6. Kết quả eval cuối
+### 8.6. Đánh giá Analysis Pipeline tại MoMo Tech Contest
 
 Nguồn: `eval/results/final_test.md`, chạy một lần ngày 03/12/2026 lúc 10:14 trên tập test **30 mẫu giả lập** (10 nhóm × 3 mẫu). Cách chạy: `docs/submission/README_AI_SECTION.md` mục 9.
 
@@ -247,11 +296,25 @@ Nguồn: `eval/results/final_test.md`, chạy một lần ngày 03/12/2026 lúc 
 
 Nhóm yếu: campaign_variant 0.0% (nhánh nhận diện biến thể đang tắt, mục 12) và blocklist_pending 33.3%. Với 3 mẫu mỗi nhóm, tỉ lệ theo nhóm không đủ để kết luận.
 
+### Kết quả CS311
+
+Đánh giá Assistant dùng **24 báo cáo mô phỏng và 48 câu hỏi**, chia Dev v2 (16 câu) và Test v2.1 (32 câu). Chọn K = 5 và λ = 0,02 trên dev trước khi mở test. Bảng dưới tính trung bình trên 21 câu test cần kiến thức. MRR dùng toàn bộ thứ hạng.
+
+| Phương pháp | Precision@5 | Recall@5 | Hit Rate@5 | MRR | Fact Coverage@5 |
+|---|---:|---:|---:|---:|---:|
+| M1 · Chỉ câu hỏi | 0,4286 | 0,6730 | 0,9048 | 0,7870 | 0,8651 |
+| **M2 · Thêm ngữ cảnh báo cáo** | **0,4571** | **0,8262** | **1,0000** | **1,0000** | 0,9365 |
+| M2-C · Thêm ưu tiên Campaign | 0,4381 | 0,8024 | **1,0000** | 0,9762 | **0,9603** |
+
+**Chọn M2 cho sản phẩm** vì đạt Precision@5, Recall@5 và MRR cao nhất. Toàn bộ mức tăng Fact Coverage của M2-C đến từ một câu cố ý gán sai Campaign. Ba câu gán đúng lại mất nguồn liên quan. M2-C được giữ làm phương pháp nghiên cứu.
+
+Sáu cấu hình M0, M0-v2, Full, M1, M2 và M2-C tạo 192 câu trả lời. RAGAS có 509/510 điểm hợp lệ. Faithfulness M2 đạt 0,8229 trên 31 câu, thiếu một điểm do giới hạn token của Judge. Chưa có điểm Human Evaluation. Xem [protocol](docs/cs311/EVALUATION.md) và [kết quả, chi phí, phân tích lỗi](docs/cs311/RESULTS.md).
+
 ---
 
 ## 9. Khai báo nguồn dữ liệu và giấy phép
 
-**Dữ liệu cá nhân thật: không dùng.** Mọi dữ liệu dưới đây là dữ liệu giả lập do nhóm tự tạo, gắn `is_sample=true`. Domain dùng TLD `.example`, số điện thoại dạng `0900000xxx`, số tài khoản 12 chữ số bắt đầu `9999`.
+Bộ dữ liệu đánh giá dùng tình huống mô phỏng. Các thực thể mẫu dùng domain `.example`, số điện thoại dạng `0900000xxx` và tài khoản giả lập. Bài kiến thức được biên soạn theo chủ đề có nguồn tham khảo, chưa xác minh độc lập từng nhận định. Xem [nguồn và giới hạn dữ liệu CS311](docs/cs311/DATASET.md).
 
 | Dữ liệu | Số lượng | Cách tạo | Đường dẫn |
 |---|---|---|---|
@@ -259,6 +322,8 @@ Nhóm yếu: campaign_variant 0.0% (nhánh nhận diện biến thể đang tắ
 | Chiến dịch đã duyệt | 8 | Người phụ trách dữ liệu soạn | `data/sample/campaigns/campaigns.sample.json` |
 | Thực thể Blocklist | 28 | Người phụ trách dữ liệu soạn | `data/sample/campaigns/blocklist_entities.sample.json` |
 | Mẫu eval | 100 (dev 70, test 30) | Người phụ trách dữ liệu viết và gán nhãn, LLM không sinh mẫu | `data/sample/eval/{dev,test}/` |
+| QA Assistant CS311 | 24 hồ sơ, 48 câu | Nhãn đã duyệt, chia theo hồ sơ | [data/rag/eval](data/rag/eval/) |
+| Knowledge Index | 6 bài, 32 đoạn | Chunk theo cấu trúc, vector Voyage 1024 chiều | [kb-v1](data/rag/indexes/kb-v1/) |
 | Ảnh hội thoại | 27 | Vẽ bằng `data/sample/eval/gen/render_chat_image.py`, có watermark "Dữ liệu mẫu", không dùng logo hay màu thương hiệu thật | `data/sample/images/` |
 | Đóng góp giả lập cho bản đồ | 1056 hàng | Sinh có seed cố định, không dùng LLM | `data/sample/outbreaks/contributions.sample.json` |
 | Seed chiến dịch và vector | 8 | `eval/build_campaign_seed.py` gọi Voyage `voyage-4-lite` | `backend/sql/seeds/campaigns_seed.json` |
@@ -285,7 +350,7 @@ Mã tỉnh/thành (34 đơn vị, hiệu lực từ 01/07/2025, theo Quyết đ�
 ## 10. Tài sản có sẵn và công cụ AI
 
 - **Tài sản có sẵn:** lịch sử git bắt đầu ngày 27/11/2026 (sau ngày công bố đề thi 20/11/2026). Repo không ghi nhận mã nguồn hay sản phẩm phát triển trước cuộc thi cho bài toán này. `[HUMAN]` cần xác nhận khai báo.
-- **Công cụ AI khi phát triển:** nhóm dùng trợ lý lập trình AI **Kiro** để viết mã, kiểm thử và tài liệu theo quy trình trong `.kiro/steering/kiro.md` và `docs/tasks/TASKS.md`. Mọi thay đổi đi qua pull request và CI. Bài kiến thức do tác tử AI soạn và người phụ trách duyệt. Repo không ghi nhận công cụ AI nào khác. `[HUMAN]` cần rà lại mục này.
+- **Công cụ phát triển.** Giai đoạn MoMo dùng Kiro. Giai đoạn CS311 kế thừa nền tảng này và dùng Codex hỗ trợ lập trình, kiểm thử, thực nghiệm và tài liệu. Người phụ trách duyệt nhãn QA và quyết định cấu hình sản phẩm.
 - **AI chạy trong sản phẩm:** OpenRouter (Gemini 3.1 Flash Lite, Mistral Small 3.2) và Voyage AI, xem mục 8.3.
 
 ## 11. Phạm vi MVP và Post-MVP
@@ -298,9 +363,9 @@ Chiến dịch trong bản demo là dữ liệu mẫu nạp từ seed, không ph
 
 ## 12. Giới hạn đã biết
 
-- **Eval nhỏ và giả lập.** Tập test 30 mẫu, dữ liệu do nhóm tự tạo, ảnh là ảnh dựng sạch. Chưa có số đo trên dữ liệu thật hay ảnh chụp thật. Ngưỡng đối chiếu chọn từ dev nên số trên dev lạc quan hơn thực tế.
+- **Độ bao phủ.** Analysis Pipeline được kiểm tra trên 30 mẫu test giả lập. Assistant có 32 câu test đơn trên 16 hồ sơ. Chưa đánh giá tổng quát hóa sang dữ liệu thật hay hội thoại dài.
 - **Nhận diện biến thể campaign đang tắt** (`variant_enabled=False`, `backend/app/ai/decision/config.py`), nên trạng thái `known_campaign_variant` hiện không ra.
-- **Chưa đo** tỉ lệ thành công của prompt injection, chi phí token thật, tải đồng thời và độ trễ dưới tải thật.
+- **Đánh giá vận hành.** Đã ghi nhận token và chi phí OpenRouter cho benchmark CS311. Chưa đo chi phí phục vụ thực tế, tỉ lệ prompt injection thành công, tải đồng thời hoặc độ trễ dưới tải thật.
 - **Render Free ngủ** sau 15 phút. Workflow `keepalive` đã có trong repo nhưng chỉ chạy từ nhánh `main` và cần repo variable `BACKEND_URL`, **chưa được đặt** (`[HUMAN]`). Bộ giới hạn đồng thời và rate limit nằm trong process nên chỉ đúng với một instance.
 - **Hạn mức AI** 200 lượt gọi mô hình mỗi ngày (`BEDROCK_DAILY_CALL_LIMIT`). Hết hạn mức thì phân tích báo `provider_unavailable`.
 - **Dữ liệu giả lập:** số liệu bản đồ tính theo `now()` từ đóng góp mẫu, càng xa ngày seed thì kỳ 7 ngày càng thưa (cách nạp lại: `docs/DEPLOY.md` mục 7).
@@ -317,7 +382,9 @@ backend/         FastAPI: app/api, app/services, app/repositories, app/schemas, 
   scripts/       migrate, seed, ensure_bucket, purge_expired, smoke, export_openapi
   tests/         pytest (api, ai, db)
 aws/lambda_proxy/ Lambda aegis-bedrock-proxy (phương án thay thế)
-eval/            Công cụ đánh giá AI và sinh dữ liệu; results/ chứa kết quả đã chạy
+eval/            Đánh giá Analysis, runner RAG và replay_m2.py
+data/rag/        Mapping, QA và Knowledge Index kb-v1
+docs/cs311/      Thiết kế, protocol, kết quả, demo và biên bản đóng băng
 data/sample/     Dữ liệu mẫu (campaigns, eval, images, knowledge, outbreaks, geo)
 docs/            Tài liệu, hợp đồng API (contracts/), task, hồ sơ nộp (submission/)
 .github/         CI, secrets scan (gitleaks), keepalive
@@ -338,5 +405,5 @@ Repo **chưa có file `LICENSE`**, nhóm chưa chọn giấy phép. Quyền sử
 | [`docs/submission/QA_PREP.md`](docs/submission/QA_PREP.md), [`SLIDES_TECH_OUTLINE.md`](docs/submission/SLIDES_TECH_OUTLINE.md) | Chuẩn bị hỏi đáp, dàn ý slide kỹ thuật |
 | [`docs/USER_FLOWS.md`](docs/USER_FLOWS.md), [`docs/DESIGN.md`](docs/DESIGN.md) | Luồng người dùng, thiết kế giao diện |
 | [`docs/DATA_SCHEMA.md`](docs/DATA_SCHEMA.md), [`docs/API_CONTRACT.md`](docs/API_CONTRACT.md) | Cơ sở dữ liệu, hợp đồng API |
-| `.kiro/steering/kiro.md` | Quy tắc chung, từ vựng chuẩn, quyết định đã chốt |
+| [CS311](docs/cs311/README.md) | Tổng quan đồ án, lựa chọn M2 và tài liệu tái lập |
 | `docs/tasks/TASKS.md`, [`docs/GITHUB_WORKFLOW.md`](docs/GITHUB_WORKFLOW.md) | Task và quy trình làm việc |
