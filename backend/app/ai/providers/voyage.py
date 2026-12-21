@@ -58,8 +58,22 @@ class VoyageEmbedder:
             vectors.extend(await self._embed_batch(batch))
         return vectors
 
-    async def _embed_batch(self, batch: list[str]) -> list[list[float]]:
+    async def embed_retrieval(self, texts: list[str], input_type: str) -> list[list[float]]:
+        if input_type not in ("query", "document"):
+            raise ValueError("invalid input_type")
+        if not self._api_key:
+            raise ProviderConfigError("Thiếu VOYAGE_API_KEY")
+        result = []
+        for start in range(0, len(texts), 64):
+            result.extend(await self._embed_batch(texts[start : start + 64], input_type))
+        return result
+
+    async def _embed_batch(
+        self, batch: list[str], input_type: str | None = None
+    ) -> list[list[float]]:
         body = {"input": batch, "model": self.embedding_model}
+        if input_type:
+            body.update(input_type=input_type, truncation=False)
         headers = {"Authorization": f"Bearer {self._api_key}"}
 
         async def attempt() -> list[list[float]]:

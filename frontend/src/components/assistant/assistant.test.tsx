@@ -57,7 +57,7 @@ describe("Trợ lý hỏi đáp: mở và đóng", () => {
     expect(log()).toHaveAttribute("aria-live", "polite");
     expect(screen.getByText("Cuộc trò chuyện chỉ hiển thị trong lần xem này.")).toBeInTheDocument();
     expect(
-      screen.getByText("Trợ lý chỉ dựa trên kết quả phân tích của báo cáo này và không thay thế việc xác minh của bạn."),
+      screen.getByText("Bài kiến thức chỉ hướng dẫn chung. Hãy xác minh riêng thông tin trong báo cáo."),
     ).toBeInTheDocument();
 
     await u.click(screen.getByRole("button", { name: "Đóng khung chat" }));
@@ -142,12 +142,77 @@ describe("Trợ lý hỏi đáp: gửi tin và trích dẫn", () => {
     expect(document.activeElement?.id).toBe("ket-qua-tom-tat");
   });
 
-  it("trích dẫn knowledge hiển thị chữ kèm snippet và không có liên kết", async () => {
+  it("mở đúng mục bài viết và bỏ nhãn ghép", async () => {
+    server.use(
+      http.post("*/api/assistant/chat", () =>
+        HttpResponse.json({
+          session_id: "s1",
+          reply: "Cẩn trọng [E1, K2].",
+          citations: [{ kind: "knowledge", ref: "phishing#muc-cach-xac-minh", snippet: "Kiểm tra nguồn" }],
+          is_grounded: true,
+        }),
+      ),
+    );
+    const { u } = await openAssistant();
+    await ask(u, "Cách xác minh?");
+    const item = await within(log()).findByText("Kiểm tra nguồn");
+    expect(item.closest("a")).toHaveAttribute("href", "/kien-thuc/phishing#muc-cach-xac-minh");
+    expect(within(log()).getByText("Cẩn trọng.")).toBeInTheDocument();
+  });
+
+  it("giữ một nguồn K trong ba nguồn đầu và mở đủ E/C/K đúng thứ tự", async () => {
+    const citations = [
+      { kind: "evidence_span", ref: "e1", snippet: "Bằng chứng đầu" },
+      { kind: "campaign", ref: "c1", snippet: "Chiến dịch mẫu" },
+      { kind: "evidence_span", ref: "e2", snippet: "Bằng chứng sau" },
+      ...["Hỗ trợ kỹ thuật và định danh", "Cảnh báo và đe dọa pháp lý"].map((detail) => ({
+        kind: "knowledge",
+        ref: "mao-danh-ngan-hang-co-quan#muc-kich-ban-thuong-gap",
+        snippet: "Mạo danh ngân hàng — Kịch bản thường gặp\n" + detail,
+      })),
+    ];
+    server.use(
+      http.post("*/api/assistant/chat", () =>
+        HttpResponse.json({ session_id: "s1", reply: "Kiểm tra [E1, C1, K1].", citations, is_grounded: true }),
+      ),
+    );
+    const { u } = await openAssistant();
+    await ask(u, "Dấu hiệu?");
+    const view = within(log());
+    await view.findByText("Mạo danh ngân hàng — Kịch bản thường gặp");
+    expect(view.getByText("Hỗ trợ kỹ thuật và định danh")).toBeInTheDocument();
+    expect(view.queryByText("Bằng chứng sau")).toBeNull();
+    await u.click(view.getByRole("button", { name: "Xem thêm 2 căn cứ" }));
+    expect(view.getByText("Bằng chứng sau")).toBeInTheDocument();
+    expect(view.getByText("Cảnh báo và đe dọa pháp lý")).toBeInTheDocument();
+    expect(view.getAllByRole("link", { name: /Mạo danh ngân hàng/ })).toHaveLength(2);
+  });
+
+  it("trích dẫn knowledge cũ thiếu anchor vẫn hiển thị chữ", async () => {
     const { u } = await openAssistant();
     await ask(u, "Cho tôi knowledge");
     const snippet = await within(log()).findByText(/Dấu hiệu nhận biết tuyển dụng giả/);
     expect(snippet.closest("a")).toBeNull();
     expect(within(log()).getByText("Bài kiến thức")).toBeInTheDocument();
+  });
+
+  it("định dạng Markdown nhưng không mở liên kết hoặc ảnh do model tạo", async () => {
+    server.use(
+      http.post("*/api/assistant/chat", () =>
+        HttpResponse.json({
+          session_id: "s1",
+          reply: "**Dừng lại** [K1]\n\n1. [Kiểm tra](https://example.org)\n2. ![Ảnh](https://example.org/a)",
+          citations: [],
+          is_grounded: true,
+        }),
+      ),
+    );
+    const { u } = await openAssistant();
+    await ask(u, "hello");
+    expect((await within(log()).findByText("Dừng lại")).tagName).toBe("STRONG");
+    expect(log().querySelectorAll("ol > li")).toHaveLength(2);
+    expect(log().querySelector("img, a")).toBeNull();
+    expect(log()).not.toHaveTextContent("[K1]");
   });
 
   it("hiển thị reply dạng chữ, không diễn giải HTML", async () => {

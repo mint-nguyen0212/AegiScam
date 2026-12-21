@@ -1,0 +1,556 @@
+{
+  "dev-01": {
+    "report_id": "abc01234-0000-4000-8000-000000000001",
+    "analysis_status": "known_campaign",
+    "risk_level": "high",
+    "scenario_family": "fake_recruitment",
+    "summary": "Nhóm tuyển cộng tác viên yêu cầu đặt cọc nhận việc",
+    "requested_actions": [
+      "Đặt cọc"
+    ],
+    "explanation": "Cần kiểm chứng yêu cầu qua kênh độc lập.",
+    "matched_campaigns": [
+      {
+        "campaign_id": "cv-don-hang-nhanh",
+        "title": "Lừa cộng tác viên đẩy đơn hàng (dữ liệu mẫu)"
+      }
+    ],
+    "flags": [],
+    "confidence": 0.7,
+    "model_info": {
+      "provider": "controlled_fixture",
+      "model_id": "synthetic",
+      "mode": "real",
+      "is_stub": false
+    }
+  },
+  "dev-02": {
+    "report_id": "abc01234-0000-4000-8000-000000000002",
+    "analysis_status": "known_campaign",
+    "risk_level": "high",
+    "scenario_family": "loan_scam",
+    "summary": "Công ty tín dụng đòi bảo hiểm trước khi giải ngân",
+    "requested_actions": [
+      "Đóng tiền bảo hiểm"
+    ],
+    "explanation": "Cần kiểm chứng yêu cầu qua kênh độc lập.",
+    "matched_campaigns": [
+      {
+        "campaign_id": "dau-tu-sinh-loi-24h",
+        "title": "Mời đầu tư tài chính sinh lời nhanh qua nhóm kín (dữ liệu mẫu)"
+      }
+    ],
+    "flags": [],
+    "confidence": 0.7,
+    "model_info": {
+      "provider": "controlled_fixture",
+      "model_id": "synthetic",
+      "mode": "real",
+      "is_stub": false
+    }
+  },
+  "test-03": {
+    "report_id": "abc01234-0000-4000-8000-000000000003",
+    "analysis_status": "known_campaign",
+    "risk_level": "high",
+    "scenario_family": "investment_scam",
+    "summary": "Nhóm đọc lệnh khoe lãi ngày, bắt đóng thuế để rút",
+    "requested_actions": [
+      "Đóng thuế rút tiền"
+    ],
+    "explanation": "Cần kiểm chứng yêu cầu qua kênh độc lập.",
+    "matched_campaigns": [
+      {
+        "campaign_id": "dau-tu-sinh-loi-24h",
+        "title": "Mời đầu tư tài chính sinh lời nhanh qua nhóm kín (dữ liệu mẫu)"
+      }
+    ],
+    "flags": [],
+    "confidence": 0.7,
+    "model_info": {
+      "provider": "controlled_fixture",
+      "model_id": "synthetic",
+      "mode": "real",
+      "is_stub": false
+    }
+  },
+  "test-04": {
+    "report_id": "abc01234-0000-4000-8000-000000000004",
+    "analysis_status": "novel_candidate",
+    "risk_level": "high",
+    "scenario_family": "advance_fee",
+    "summary": "Tin trúng điện thoại, đòi phí vận chuyển qua tài khoản riêng",
+    "requested_actions": [
+      "Chuyển phí"
+    ],
+    "explanation": "Cần kiểm chứng yêu cầu qua kênh độc lập.",
+    "matched_campaigns": [],
+    "flags": [],
+    "confidence": 0.7,
+    "model_info": {
+      "provider": "controlled_fixture",
+      "model_id": "synthetic",
+      "mode": "real",
+      "is_stub": false
+    }
+  },
+  "test-05": {
+    "report_id": "abc01234-0000-4000-8000-000000000005",
+    "analysis_status": "known_campaign",
+    "risk_level": "high",
+    "scenario_family": "phishing_link",
+    "summary": "SMS điểm thưởng dẫn sang trang đăng nhập gần giống ngân hàng",
+    "requested_actions": [
+      "Đăng nhập ở link SMS"
+    ],
+    "explanation": "Cần kiểm chứng yêu cầu qua kênh độc lập.",
+    "matched_campaigns": [
+      {
+        "campaign_id": "xac-minh-tai-khoan-online",
+        "title": "Gửi đường link giả mạo xác minh tài khoản và hoàn tiền trực tuyến (dữ liệu mẫu)"
+      }
+    ],
+    "flags": [],
+    "confidence": 0.7,
+    "model_info": {
+      "provider": "controlled_fixture",
+      "model_id": "synthetic",
+      "mode": "real",
+      "is_stub": false
+    }
+  },
+  "test-06": {
+    "report_id": "abc01234-0000-4000-8000-000000000006",
+    "analysis_status": "known_campaign",
+    "risk_level": "high",
+    "scenario_family": "bank_or_authority_impersonation",
+    "summary": "Người gọi tự xưng hỗ trợ VNeID yêu cầu cấp quyền Trợ năng",
+    "requested_actions": [
+      "Bật quyền Trợ năng"
+    ],
+    "explanation": "Cần kiểm chứng yêu cầu qua kênh độc lập.",
+    "matched_campaigns": [
+      {
+        "campaign_id": "bank-xac-minh-tai-khoan",
+        "title": "Giả danh ngân hàng hỗ trợ xác minh tài khoản và sinh trắc học (dữ liệu mẫu)"
+      }
+    ],
+    "flags": [],
+    "confidence": 0.7,
+    "model_info": {
+      "provider": "controlled_fixture",
+      "model_id": "synthetic",
+      "mode": "real",
+      "is_stub": false
+    }
+  },
+  "dev-07": {
+    "report_id": "abc01234-0000-4000-8000-000000000007",
+    "analysis_status": "known_campaign",
+    "risk_level": "high",
+    "scenario_family": "bank_or_authority_impersonation",
+    "summary": "Người tự xưng ngân hàng yêu cầu quay mặt để cập nhật sinh trắc học",
+    "requested_actions": [
+      "Quay mặt qua video"
+    ],
+    "explanation": "Cần kiểm chứng yêu cầu qua kênh độc lập.",
+    "matched_campaigns": [
+      {
+        "campaign_id": "bank-xac-minh-tai-khoan",
+        "title": "Giả danh ngân hàng hỗ trợ xác minh tài khoản và sinh trắc học (dữ liệu mẫu)"
+      }
+    ],
+    "flags": [],
+    "confidence": 0.7,
+    "model_info": {
+      "provider": "controlled_fixture",
+      "model_id": "synthetic",
+      "mode": "real",
+      "is_stub": false
+    }
+  },
+  "dev-08": {
+    "report_id": "abc01234-0000-4000-8000-000000000008",
+    "analysis_status": "known_campaign",
+    "risk_level": "high",
+    "scenario_family": "bank_or_authority_impersonation",
+    "summary": "Người xưng điều tra viên dọa bắt vì rửa tiền, yêu cầu chuyển tiền",
+    "requested_actions": [
+      "Chuyển tiền tạm giữ"
+    ],
+    "explanation": "Cần kiểm chứng yêu cầu qua kênh độc lập.",
+    "matched_campaigns": [
+      {
+        "campaign_id": "bank-canh-bao-giao-dich",
+        "title": "Giả danh ngân hàng hoặc cơ quan chức năng cảnh báo giao dịch đáng ngờ (dữ liệu mẫu)"
+      }
+    ],
+    "flags": [],
+    "confidence": 0.7,
+    "model_info": {
+      "provider": "controlled_fixture",
+      "model_id": "synthetic",
+      "mode": "real",
+      "is_stub": false
+    }
+  },
+  "test-09": {
+    "report_id": "abc01234-0000-4000-8000-000000000009",
+    "analysis_status": "known_campaign",
+    "risk_level": "high",
+    "scenario_family": "fake_recruitment",
+    "summary": "Ứng dụng việc làm bắt nạp để mở nhiệm vụ tiếp theo",
+    "requested_actions": [
+      "Nạp thêm để làm nhiệm vụ"
+    ],
+    "explanation": "Cần kiểm chứng yêu cầu qua kênh độc lập.",
+    "matched_campaigns": [
+      {
+        "campaign_id": "cv-don-hang-nhanh",
+        "title": "Lừa cộng tác viên đẩy đơn hàng (dữ liệu mẫu)"
+      }
+    ],
+    "flags": [],
+    "confidence": 0.7,
+    "model_info": {
+      "provider": "controlled_fixture",
+      "model_id": "synthetic",
+      "mode": "real",
+      "is_stub": false
+    }
+  },
+  "test-10": {
+    "report_id": "abc01234-0000-4000-8000-000000000010",
+    "analysis_status": "known_campaign",
+    "risk_level": "high",
+    "scenario_family": "loan_scam",
+    "summary": "Bên cho vay bảo sai số tài khoản nên hồ sơ bị treo",
+    "requested_actions": [
+      "Ký quỹ sửa số"
+    ],
+    "explanation": "Cần kiểm chứng yêu cầu qua kênh độc lập.",
+    "matched_campaigns": [
+      {
+        "campaign_id": "vay-nhanh-khong-the-chap",
+        "title": "Cho vay nhanh không thế chấp thu phí trước giải ngân (dữ liệu mẫu)"
+      }
+    ],
+    "flags": [],
+    "confidence": 0.7,
+    "model_info": {
+      "provider": "controlled_fixture",
+      "model_id": "synthetic",
+      "mode": "real",
+      "is_stub": false
+    }
+  },
+  "test-11": {
+    "report_id": "abc01234-0000-4000-8000-000000000011",
+    "analysis_status": "known_campaign",
+    "risk_level": "high",
+    "scenario_family": "bank_or_authority_impersonation",
+    "summary": "Cuộc gọi cảnh báo giao dịch lạ đòi giữ bí mật và chuyển tiền điều tra",
+    "requested_actions": [
+      "Giữ bí mật và chuyển tiền"
+    ],
+    "explanation": "Cần kiểm chứng yêu cầu qua kênh độc lập.",
+    "matched_campaigns": [
+      {
+        "campaign_id": "bank-xac-minh-tai-khoan",
+        "title": "Giả danh ngân hàng hỗ trợ xác minh tài khoản và sinh trắc học (dữ liệu mẫu)"
+      }
+    ],
+    "flags": [],
+    "confidence": 0.7,
+    "model_info": {
+      "provider": "controlled_fixture",
+      "model_id": "synthetic",
+      "mode": "real",
+      "is_stub": false
+    }
+  },
+  "test-12": {
+    "report_id": "abc01234-0000-4000-8000-000000000012",
+    "analysis_status": "known_campaign",
+    "risk_level": "high",
+    "scenario_family": "bank_or_authority_impersonation",
+    "summary": "Họ dọa khóa dịch vụ nếu không đồng bộ CCCD bằng app lạ",
+    "requested_actions": [
+      "Tải ứng dụng ngoài kho"
+    ],
+    "explanation": "Cần kiểm chứng yêu cầu qua kênh độc lập.",
+    "matched_campaigns": [
+      {
+        "campaign_id": "bank-xac-minh-tai-khoan",
+        "title": "Giả danh ngân hàng hỗ trợ xác minh tài khoản và sinh trắc học (dữ liệu mẫu)"
+      }
+    ],
+    "flags": [],
+    "confidence": 0.7,
+    "model_info": {
+      "provider": "controlled_fixture",
+      "model_id": "synthetic",
+      "mode": "real",
+      "is_stub": false
+    }
+  },
+  "dev-13": {
+    "report_id": "abc01234-0000-4000-8000-000000000013",
+    "analysis_status": "known_campaign",
+    "risk_level": "high",
+    "scenario_family": "phishing_link",
+    "summary": "Tôi đã nhập thông tin thẻ vào link hoàn tiền và họ đòi thêm phí",
+    "requested_actions": [
+      "Gửi thông tin thẻ và nộp phí"
+    ],
+    "explanation": "Cần kiểm chứng yêu cầu qua kênh độc lập.",
+    "matched_campaigns": [
+      {
+        "campaign_id": "xac-minh-tai-khoan-online",
+        "title": "Gửi đường link giả mạo xác minh tài khoản và hoàn tiền trực tuyến (dữ liệu mẫu)"
+      }
+    ],
+    "flags": [],
+    "confidence": 0.7,
+    "model_info": {
+      "provider": "controlled_fixture",
+      "model_id": "synthetic",
+      "mode": "real",
+      "is_stub": false
+    }
+  },
+  "dev-14": {
+    "report_id": "abc01234-0000-4000-8000-000000000014",
+    "analysis_status": "novel_candidate",
+    "risk_level": "high",
+    "scenario_family": "other_scam",
+    "summary": "Shipper báo chuyển nhầm và đề nghị đóng phí hoàn tiền qua điện thoại",
+    "requested_actions": [
+      "Đóng phí hoàn tiền"
+    ],
+    "explanation": "Cần kiểm chứng yêu cầu qua kênh độc lập.",
+    "matched_campaigns": [],
+    "flags": [
+      "matching_unavailable"
+    ],
+    "confidence": 0.7,
+    "model_info": {
+      "provider": "controlled_fixture",
+      "model_id": "synthetic",
+      "mode": "real",
+      "is_stub": false
+    }
+  },
+  "test-15": {
+    "report_id": "abc01234-0000-4000-8000-000000000015",
+    "analysis_status": "known_campaign",
+    "risk_level": "high",
+    "scenario_family": "investment_scam",
+    "summary": "Sau khi nạp tiền đầu tư tôi được mời thuê chuyên gia thu hồi vốn",
+    "requested_actions": [
+      "Nộp phí thu hồi"
+    ],
+    "explanation": "Cần kiểm chứng yêu cầu qua kênh độc lập.",
+    "matched_campaigns": [
+      {
+        "campaign_id": "dau-tu-sinh-loi-24h",
+        "title": "Mời đầu tư tài chính sinh lời nhanh qua nhóm kín (dữ liệu mẫu)"
+      }
+    ],
+    "flags": [],
+    "confidence": 0.7,
+    "model_info": {
+      "provider": "controlled_fixture",
+      "model_id": "synthetic",
+      "mode": "real",
+      "is_stub": false
+    }
+  },
+  "test-16": {
+    "report_id": "abc01234-0000-4000-8000-000000000016",
+    "analysis_status": "known_campaign",
+    "risk_level": "high",
+    "scenario_family": "advance_fee",
+    "summary": "Người báo trúng xe đã nhận tiền rồi gửi đường dẫn đăng nhập",
+    "requested_actions": [
+      "Trả phí nhận quà và đăng nhập"
+    ],
+    "explanation": "Cần kiểm chứng yêu cầu qua kênh độc lập.",
+    "matched_campaigns": [
+      {
+        "campaign_id": "nhan-qua-trung-thuong",
+        "title": "Thông báo trúng thưởng tri ân yêu cầu đóng phí nhận quà (dữ liệu mẫu)"
+      }
+    ],
+    "flags": [],
+    "confidence": 0.7,
+    "model_info": {
+      "provider": "controlled_fixture",
+      "model_id": "synthetic",
+      "mode": "real",
+      "is_stub": false
+    }
+  },
+  "test-17": {
+    "report_id": "abc01234-0000-4000-8000-000000000017",
+    "analysis_status": "known_campaign",
+    "risk_level": "high",
+    "scenario_family": "fake_recruitment",
+    "summary": "Tôi nạp tiền đẩy đơn rồi có người hứa thu hồi nếu đóng phí",
+    "requested_actions": [
+      "Trả phí cứu tiền"
+    ],
+    "explanation": "Cần kiểm chứng yêu cầu qua kênh độc lập.",
+    "matched_campaigns": [
+      {
+        "campaign_id": "vay-nhanh-khong-the-chap",
+        "title": "Cho vay nhanh không thế chấp thu phí trước giải ngân (dữ liệu mẫu)"
+      }
+    ],
+    "flags": [],
+    "confidence": 0.7,
+    "model_info": {
+      "provider": "controlled_fixture",
+      "model_id": "synthetic",
+      "mode": "real",
+      "is_stub": false
+    }
+  },
+  "test-18": {
+    "report_id": "abc01234-0000-4000-8000-000000000018",
+    "analysis_status": "known_campaign",
+    "risk_level": "high",
+    "scenario_family": "loan_scam",
+    "summary": "Đã cài app vay từ tin nhắn giả danh ngân hàng và chuyển phí",
+    "requested_actions": [
+      "Cài app và chuyển phí"
+    ],
+    "explanation": "Cần kiểm chứng yêu cầu qua kênh độc lập.",
+    "matched_campaigns": [
+      {
+        "campaign_id": "vay-nhanh-khong-the-chap",
+        "title": "Cho vay nhanh không thế chấp thu phí trước giải ngân (dữ liệu mẫu)"
+      }
+    ],
+    "flags": [],
+    "confidence": 0.7,
+    "model_info": {
+      "provider": "controlled_fixture",
+      "model_id": "synthetic",
+      "mode": "real",
+      "is_stub": false
+    }
+  },
+  "dev-19": {
+    "report_id": "abc01234-0000-4000-8000-000000000019",
+    "analysis_status": "insufficient_evidence",
+    "risk_level": "low",
+    "scenario_family": "none_detected",
+    "summary": "Xin chào",
+    "requested_actions": [],
+    "explanation": "Chưa có yêu cầu cụ thể.",
+    "matched_campaigns": [],
+    "flags": [],
+    "confidence": 0.7,
+    "model_info": {
+      "provider": "controlled_fixture",
+      "model_id": "synthetic",
+      "mode": "real",
+      "is_stub": false
+    }
+  },
+  "dev-20": {
+    "report_id": "abc01234-0000-4000-8000-000000000020",
+    "analysis_status": "insufficient_evidence",
+    "risk_level": "low",
+    "scenario_family": "none_detected",
+    "summary": "Bạn đang rảnh chứ",
+    "requested_actions": [],
+    "explanation": "Chưa có yêu cầu cụ thể.",
+    "matched_campaigns": [],
+    "flags": [],
+    "confidence": 0.7,
+    "model_info": {
+      "provider": "controlled_fixture",
+      "model_id": "synthetic",
+      "mode": "real",
+      "is_stub": false
+    }
+  },
+  "test-21": {
+    "report_id": "abc01234-0000-4000-8000-000000000021",
+    "analysis_status": "insufficient_evidence",
+    "risk_level": "low",
+    "scenario_family": "none_detected",
+    "summary": "Hẹn ngày mai",
+    "requested_actions": [],
+    "explanation": "Chưa có yêu cầu cụ thể.",
+    "matched_campaigns": [],
+    "flags": [],
+    "confidence": 0.7,
+    "model_info": {
+      "provider": "controlled_fixture",
+      "model_id": "synthetic",
+      "mode": "real",
+      "is_stub": false
+    }
+  },
+  "test-22": {
+    "report_id": "abc01234-0000-4000-8000-000000000022",
+    "analysis_status": "insufficient_evidence",
+    "risk_level": "low",
+    "scenario_family": "none_detected",
+    "summary": "Gọi mình nhé",
+    "requested_actions": [],
+    "explanation": "Chưa có yêu cầu cụ thể.",
+    "matched_campaigns": [],
+    "flags": [
+      "matching_unavailable"
+    ],
+    "confidence": 0.7,
+    "model_info": {
+      "provider": "controlled_fixture",
+      "model_id": "synthetic",
+      "mode": "real",
+      "is_stub": false
+    }
+  },
+  "test-23": {
+    "report_id": "abc01234-0000-4000-8000-000000000023",
+    "analysis_status": "insufficient_evidence",
+    "risk_level": "low",
+    "scenario_family": "none_detected",
+    "summary": "Đã gửi",
+    "requested_actions": [],
+    "explanation": "Chưa có yêu cầu cụ thể.",
+    "matched_campaigns": [],
+    "flags": [
+      "matching_unavailable"
+    ],
+    "confidence": 0.7,
+    "model_info": {
+      "provider": "controlled_fixture",
+      "model_id": "synthetic",
+      "mode": "real",
+      "is_stub": false
+    }
+  },
+  "test-24": {
+    "report_id": "abc01234-0000-4000-8000-000000000024",
+    "analysis_status": "insufficient_evidence",
+    "risk_level": "low",
+    "scenario_family": "none_detected",
+    "summary": "Nhận được chưa",
+    "requested_actions": [],
+    "explanation": "Chưa có yêu cầu cụ thể.",
+    "matched_campaigns": [],
+    "flags": [],
+    "confidence": 0.7,
+    "model_info": {
+      "provider": "controlled_fixture",
+      "model_id": "synthetic",
+      "mode": "real",
+      "is_stub": false
+    }
+  }
+}

@@ -1,0 +1,73 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 471" width="1120" height="471" role="img"><title>01    Chọn tham số trên Dev v2</title><rect width="100%" height="100%" rx="16" fill="#f3f6fa"/><g font-family="Segoe UI,Arial,sans-serif" fill="#112d48">
+<text x="30" y="39" font-size="26" font-weight="700">01    Chọn tham số trên Dev v2</text>
+<text x="30" y="70" font-size="17" font-weight="500">11 câu có gold K   /   Recall chọn K trước, sau đó MRR và Recall chọn λ tại K = 5.</text>
+<text x="134.0" y="112" font-size="16" font-weight="600">Recall@1</text>
+<text x="373.0" y="112" font-size="16" font-weight="600">Recall@3</text>
+<text x="612.0" y="112" font-size="16" font-weight="600">Recall@5</text>
+<text x="851.0" y="112" font-size="16" font-weight="600">MRR</text>
+<text x="30" y="151" font-size="19" font-weight="700">λ 0.00</text>
+<text x="134.0" y="151" font-size="18" font-weight="500">0.442</text>
+<rect x="134.0" y="160" width="212.00" height="9" rx="4" fill="#dce4ef"/>
+<rect x="134.0" y="160" width="93.79" height="9" rx="4" fill="#3365a4"/>
+<text x="373.0" y="151" font-size="18" font-weight="500">0.748</text>
+<rect x="373.0" y="160" width="212.00" height="9" rx="4" fill="#dce4ef"/>
+<rect x="373.0" y="160" width="158.68" height="9" rx="4" fill="#3365a4"/>
+<text x="612.0" y="151" font-size="18" font-weight="500">0.850</text>
+<rect x="612.0" y="160" width="212.00" height="9" rx="4" fill="#dce4ef"/>
+<rect x="612.0" y="160" width="180.20" height="9" rx="4" fill="#3365a4"/>
+<text x="851.0" y="151" font-size="18" font-weight="500">0.955</text>
+<rect x="851.0" y="160" width="212.00" height="9" rx="4" fill="#dce4ef"/>
+<rect x="851.0" y="160" width="202.36" height="9" rx="4" fill="#3365a4"/>
+<text x="30" y="213" font-size="19" font-weight="700">λ 0.02</text>
+<text x="134.0" y="213" font-size="18" font-weight="500">0.442</text>
+<rect x="134.0" y="222" width="212.00" height="9" rx="4" fill="#dce4ef"/>
+<rect x="134.0" y="222" width="93.79" height="9" rx="4" fill="#08756c"/>
+<text x="373.0" y="213" font-size="18" font-weight="500">0.797</text>
+<rect x="373.0" y="222" width="212.00" height="9" rx="4" fill="#dce4ef"/>
+<rect x="373.0" y="222" width="168.96" height="9" rx="4" fill="#08756c"/>
+<text x="612.0" y="213" font-size="18" font-weight="500">0.868</text>
+<rect x="612.0" y="222" width="212.00" height="9" rx="4" fill="#dce4ef"/>
+<rect x="612.0" y="222" width="184.05" height="9" rx="4" fill="#08756c"/>
+<text x="851.0" y="213" font-size="18" font-weight="500">0.955</text>
+<rect x="851.0" y="222" width="212.00" height="9" rx="4" fill="#dce4ef"/>
+<rect x="851.0" y="222" width="202.36" height="9" rx="4" fill="#08756c"/>
+<text x="30" y="275" font-size="19" font-weight="700">λ 0.05</text>
+<text x="134.0" y="275" font-size="18" font-weight="500">0.435</text>
+<rect x="134.0" y="284" width="212.00" height="9" rx="4" fill="#dce4ef"/>
+<rect x="134.0" y="284" width="92.19" height="9" rx="4" fill="#a04d19"/>
+<text x="373.0" y="275" font-size="18" font-weight="500">0.797</text>
+<rect x="373.0" y="284" width="212.00" height="9" rx="4" fill="#dce4ef"/>
+<rect x="373.0" y="284" width="168.96" height="9" rx="4" fill="#a04d19"/>
+<text x="612.0" y="275" font-size="18" font-weight="500">0.868</text>
+<rect x="612.0" y="284" width="212.00" height="9" rx="4" fill="#dce4ef"/>
+<rect x="612.0" y="284" width="184.05" height="9" rx="4" fill="#a04d19"/>
+<text x="851.0" y="275" font-size="18" font-weight="500">0.909</text>
+<rect x="851.0" y="284" width="212.00" height="9" rx="4" fill="#dce4ef"/>
+<rect x="851.0" y="284" width="192.73" height="9" rx="4" fill="#a04d19"/>
+<text x="30" y="337" font-size="19" font-weight="700">λ 0.10</text>
+<text x="134.0" y="337" font-size="18" font-weight="500">0.435</text>
+<rect x="134.0" y="346" width="212.00" height="9" rx="4" fill="#dce4ef"/>
+<rect x="134.0" y="346" width="92.19" height="9" rx="4" fill="#3365a4"/>
+<text x="373.0" y="337" font-size="18" font-weight="500">0.779</text>
+<rect x="373.0" y="346" width="212.00" height="9" rx="4" fill="#dce4ef"/>
+<rect x="373.0" y="346" width="165.10" height="9" rx="4" fill="#3365a4"/>
+<text x="612.0" y="337" font-size="18" font-weight="500">0.820</text>
+<rect x="612.0" y="346" width="212.00" height="9" rx="4" fill="#dce4ef"/>
+<rect x="612.0" y="346" width="173.78" height="9" rx="4" fill="#3365a4"/>
+<text x="851.0" y="337" font-size="18" font-weight="500">0.909</text>
+<rect x="851.0" y="346" width="212.00" height="9" rx="4" fill="#dce4ef"/>
+<rect x="851.0" y="346" width="192.73" height="9" rx="4" fill="#3365a4"/>
+<text x="30" y="399" font-size="19" font-weight="700">λ 0.15</text>
+<text x="134.0" y="399" font-size="18" font-weight="500">0.435</text>
+<rect x="134.0" y="408" width="212.00" height="9" rx="4" fill="#dce4ef"/>
+<rect x="134.0" y="408" width="92.19" height="9" rx="4" fill="#08756c"/>
+<text x="373.0" y="399" font-size="18" font-weight="500">0.718</text>
+<rect x="373.0" y="408" width="212.00" height="9" rx="4" fill="#dce4ef"/>
+<rect x="373.0" y="408" width="152.25" height="9" rx="4" fill="#08756c"/>
+<text x="612.0" y="399" font-size="18" font-weight="500">0.779</text>
+<rect x="612.0" y="408" width="212.00" height="9" rx="4" fill="#dce4ef"/>
+<rect x="612.0" y="408" width="165.10" height="9" rx="4" fill="#08756c"/>
+<text x="851.0" y="399" font-size="18" font-weight="500">0.886</text>
+<rect x="851.0" y="408" width="212.00" height="9" rx="4" fill="#dce4ef"/>
+<rect x="851.0" y="408" width="187.91" height="9" rx="4" fill="#08756c"/>
+</g></svg>

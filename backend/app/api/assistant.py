@@ -28,6 +28,7 @@ from app.ai.assistant.service import AssistantService
 from app.ai.interfaces import CampaignRepository, ChatStore, LLMProvider, ReportReader
 from app.ai.privacy.pii import safe_log_fields
 from app.ai.providers.errors import ProviderConfigError, ProviderError
+from app.ai.retrieval.service import Retriever
 from app.core.config import Settings
 from app.core.deps import (
     get_budget_gate,
@@ -35,6 +36,7 @@ from app.core.deps import (
     get_chat_provider,
     get_chat_store,
     get_report_reader,
+    get_retriever,
     get_settings,
 )
 from app.core.errors import AppError, error_responses
@@ -128,6 +130,7 @@ async def chat(
     store: Annotated[ChatStore, Depends(get_chat_store)],
     provider: Annotated[LLMProvider, Depends(get_chat_provider)],
     budget: Annotated[AllowCall, Depends(get_budget_gate)],
+    retriever: Annotated[Retriever | None, Depends(get_retriever)],
 ) -> ChatResponse:
     started = time.perf_counter()
     session_id = _check_session_id(body.session_id)
@@ -146,6 +149,8 @@ async def chat(
             503,
         )
 
+    if retriever is not None:
+        context = await retriever.augment(context, body.message, campaigns)
     service = AssistantService(provider=provider, chat_store=store)
     try:
         response = await service.answer(

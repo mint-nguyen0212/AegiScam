@@ -20,6 +20,13 @@ _BLANK_AS_NONE_FIELDS = (
 
 
 class Settings(BaseSettings):
+    ASSISTANT_RAG_ENABLED: bool = False
+    ASSISTANT_RAG_MODE: Literal["m0_v2", "full", "m1", "m2", "m2_c"] = "m2"
+    KNOWLEDGE_INDEX_VERSION: str = Field(default="kb-v1", pattern=r"^[a-z0-9-]+$")
+    KNOWLEDGE_TOP_K: int = Field(default=5, ge=1, le=5)
+    KNOWLEDGE_CAMPAIGN_LAMBDA: float = Field(default=0.02, ge=0, le=0.15)
+    KNOWLEDGE_RETRIEVAL_TIMEOUT_SECONDS: float = Field(default=5, gt=0, le=20)
+
     model_config = SettingsConfigDict(env_file=BACKEND_DIR / ".env", extra="ignore")
 
     APP_ENV: str = "local"

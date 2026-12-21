@@ -35,6 +35,9 @@ Thumbs.db
 
 # --- Kết quả tạm của eval ---
 eval/results/*.tmp
+backend/.venv-judge/
+.rag-cache/
+eval/results/rag/
 
 # Bản đồ ranh giới nguồn (16 MB, nguồn gốc và giấy phép chưa xác nhận), không commit
 data/sample/geo/Provinces.geojson

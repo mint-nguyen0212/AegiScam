@@ -36,7 +36,12 @@ DISCLAIMER = (
 MIN_CHECKED_DIGITS = 9
 
 _REF_BRACKET_RE = re.compile(r"\[([^\[\]\n]{1,80})\]")
-_REF_LABEL_RE = re.compile(r"^[EC]\d{1,3}$")
+_REF_LABEL_RE = re.compile(r"^[ECK]\d{1,3}$")
+_VERDICT = re.compile(
+    r"(?:số điện thoại|tài khoản|người này|đối tượng này|tên miền|trang này|đường dẫn này)"
+    r".{0,60}(?:là lừa đảo|chắc chắn|an toàn|đã bị báo cáo|trong blocklist)",
+    re.I,
+)
 _NUMBER_RE = re.compile(r"\d(?:[ .\-]?\d)*")
 _NON_DIGIT_RE = re.compile(r"\D")
 
@@ -58,6 +63,12 @@ def ground_reply(raw: str, context: ChatContext) -> GroundedReply:
     cleaned, labels = _strip_unknown_refs(text, context)
     if not labels:
         return _not_grounded(NO_BASIS_MESSAGE)
+    if context.v2:
+        for sentence in re.split(r"\n|(?<=[.!?])\s+(?!\[)", cleaned):
+            if _VERDICT.search(sentence):
+                return _not_grounded(NO_BASIS_MESSAGE)
+        if not _REF_BRACKET_RE.sub("", cleaned).strip(" .,!?:"):
+            return _not_grounded(NO_BASIS_MESSAGE)
     if _has_unknown_number(cleaned, context):
         return _not_grounded(NO_BASIS_MESSAGE)
 
@@ -85,6 +96,10 @@ def _strip_unknown_refs(text: str, context: ChatContext) -> tuple[str, list[str]
 
     def replace(match: re.Match[str]) -> str:
         parts = [p.strip() for p in match.group(1).split(",")]
+        if not context.v2 and any(p.startswith("K") for p in parts):
+            return match.group(0)
+        if context.v2 and any(re.fullmatch(r"[A-Z]\d+", p) for p in parts):
+            parts = [p for p in parts if _REF_LABEL_RE.fullmatch(p)]
         if not all(_REF_LABEL_RE.match(p) for p in parts if p):
             return match.group(0)
         valid = list(dict.fromkeys(p for p in parts if p and context.item_by_ref(p) is not None))
