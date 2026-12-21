@@ -12,7 +12,7 @@ export const SUGGESTED_QUESTIONS = [
  * Backend giữ nhãn trích dẫn nội bộ như `[E3]`, `[C1]` hoặc `[E1, C2]` trong câu trả lời. Người dùng không cần
  * thấy các nhãn này (căn cứ nằm ở danh sách trích dẫn bên dưới), nên bỏ chúng khi hiển thị.
  */
-const REFERENCE_MARKER = /[ \t]*\[(?:[EC]\d{1,3})(?:\s*,\s*[EC]\d{1,3})*\]/g;
+const REFERENCE_MARKER = /[ \t]*\[(?:[ECK]\d{1,3})(?:\s*,\s*[ECK]\d{1,3})*\]/g;
 export function stripReferenceMarkers(text: string): string {
   return text.replace(REFERENCE_MARKER, "");
 }

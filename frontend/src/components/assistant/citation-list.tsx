@@ -3,6 +3,7 @@ import { useState, type ReactNode } from "react";
 import { Link } from "react-router";
 
 import { resolveEvidenceAnchor } from "@/components/analysis/anchors";
+import { ANALYSIS_STATUS_LABEL, SCENARIO_LABEL } from "@/components/analysis/labels";
 import { AnchorLink } from "@/components/ui/anchor-link";
 import type { Schemas } from "@/services/api";
 
@@ -36,9 +37,19 @@ function Citation({ citation, report }: { citation: ChatCitation; report: Report
 
   if (kind === "evidence_span") {
     const targetId = resolveEvidenceAnchor(report, ref);
+    const result = report.result;
+    let text = snippet;
+    if (result && ref === report.report_id) {
+      const { analysis_status: status, risk_level: risk, scenario_family: scenario } = result;
+      const summary = `Kết quả: trạng thái ${status}, mức rủi ro ${risk}, kịch bản ${scenario}.`;
+      if (snippet === summary) {
+        const level = { low: "thấp", medium: "trung bình", high: "cao" }[risk];
+        text = `${ANALYSIS_STATUS_LABEL[status]}. Mức rủi ro ${level}. ${SCENARIO_LABEL[scenario]}.`;
+      }
+    }
     return (
       <AnchorLink targetId={targetId} className={LINK_CLASS}>
-        <Body icon={<FileSearch className="size-4" />} label="Xem bằng chứng trong báo cáo" snippet={snippet} />
+        <Body icon={<FileSearch className="size-4" />} label="Xem bằng chứng trong báo cáo" snippet={text} />
       </AnchorLink>
     );
   }
@@ -49,7 +60,20 @@ function Citation({ citation, report }: { citation: ChatCitation; report: Report
       </Link>
     );
   }
-  // `knowledge`: chưa có trang đích thật (T-13), nên chỉ hiển thị chữ, không tạo liên kết.
+  if (/^[a-z0-9-]+#muc-[a-z0-9-]+$/.test(ref)) {
+    const [heading = "", ...lines] = snippet.split("\n");
+    const hasHeading = heading.includes(" — ") && lines.length > 0;
+    return (
+      <Link to={`/kien-thuc/${ref}`} className={LINK_CLASS} target="_blank" rel="noopener noreferrer">
+        <Body
+          icon={<BookOpen className="size-4" />}
+          label={hasHeading ? heading : "Bài kiến thức (dữ liệu mẫu)"}
+          snippet={hasHeading ? lines.join("\n") : snippet}
+        />
+        {hasHeading && <span className="shrink-0 text-subtle">Mẫu</span>}
+      </Link>
+    );
+  }
   return (
     <div className={ITEM_CLASS}>
       <Body icon={<BookOpen className="size-4" />} label="Bài kiến thức" snippet={snippet} />
@@ -62,7 +86,12 @@ export function CitationList({ citations, report }: { citations: readonly ChatCi
   const [expanded, setExpanded] = useState(false);
   if (citations.length === 0) return null;
   const hidden = Math.max(0, citations.length - VISIBLE_CITATIONS);
-  const shown = expanded ? citations : citations.slice(0, VISIBLE_CITATIONS);
+  const preview = citations.slice(0, VISIBLE_CITATIONS);
+  const knowledge = citations.find((item) => item.kind === "knowledge");
+  if (knowledge && !preview.includes(knowledge)) {
+    preview[preview.length - 1] = knowledge;
+  }
+  const shown = expanded ? citations : preview;
   return (
     <div className="mt-3 space-y-2">
       <p className="text-caption font-semibold text-subtle">Căn cứ của câu trả lời</p>

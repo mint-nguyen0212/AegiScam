@@ -1,0 +1,93 @@
+{
+  "frozen_at": "2026-12-21T22:46:57.150707+07:00",
+  "versions": {
+    "dev": "v2",
+    "test": "v2.1"
+  },
+  "confirmation": "Explicit approval of all 48 signed rows via chat, YES recorded on behalf of reviewer",
+  "before": {
+    "eval/results/rag/official_v1/before/qa_dev.jsonl": "21f2fec85620baf3864fa86f1c6e7628fb3abd54414a463c88981d505e5d3670",
+    "eval/results/rag/official_v1/before/qa_test.jsonl": "65064d0e79e5f52ef9f77c53dbd203c66462e9e835e594268dd3fc22a9953721",
+    "eval/results/rag/official_v1/before/review_dev_v2.csv": "9457d3fd59687975187515da1ad6ac136705d95f150a67465738254842eeb496",
+    "eval/results/rag/official_v1/before/review_test_v2_1.csv": "5428c8d021f7a48da78a2772b33dd4e11316fc74ee0c106ffd4082e23a7ba84f"
+  },
+  "files": {
+    "data/rag/eval/reports.json": "733a70dc121d07a0bac0c0beef8b05c57b419e27002c50b2e77db4ce426e84a2",
+    "data/rag/campaign_knowledge.json": "51191e87a7133550d2da5d10495edeb81ac1bcfbfe4f4f1f88d4df4dae357430",
+    "data/rag/indexes/kb-v1/chunks.jsonl": "1ee76abe3a11ba9b3e391a41221e3e640831c25642a4c982fbb94a71177299d0",
+    "data/rag/indexes/kb-v1/manifest.json": "243009f2bcadd141c6df2bfc0efc65fa454d9e98c869da544e0191c2fa089dbb",
+    "data/rag/indexes/kb-v1/statistics.json": "d591b847c78ebd845cef75c2e1726232a77c7a27a652fd1a18a843e8fefa0eba",
+    "data/rag/indexes/kb-v1/vectors.npy": "daeaf412d6389d6f8b886f4c46b72b2ec24f4d317bcd25d8215e15982e7d2f95",
+    "data/rag/eval/qa_dev.jsonl": "67ef47a895b5138abee4dbf9c341122a5e85a7e2ce9cd954553952b05c6e0b97",
+    "data/rag/eval/qa_test.jsonl": "70a301e31866e88feec9812e7374581ccc1a137882c43a519ab773a16713b272",
+    "eval/results/rag/review_dev_v2.csv": "6d03fcdad04ea09c42ece82a3f2da60e7b35de71513b760bdf58ff7e5f5209cc",
+    "eval/results/rag/review_test_v2_1.csv": "3956485b9cc1f97e03526896e5b3fc4d712f4b152fcc5e81c667281826192d28",
+    "backend/app/ai/prompts/assistant_v1.md": "0369d3e261524a095b512b9bb01d5c00c892ed2d5e01e931ea2c3edb167058a7",
+    "backend/app/ai/prompts/assistant_v2.md": "d2c5ea12f6d86ea93d1b3278d775af731a432e6e07e3ff2e160d6f4323a743d8",
+    "backend/app/ai/prompts/extract_v1.md": "8684fd5fed2817b454014c1d61d56cc8e0fb31d2ba33f43d58b9f19481290719",
+    "backend/app/ai/prompts/guard_v1.md": "564618cc9a5ea066cca25455d1f4dc356d3fbface447887f370fe3c6a95f556e"
+  },
+  "k": [
+    1,
+    3,
+    5
+  ],
+  "weights": [
+    0,
+    0.02,
+    0.05,
+    0.1,
+    0.15
+  ],
+  "sensitivity_if_zero": 0.05,
+  "selection": "min K at Recall within 0.05 of best at lambda=0, then max MRR, Recall, smaller lambda",
+  "embedding": "voyage-4-lite",
+  "generator": "google/gemini-3.1-flash-lite",
+  "judge": "mistralai/mistral-small-3.2-24b-instruct",
+  "modes": [
+    "m0",
+    "m0_v2",
+    "full",
+    "m1",
+    "m2",
+    "m2_c"
+  ],
+  "judge_ids": [
+    "test-03-0",
+    "test-03-1",
+    "test-04-0",
+    "test-04-1",
+    "test-05-0",
+    "test-05-1",
+    "test-06-0",
+    "test-06-1",
+    "test-09-0",
+    "test-09-1",
+    "test-10-0",
+    "test-10-1",
+    "test-11-0",
+    "test-11-1",
+    "test-12-0",
+    "test-12-1",
+    "test-15-0",
+    "test-15-1",
+    "test-16-0",
+    "test-16-1",
+    "test-17-0",
+    "test-17-1",
+    "test-18-0",
+    "test-18-1",
+    "test-21-0",
+    "test-21-1",
+    "test-22-0",
+    "test-22-1",
+    "test-23-0",
+    "test-23-1",
+    "test-24-0",
+    "test-24-1"
+  ],
+  "judge_rule": "All successful generations. Context metrics only for K references with retrieval.",
+  "initial_nano": 33162630,
+  "last_id": 90,
+  "stop_nano": 2700000000
+}

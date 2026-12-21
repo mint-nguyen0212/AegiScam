@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 533" width="1120" height="533" role="img"><title>04    Thời gian trả lời (ms)</title><rect width="100%" height="100%" rx="16" fill="#f3f6fa"/><g font-family="Segoe UI,Arial,sans-serif" fill="#112d48">
+<text x="30" y="39" font-size="26" font-weight="700">04    Thời gian trả lời (ms)</text>
+<text x="30" y="70" font-size="17" font-weight="500">Gồm tra cache vector, bỏ lượt cache LLM. Đo local, không gồm đánh giá của Judge.</text>
+<text x="134.0" y="112" font-size="16" font-weight="600">P50</text>
+<text x="612.0" y="112" font-size="16" font-weight="600">P95</text>
+<text x="30" y="151" font-size="19" font-weight="700">M0</text>
+<text x="134.0" y="151" font-size="18" font-weight="500">1911</text>
+<rect x="134.0" y="160" width="451.00" height="9" rx="4" fill="#dce4ef"/>
+<rect x="134.0" y="160" width="117.07" height="9" rx="4" fill="#3365a4"/>
+<text x="612.0" y="151" font-size="18" font-weight="500">2454</text>
+<rect x="612.0" y="160" width="451.00" height="9" rx="4" fill="#dce4ef"/>
+<rect x="612.0" y="160" width="150.33" height="9" rx="4" fill="#3365a4"/>
+<text x="30" y="213" font-size="19" font-weight="700">M0-v2</text>
+<text x="134.0" y="213" font-size="18" font-weight="500">2063</text>
+<rect x="134.0" y="222" width="451.00" height="9" rx="4" fill="#dce4ef"/>
+<rect x="134.0" y="222" width="126.38" height="9" rx="4" fill="#08756c"/>
+<text x="612.0" y="213" font-size="18" font-weight="500">2422</text>
+<rect x="612.0" y="222" width="451.00" height="9" rx="4" fill="#dce4ef"/>
+<rect x="612.0" y="222" width="148.37" height="9" rx="4" fill="#08756c"/>
+<text x="30" y="275" font-size="19" font-weight="700">Full</text>
+<text x="134.0" y="275" font-size="18" font-weight="500">2754</text>
+<rect x="134.0" y="284" width="451.00" height="9" rx="4" fill="#dce4ef"/>
+<rect x="134.0" y="284" width="168.71" height="9" rx="4" fill="#a04d19"/>
+<text x="612.0" y="275" font-size="18" font-weight="500">7362</text>
+<rect x="612.0" y="284" width="451.00" height="9" rx="4" fill="#dce4ef"/>
+<rect x="612.0" y="284" width="451.00" height="9" rx="4" fill="#a04d19"/>
+<text x="30" y="337" font-size="19" font-weight="700">M1</text>
+<text x="134.0" y="337" font-size="18" font-weight="500">2202</text>
+<rect x="134.0" y="346" width="451.00" height="9" rx="4" fill="#dce4ef"/>
+<rect x="134.0" y="346" width="134.90" height="9" rx="4" fill="#3365a4"/>
+<text x="612.0" y="337" font-size="18" font-weight="500">2644</text>
+<rect x="612.0" y="346" width="451.00" height="9" rx="4" fill="#dce4ef"/>
+<rect x="612.0" y="346" width="161.97" height="9" rx="4" fill="#3365a4"/>
+<text x="30" y="399" font-size="19" font-weight="700">M2</text>
+<text x="134.0" y="399" font-size="18" font-weight="500">2120</text>
+<rect x="134.0" y="408" width="451.00" height="9" rx="4" fill="#dce4ef"/>
+<rect x="134.0" y="408" width="129.87" height="9" rx="4" fill="#08756c"/>
+<text x="612.0" y="399" font-size="18" font-weight="500">3006</text>
+<rect x="612.0" y="408" width="451.00" height="9" rx="4" fill="#dce4ef"/>
+<rect x="612.0" y="408" width="184.15" height="9" rx="4" fill="#08756c"/>
+<text x="30" y="461" font-size="19" font-weight="700">M2-C</text>
+<text x="134.0" y="461" font-size="18" font-weight="500">2106</text>
+<rect x="134.0" y="470" width="451.00" height="9" rx="4" fill="#dce4ef"/>
+<rect x="134.0" y="470" width="129.01" height="9" rx="4" fill="#a04d19"/>
+<text x="612.0" y="461" font-size="18" font-weight="500">2742</text>
+<rect x="612.0" y="470" width="451.00" height="9" rx="4" fill="#dce4ef"/>
+<rect x="612.0" y="470" width="167.98" height="9" rx="4" fill="#a04d19"/>
+</g></svg>

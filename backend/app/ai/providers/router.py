@@ -75,6 +75,11 @@ class ProviderRouter:
             lambda provider: provider.chat(system=system, messages=messages),
         )
 
+    async def embed_retrieval(self, texts: list[str], input_type: str) -> list[list[float]]:
+        if not isinstance(self._embedder, VoyageEmbedder):
+            raise ValueError("Voyage required for knowledge retrieval")
+        return await self._embedder.embed_retrieval(texts, input_type)
+
     async def embed(self, texts: list[str]) -> list[list[float]]:
         started = time.perf_counter()
         try:

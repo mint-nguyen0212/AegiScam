@@ -1,0 +1,11 @@
+{
+  "version": "kb-v1",
+  "model": "voyage-4-lite",
+  "dimensions": 1024,
+  "input_type": "document",
+  "normalization": "l2",
+  "sha256": {
+    "vectors.npy": "daeaf412d6389d6f8b886f4c46b72b2ec24f4d317bcd25d8215e15982e7d2f95",
+    "chunks.jsonl": "1ee76abe3a11ba9b3e391a41221e3e640831c25642a4c982fbb94a71177299d0"
+  }
+}

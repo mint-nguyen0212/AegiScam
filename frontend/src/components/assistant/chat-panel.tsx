@@ -1,5 +1,6 @@
 import { LoaderCircle, RotateCcw, SendHorizontal, TriangleExclamationPoint } from "lucide-react";
 import { useEffect, useId, useRef, useState, type KeyboardEvent } from "react";
+import Markdown from "react-markdown";
 
 import { InlineAlert } from "@/components/analysis/inline-alert";
 import { Button } from "@/components/ui/button";
@@ -27,7 +28,15 @@ function MessageItem({ message, report }: { message: ChatMessageView; report: Re
     <li className="flex justify-start">
       <div className="max-w-[92%] min-w-0 rounded-card border border-line bg-surface-raised/70 px-4 py-3 text-body-sm">
         <span className="sr-only">Trợ lý: </span>
-        <p className="leading-7 break-words whitespace-pre-wrap">{message.text}</p>
+        <div className="space-y-2 leading-7 [overflow-wrap:anywhere] [&_ol]:list-decimal [&_ul]:list-disc [&_ol]:pl-5 [&_ul]:pl-5 [&_p]:whitespace-pre-line">
+          {/* Keep model output inert. Only the validated citation cards can create links. */}
+          <Markdown
+            allowedElements={["p", "strong", "em", "ol", "ul", "li", "code", "br"]}
+            unwrapDisallowed
+          >
+            {message.text}
+          </Markdown>
+        </div>
         {message.isGrounded ? null : (
           <div
             role="note"

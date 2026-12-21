@@ -32,7 +32,7 @@ export function AssistantSection({ report }: { report: ReportResponse }) {
               {ASSISTANT_HEADING}
             </h2>
             <p className="mt-1 text-body-sm text-muted">
-              Đặt câu hỏi về bằng chứng, dấu hiệu hoặc việc nên làm tiếp theo. Trợ lý trả lời kèm căn cứ lấy từ báo cáo này.
+              Đặt câu hỏi về bằng chứng, dấu hiệu hoặc việc nên làm tiếp theo.
             </p>
           </div>
         </div>
@@ -54,7 +54,7 @@ export function AssistantSection({ report }: { report: ReportResponse }) {
         <div className="space-y-1">
           <p className="text-caption text-subtle">Cuộc trò chuyện chỉ hiển thị trong lần xem này.</p>
           <Disclaimer>
-            Trợ lý chỉ dựa trên kết quả phân tích của báo cáo này và không thay thế việc xác minh của bạn.
+            Bài kiến thức chỉ hướng dẫn chung. Hãy xác minh riêng thông tin trong báo cáo.
           </Disclaimer>
         </div>
       </div>

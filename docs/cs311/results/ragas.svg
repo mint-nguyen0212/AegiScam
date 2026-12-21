@@ -1,0 +1,74 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 533" width="1120" height="533" role="img"><title>03    RAGAS theo cấu hình</title><rect width="100%" height="100%" rx="16" fill="#f3f6fa"/><g font-family="Segoe UI,Arial,sans-serif" fill="#112d48">
+<text x="30" y="39" font-size="26" font-weight="700">03    RAGAS theo cấu hình</text>
+<text x="30" y="70" font-size="17" font-weight="500">Dấu gạch chỉ mục không áp dụng hoặc thiếu dữ liệu. Xem n trong ragas_metrics.csv.</text>
+<text x="134.0" y="112" font-size="16" font-weight="600">Faithfulness</text>
+<text x="373.0" y="112" font-size="16" font-weight="600">Answer Relevancy</text>
+<text x="612.0" y="112" font-size="16" font-weight="600">Context Precision</text>
+<text x="851.0" y="112" font-size="16" font-weight="600">Context Recall</text>
+<text x="30" y="151" font-size="19" font-weight="700">M0</text>
+<text x="134.0" y="151" font-size="18" font-weight="500">0.599</text>
+<rect x="134.0" y="160" width="212.00" height="9" rx="4" fill="#dce4ef"/>
+<rect x="134.0" y="160" width="127.02" height="9" rx="4" fill="#3365a4"/>
+<text x="373.0" y="151" font-size="18" font-weight="500">0.451</text>
+<rect x="373.0" y="160" width="212.00" height="9" rx="4" fill="#dce4ef"/>
+<rect x="373.0" y="160" width="95.70" height="9" rx="4" fill="#3365a4"/>
+<text x="612.0" y="151" font-size="18" font-weight="500">—</text>
+<text x="851.0" y="151" font-size="18" font-weight="500">—</text>
+<text x="30" y="213" font-size="19" font-weight="700">M0-v2</text>
+<text x="134.0" y="213" font-size="18" font-weight="500">0.536</text>
+<rect x="134.0" y="222" width="212.00" height="9" rx="4" fill="#dce4ef"/>
+<rect x="134.0" y="222" width="113.66" height="9" rx="4" fill="#08756c"/>
+<text x="373.0" y="213" font-size="18" font-weight="500">0.367</text>
+<rect x="373.0" y="222" width="212.00" height="9" rx="4" fill="#dce4ef"/>
+<rect x="373.0" y="222" width="77.71" height="9" rx="4" fill="#08756c"/>
+<text x="612.0" y="213" font-size="18" font-weight="500">—</text>
+<text x="851.0" y="213" font-size="18" font-weight="500">—</text>
+<text x="30" y="275" font-size="19" font-weight="700">Full</text>
+<text x="134.0" y="275" font-size="18" font-weight="500">0.851</text>
+<rect x="134.0" y="284" width="212.00" height="9" rx="4" fill="#dce4ef"/>
+<rect x="134.0" y="284" width="180.39" height="9" rx="4" fill="#a04d19"/>
+<text x="373.0" y="275" font-size="18" font-weight="500">0.398</text>
+<rect x="373.0" y="284" width="212.00" height="9" rx="4" fill="#dce4ef"/>
+<rect x="373.0" y="284" width="84.33" height="9" rx="4" fill="#a04d19"/>
+<text x="612.0" y="275" font-size="18" font-weight="500">—</text>
+<text x="851.0" y="275" font-size="18" font-weight="500">—</text>
+<text x="30" y="337" font-size="19" font-weight="700">M1</text>
+<text x="134.0" y="337" font-size="18" font-weight="500">0.791</text>
+<rect x="134.0" y="346" width="212.00" height="9" rx="4" fill="#dce4ef"/>
+<rect x="134.0" y="346" width="167.61" height="9" rx="4" fill="#3365a4"/>
+<text x="373.0" y="337" font-size="18" font-weight="500">0.392</text>
+<rect x="373.0" y="346" width="212.00" height="9" rx="4" fill="#dce4ef"/>
+<rect x="373.0" y="346" width="83.15" height="9" rx="4" fill="#3365a4"/>
+<text x="612.0" y="337" font-size="18" font-weight="500">0.746</text>
+<rect x="612.0" y="346" width="212.00" height="9" rx="4" fill="#dce4ef"/>
+<rect x="612.0" y="346" width="158.09" height="9" rx="4" fill="#3365a4"/>
+<text x="851.0" y="337" font-size="18" font-weight="500">0.786</text>
+<rect x="851.0" y="346" width="212.00" height="9" rx="4" fill="#dce4ef"/>
+<rect x="851.0" y="346" width="166.57" height="9" rx="4" fill="#3365a4"/>
+<text x="30" y="399" font-size="19" font-weight="700">M2</text>
+<text x="134.0" y="399" font-size="18" font-weight="500">0.823</text>
+<rect x="134.0" y="408" width="212.00" height="9" rx="4" fill="#dce4ef"/>
+<rect x="134.0" y="408" width="174.46" height="9" rx="4" fill="#08756c"/>
+<text x="373.0" y="399" font-size="18" font-weight="500">0.430</text>
+<rect x="373.0" y="408" width="212.00" height="9" rx="4" fill="#dce4ef"/>
+<rect x="373.0" y="408" width="91.15" height="9" rx="4" fill="#08756c"/>
+<text x="612.0" y="399" font-size="18" font-weight="500">0.937</text>
+<rect x="612.0" y="408" width="212.00" height="9" rx="4" fill="#dce4ef"/>
+<rect x="612.0" y="408" width="198.58" height="9" rx="4" fill="#08756c"/>
+<text x="851.0" y="399" font-size="18" font-weight="500">0.976</text>
+<rect x="851.0" y="408" width="212.00" height="9" rx="4" fill="#dce4ef"/>
+<rect x="851.0" y="408" width="206.95" height="9" rx="4" fill="#08756c"/>
+<text x="30" y="461" font-size="19" font-weight="700">M2-C</text>
+<text x="134.0" y="461" font-size="18" font-weight="500">0.806</text>
+<rect x="134.0" y="470" width="212.00" height="9" rx="4" fill="#dce4ef"/>
+<rect x="134.0" y="470" width="170.85" height="9" rx="4" fill="#a04d19"/>
+<text x="373.0" y="461" font-size="18" font-weight="500">0.428</text>
+<rect x="373.0" y="470" width="212.00" height="9" rx="4" fill="#dce4ef"/>
+<rect x="373.0" y="470" width="90.82" height="9" rx="4" fill="#a04d19"/>
+<text x="612.0" y="461" font-size="18" font-weight="500">0.933</text>
+<rect x="612.0" y="470" width="212.00" height="9" rx="4" fill="#dce4ef"/>
+<rect x="612.0" y="470" width="197.71" height="9" rx="4" fill="#a04d19"/>
+<text x="851.0" y="461" font-size="18" font-weight="500">0.905</text>
+<rect x="851.0" y="470" width="212.00" height="9" rx="4" fill="#dce4ef"/>
+<rect x="851.0" y="470" width="191.81" height="9" rx="4" fill="#a04d19"/>
+</g></svg>
