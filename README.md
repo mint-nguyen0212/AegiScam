@@ -2,11 +2,11 @@
 
 AegiScam giúp người dùng kiểm tra tin nhắn và ảnh chụp đáng ngờ, tra cứu thực thể, đối chiếu với chiến dịch đã ghi nhận và tìm hướng xử lý. AI hỗ trợ người dùng đánh giá rủi ro. Người dùng vẫn cần xác minh qua kênh độc lập.
 
-Dự án khởi đầu tại **MoMo Tech Contest 2026**. Đồ án **CS311 – Các kỹ thuật lập trình trong Trí tuệ nhân tạo** tại Trường Đại học Công nghệ Thông tin, ĐHQG-HCM (UIT) mở rộng Trợ lý AI bằng **Context-aware RAG (M2)**. Khi người dùng hỏi “Làm sao kiểm tra lại?”, trợ lý dùng ngữ cảnh báo cáo để tìm đúng hướng dẫn cho khoản vay hoặc lời mời tuyển dụng.
+Dự án khởi đầu tại **MoMo Tech Contest 2026**. Đồ án **CS311 – Kỹ thuật lập trình Trí tuệ nhân tạo** tại Trường Đại học Công nghệ Thông tin, ĐHQG-HCM (UIT) mở rộng Trợ lý AI bằng **Context-aware RAG (M2)**. Khi người dùng hỏi “Làm sao kiểm tra lại?”, trợ lý dùng ngữ cảnh báo cáo để tìm đúng hướng dẫn cho khoản vay hoặc lời mời tuyển dụng.
 
 [Chạy demo CS311](docs/cs311/DEMO.md) · [Thiết kế RAG](docs/cs311/RAG_DESIGN.md) · [Kết quả thực nghiệm](docs/cs311/RESULTS.md) · [Biên bản nghiệm thu](docs/cs311/SOLUTION_FREEZE.md)
 
-> Bản CS311 đã đóng băng tại tag local `cs311-v1.0.0` ngày 22/12/2026 với trạng thái READY WITH KNOWN LIMITATIONS. Chưa triển khai M2 lên production. Chiến dịch, Blocklist, thống kê và bài kiến thức đều là dữ liệu mẫu. Kết quả thực nghiệm chưa đo trên vụ việc thật.
+> Bản CS311 đã đóng băng tại tag local `cs311-v1.0.0` ngày 22/12/2026 với trạng thái READY WITH KNOWN LIMITATIONS. Đã triển khai M2 lên production. Chiến dịch, Blocklist, thống kê và bài kiến thức đều là dữ liệu mẫu được tổng hợp qua nhiều vụ việc trên không gian mạng. Kết quả thực nghiệm chưa đo trên vụ việc thật.
 
 ## Mục lục
 
